@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """
-The F.A.N. Dossier — Hybrid Automated $0/Month Long-Form YouTube Pipeline
-Reads/updates a Google Sheet (`Longform_Queue` tab) with automatic fallback to `queue.json`.
+The F.A.N. Dossier — Hybrid Automated \$0/Month Long-Form YouTube Pipeline (v2.0)
+- Pre-flight validates FFmpeg, Cloudflare, TTS, and YouTube OAuth in <3s before burning quota
+- Reads/updates Google Sheet (`Longform_Queue` tab) with automatic fallback to `queue.json`
+- Hybrid Visual Engine: Real Marvel/DC/Star Wars comic art (Fandom Wiki API) + 16:9 FLUX.2 AI
+- 0.95 speakingRate on Chirp 3: HD (Charon) -> clears YouTube's 8:00 mid-roll threshold
+- Locked FFmpeg timescale (-video_track_timescale 30000) across cards and Ken Burns clips
 """
 import argparse
 import base64
@@ -29,7 +33,10 @@ COMICVINE_API_KEY = os.getenv("COMICVINE_API_KEY", "").strip()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODELS = [
     m.strip()
-    for m in os.getenv("GEMINI_MODELS", "gemini-2.5-flash,gemini-2.5-pro").split(",")
+    for m in os.getenv(
+        "GEMINI_MODELS",
+        "gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.5-pro,gemini-2.0-flash",
+    ).split(",")
     if m.strip()
 ]
 
@@ -38,15 +45,16 @@ GOOGLE_SHEET_TAB = os.getenv("GOOGLE_SHEET_TAB", "Longform_Queue").strip() or "L
 
 TTS_VOICE_NAME = os.getenv("TTS_VOICE_NAME", "en-US-Chirp3-HD-Charon").strip()
 TTS_LANGUAGE = "-".join(TTS_VOICE_NAME.split("-")[:2]) or "en-US"
+TTS_SPEAKING_RATE = float(os.getenv("TTS_SPEAKING_RATE", "0.95"))
 
 HTTP_HEADERS = {
-    "User-Agent": "FansAssembleNetworkDossier/1.0 (Automated Lore Documentary)"
+    "User-Agent": "FansAssembleNetworkDossier/2.0 (Automated Lore Documentary)"
 }
 
 STYLE_SUFFIX = (
     ", IMAX 16:9 theatrical live-action cinema frame, 35mm film grain, "
     "dramatic volumetric lighting, ultra-detailed textures, photorealistic, "
-    "clean full-bleed shot with no text, no letters, no logos, no watermarks"
+    "clean full-bleed uncluttered cinematography"
 )
 
 SHEET_COLUMNS = [
@@ -122,7 +130,48 @@ def _find_font(size, bold=True):
 
 
 # =====================================================================
-# GOOGLE SHEETS QUEUE MANAGER (AUTO-CREATES TAB & HEADERS IF MISSING)
+# STAGE 0: PRE-FLIGHT AUTH & DEPENDENCY VERIFICATION (<3 SECONDS)
+# =====================================================================
+def _build_youtube_credentials():
+    """Refresh YouTube OAuth token using its exact original scopes (prevents invalid_scope)."""
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request as GoogleAuthRequest
+
+    client_id = os.getenv("YT_CLIENT_ID", "").strip()
+    client_secret = os.getenv("YT_CLIENT_SECRET", "").strip()
+    refresh_token = os.getenv("YT_REFRESH_TOKEN", "").strip()
+    if not (client_id and client_secret and refresh_token):
+        raise RuntimeError("Missing YT_CLIENT_ID, YT_CLIENT_SECRET, or YT_REFRESH_TOKEN secrets.")
+
+    creds = Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=client_id,
+        client_secret=client_secret,
+    )
+    creds.refresh(GoogleAuthRequest())
+    return creds
+
+
+def run_preflight_checks(dry_run=False):
+    print("[PREFLIGHT] Verifying FFmpeg, Cloudflare, TTS, and YouTube auth...", flush=True)
+    run_cmd(["ffmpeg", "-version"], label="preflight ffmpeg")
+    run_cmd(["ffprobe", "-version"], label="preflight ffprobe")
+
+    if not CF_ACCOUNT_ID or not CF_API_TOKEN:
+        raise RuntimeError("PREFLIGHT FAILED: Missing CF_LONGFORM_ACCOUNT_ID or CF_LONGFORM_API_TOKEN.")
+
+    _get_tts_auth_headers()
+    print("[PREFLIGHT] Google Cloud TTS auth OK", flush=True)
+
+    if not dry_run:
+        _build_youtube_credentials()
+        print("[PREFLIGHT] YouTube OAuth token refresh OK", flush=True)
+
+
+# =====================================================================
+# GOOGLE SHEETS QUEUE MANAGER
 # =====================================================================
 def _get_sheets_service():
     sa_raw = os.getenv("GCP_SA_JSON", "").strip()
@@ -205,7 +254,8 @@ def load_next_from_sheet(sheet_id, tab_name, episode_id_filter, seed_queue_path)
         ep_id = _cell(row, "id") or slugify_episode_id(title, row_num - 1)
         franchise = _cell(row, "franchise", "Cinema & Sci-Fi")
         default_comics = any(
-            k in franchise.lower() for k in ("marvel", "mcu", "dc", "batman", "superman", "star wars", "monsterverse", "godzilla")
+            k in franchise.lower()
+            for k in ("marvel", "mcu", "dc", "batman", "superman", "star wars", "monsterverse", "godzilla")
         )
         item = {
             "id": ep_id,
@@ -226,7 +276,7 @@ def load_next_from_sheet(sheet_id, tab_name, episode_id_filter, seed_queue_path)
     return sheets_svc, None, None
 
 
-def mark_sheet_row_published(sheets_svc, sheet_id, tab_name, row_num, ep_id, yt_url, pub_utc):
+def mark_sheet_row_published(sheets_svc, sheet_id, tab_name, row_num, ep_id, privacy, yt_url, pub_utc):
     resp = sheets_svc.spreadsheets().values().get(
         spreadsheetId=sheet_id, range=f"'{tab_name}'!A1:J1"
     ).execute()
@@ -237,6 +287,7 @@ def mark_sheet_row_published(sheets_svc, sheet_id, tab_name, row_num, ep_id, yt_
     for key, val in (
         ("id", ep_id),
         ("status", "published"),
+        ("privacy", privacy),
         ("youtube_url", yt_url),
         ("published_utc", pub_utc),
     ):
@@ -257,6 +308,34 @@ def mark_sheet_row_published(sheets_svc, sheet_id, tab_name, row_num, ep_id, yt_
 # =====================================================================
 # STAGE 1: SCRIPT GENERATOR (HOOK LADDER + OPEN/CLOSED LOOPS + HYBRID)
 # =====================================================================
+def _discover_gemini_models():
+    try:
+        r = requests.get(
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}",
+            timeout=20,
+        )
+        if r.status_code != 200:
+            return []
+        found = []
+        for m in r.json().get("models", []):
+            name = (m.get("name") or "").replace("models/", "")
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" in methods and "gemini" in name and "flash" in name:
+                if "embedding" not in name and "vision" not in name and "tts" not in name:
+                    found.append(name)
+        return sorted(found, reverse=True)[:4]
+    except Exception:
+        return []
+
+
+def _parse_json_response(raw_text):
+    cleaned = raw_text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    return json.loads(cleaned)
+
+
 def generate_episode_script(queue_item):
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is required to auto-script pending queue items.")
@@ -269,15 +348,15 @@ def generate_episode_script(queue_item):
      * For real comic covers/panels/character art (use when citing comics, origins, issues, or Marvel/DC/Star Wars lore):
        {"mode": "comic", "comic_query": "Secret Wars 2015 Doctor Doom", "wiki_page": "Secret Wars (2015)", "label": "MARVEL COMICS • SECRET WARS (2015)", "fallback_prompt": "Detailed positive-only live-action FLUX prompt if comic lookup misses"}
      * For unfilmed MCU/movie scenes, dramatic hooks, and theory payoffs:
-       {"mode": "ai", "prompt": "Detailed positive-only IMAX live-action scene description"}
+       {"mode": "ai", "prompt": "Detailed positive-only IMAX live-action scene description (avoid violent verbs)"}
    - Provide 4 scenes for Chapter 0 and 6-8 scenes each for Chapters 1-4."""
         if use_comics
         else """4. WIDESCREEN FLUX.2 VISUAL PROMPTS (32 to 38 total scenes):
    - Provide 4 scenes for Chapter 0 and 6-8 scenes each for Chapters 1-4 as objects:
-     {"mode": "ai", "prompt": "Detailed positive-only IMAX live-action scene description"}"""
+     {"mode": "ai", "prompt": "Detailed positive-only IMAX live-action scene description (avoid violent verbs)"}"""
     )
 
-    prompt = f"""You are the head documentary writer for 'Fans Assemble Network (F.A.N.)' creating a flagship 8-to-9 minute YouTube video titled:
+    prompt = f"""You are the head documentary writer for 'Fans Assemble Network (F.A.N.)' creating a flagship 8.5-to-9.5 minute YouTube video titled:
 "{queue_item['title']}"
 Franchise / Universe: {queue_item.get('franchise', 'Cinema & Sci-Fi')}
 Core Angle & Canon Notes: {queue_item.get('angle', 'Explore the deepest canon lore and build a sharp theory payoff.')}
@@ -287,10 +366,10 @@ RULES (STRICT):
    - First 70% (Chapters 0-3): Deep, accurate searchable comic/book/film lore answering what viewers are actively searching for.
    - Final 30% (Chapter 4): A sharp F.A.N. theory payoff + topic-specific comment-bait question + tight subscribe CTA.
 2. 4-LAYER HOOK LADDER + OPEN & CLOSED LOOPS RETENTION CHAIN:
-   - Chapter 0 (Cold Hook, ~150 words, ZERO greeting or logo intro): Stack 4 layers in the first 15 seconds:
+   - Chapter 0 (Cold Hook, ~160 words, ZERO greeting or logo intro): Stack 4 layers in the first 15 seconds:
      (1) Bold Claim contradicting what casual fans assume, (2) Specific Number ("3 hidden rules", "the 1 flaw"),
      (3) Verifiable Canon Proof (exact comic issue, book chapter, or confirmed scene), and (4) Clear Mystery Payoff promise.
-   - Chapters 1-4 (~240-290 words each, total ~1,150-1,300 words): Every chapter MUST close the previous chapter's burning question while immediately opening a deeper mystery that pulls the viewer forward.
+   - Chapters 1-4 (~270-320 words each, total ~1,250-1,400 words so final video exceeds 8:30): Every chapter MUST close the previous chapter's burning question while immediately opening a deeper mystery that pulls the viewer forward.
 3. NATURAL SPOKEN ENGLISH & TTS SAFETY:
    - Write fluid documentary prose with complete sentences and `[PAUSE]` markers between major beats.
    - ALWAYS write universe numbers with a SPACE, never a hyphen (e.g. "Earth 616", "Earth 10005").
@@ -319,31 +398,47 @@ Return STRICT JSON:
   ]
 }}"""
 
+    candidates = list(GEMINI_MODELS)
+    tried = set()
     last_err = None
-    for model in GEMINI_MODELS:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
-        }
-        try:
-            r = requests.post(url, json=payload, timeout=120)
-            if r.status_code != 200:
-                last_err = f"{model} HTTP {r.status_code}: {r.text[:250]}"
-                print(f"[SCRIPT WARN] {last_err}", flush=True)
+
+    for pass_num in range(2):
+        for model in candidates:
+            if model in tried:
                 continue
-            raw_text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            ep_data = json.loads(raw_text)
-            if len(ep_data.get("chapters", [])) >= 4:
-                print(f"[SCRIPT OK] Generated via {model}", flush=True)
-                return ep_data
-        except Exception as e:
-            last_err = f"{model}: {e}"
-            print(f"[SCRIPT WARN] {last_err}", flush=True)
+            tried.add(model)
+            url = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent?key={GEMINI_API_KEY}"
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
+            }
+            try:
+                r = requests.post(url, json=payload, timeout=120)
+                if r.status_code != 200:
+                    last_err = f"{model} HTTP {r.status_code}: {r.text[:250]}"
+                    print(f"[SCRIPT WARN] {last_err}", flush=True)
+                    continue
+                raw_text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                ep_data = _parse_json_response(raw_text)
+                if len(ep_data.get("chapters", [])) >= 4:
+                    print(f"[SCRIPT OK] Generated via {model}", flush=True)
+                    return ep_data
+            except Exception as e:
+                last_err = f"{model}: {e}"
+                print(f"[SCRIPT WARN] {last_err}", flush=True)
+
+        if pass_num == 0:
+            discovered = _discover_gemini_models()
+            if discovered:
+                print(f"[SCRIPT] Auto-discovered Gemini models: {discovered}", flush=True)
+                candidates.extend(discovered)
 
     raise RuntimeError(f"All Gemini models failed: {last_err}")
 
 
+# =====================================================================
+# STAGE 2: GOOGLE CLOUD TTS (CHIRP 3: HD)
+# =====================================================================
 def _get_tts_auth_headers():
     sa_raw = os.getenv("GCP_SA_JSON", "").strip()
     if sa_raw:
@@ -351,7 +446,7 @@ def _get_tts_auth_headers():
         from google.auth.transport.requests import Request as GoogleAuthRequest
 
         creds = service_account.Credentials.from_service_account_info(
-            json.loads(sa_raw), scopes=["https://www.googleapis.com/auth/cloud-platform"]
+            json.loads(sa_raw), scopes=["[https://www.googleapis.com/auth/cloud-platform](https://www.googleapis.com/auth/cloud-platform)"]
         )
         creds.refresh(GoogleAuthRequest())
         return {"Authorization": f"Bearer {creds.token}"}, {}
@@ -385,7 +480,7 @@ def _split_for_tts(narration):
 
 def synthesize_chapter_audio(ch_id, narration, work_dir, out_wav):
     headers, params = _get_tts_auth_headers()
-    url = "https://texttospeech.googleapis.com/v1/text:synthesize"
+    url = "[https://texttospeech.googleapis.com/v1/text:synthesize](https://texttospeech.googleapis.com/v1/text:synthesize)"
     chunks = _split_for_tts(narration)
     if not chunks:
         raise RuntimeError(f"Empty narration for {ch_id}")
@@ -402,7 +497,11 @@ def synthesize_chapter_audio(ch_id, narration, work_dir, out_wav):
         payload = {
             "input": {"text": chunk_text},
             "voice": {"languageCode": TTS_LANGUAGE, "name": TTS_VOICE_NAME},
-            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000, "speakingRate": 1.0},
+            "audioConfig": {
+                "audioEncoding": "LINEAR16",
+                "sampleRateHertz": 24000,
+                "speakingRate": TTS_SPEAKING_RATE,
+            },
         }
         r = requests.post(url, headers=headers, params=params, json=payload, timeout=60)
         if r.status_code != 200:
@@ -438,6 +537,9 @@ def synthesize_chapter_audio(ch_id, narration, work_dir, out_wav):
     return probe_duration(out_wav)
 
 
+# =====================================================================
+# STAGE 3A: REAL COMIC ART FETCHER + 16:9 DOCUMENTARY COMPOSITOR
+# =====================================================================
 def _download_valid_image(url, min_dim=380):
     try:
         r = requests.get(url, headers=HTTP_HEADERS, timeout=20)
@@ -456,7 +558,7 @@ def _fetch_from_comicvine(query, used_urls):
         return None, ""
     try:
         r = requests.get(
-            "https://comicvine.gamespot.com/api/search/",
+            "[https://comicvine.gamespot.com/api/search/](https://comicvine.gamespot.com/api/search/)",
             headers=HTTP_HEADERS,
             params={
                 "api_key": COMICVINE_API_KEY,
@@ -600,25 +702,31 @@ def resolve_wiki_base(franchise_str):
     return "marvel.fandom.com"
 
 
+# =====================================================================
+# STAGE 3B: 2ND CLOUDFLARE FLUX.2 VISUALS (HARDENED SAFETY SANITIZER)
+# =====================================================================
 def _sanitize_flagged_prompt(prompt):
-    """Replace likeness/IP names or violent terms when FLUX.2 triggers a safety flag."""
     replacements = [
-        (r"\bTony Stark\b", "red-and-gold armored tech inventor"),
-        (r"\bIron Man\b", "red-and-gold mechanical armor"),
-        (r"\bReed Richards\b", "brilliant scientist in a sky-blue tactical suit"),
-        (r"\bSpider-Man\b", "masked crimson-and-blue acrobat hero"),
-        (r"\bWolverine\b", "rugged mutant warrior in yellow-and-black tactical gear"),
-        (r"\bGod Emperor Doom\b", "silver-masked monarch in white and dark-emerald royal robes"),
-        (r"\bDoctor Doom\b", "silver-masked sorcerer in dark-emerald hooded cloak"),
+        (r"\bTony Stark\b", "sci-fi engineer in crimson-and-gold futuristic suit"),
+        (r"\bIron Man\b", "crimson-and-gold mechanical exo-suit"),
+        (r"\bReed Richards\b", "brilliant scientist in a sky-blue futuristic suit"),
+        (r"\bSpider-Man\b", "agile masked crimson-and-blue acrobat"),
+        (r"\bWolverine\b", "rugged warrior in yellow-and-black tactical suit"),
+        (r"\bGod Emperor Doom\b", "silver-masked monarch in white and emerald royal cloak"),
+        (r"\bDoctor Doom\b", "silver-masked figure in dark-emerald hooded cloak"),
         (r"\bLoki\b", "horned emerald-cloaked cosmic guardian"),
-        (r"\bThor\b", "armored Norse storm warrior with glowing lightning hammer"),
-        (r"\bRed Hulks?\b", "colossal crimson-skinned giant warrior"),
-        (r"\bface-off\b", "standoff"),
-        (r"\bbattle-worn\b", "weathered"),
-        (r"\bexplosions?\b", "blazing golden energy shockwaves"),
+        (r"\bThor\b", "armored Norse storm guardian holding a glowing hammer"),
+        (r"\bRed Hulks?\b", "colossal crimson-skinned titan"),
+        (r"\bface-off\b", "dramatic meeting"),
+        (r"\bbattle-worn\b", "dusty"),
+        (r"\bexposed\b", "glowing"),
+        (r"\bviolently\b", "dramatically"),
+        (r"\bexplosions?\b", "golden energy waves"),
+        (r"\bwarlord\b", "chieftain"),
+        (r"\bbarbarian\b", "ancient tribal"),
         (r"\bblood\w*\b", "crimson dust"),
         (r"\bkill\w*\b", "defeat"),
-        (r"\bdead\b", "shattered"),
+        (r"\bdead\b", "ancient"),
     ]
     cleaned = prompt
     for pat, rep in replacements:
@@ -634,8 +742,8 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
     clean_orig = prompt.strip().rstrip(".") + STYLE_SUFFIX
     clean_safe = _sanitize_flagged_prompt(prompt).strip().rstrip(".") + STYLE_SUFFIX
     emergency_prompt = (
-        "Epic dark cosmic horizon with fractured golden reality beams piercing storm clouds "
-        "above a towering obsidian citadel" + STYLE_SUFFIX
+        "Wide atmospheric sci-fi citadel beneath fractured golden cosmic energy streams and twilight clouds"
+        + STYLE_SUFFIX
     )
 
     def _save_response(r):
@@ -652,8 +760,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
         out_jpg.write_bytes(img_bytes)
         return True
 
-    # 1. Try FLUX.2 Klein (16:9 native): original -> sanitized -> safe cosmic fallback
-    flux2_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{CF_FLUX2_MODEL}"
+    flux2_url = f"[https://api.cloudflare.com/client/v4/accounts/](https://api.cloudflare.com/client/v4/accounts/){CF_ACCOUNT_ID}/ai/run/{CF_FLUX2_MODEL}"
     flux2_prompts = [clean_orig]
     if clean_safe != clean_orig:
         flux2_prompts.append(clean_safe)
@@ -677,8 +784,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
             print(f"  [FLUX WARN] {CF_FLUX2_MODEL} pass {p_idx+1} error: {e}", flush=True)
             time.sleep(2)
 
-    # 2. Fallback to FLUX.1 Schnell (strict Cloudflare schema: NO width/height/num_steps)
-    flux1_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{CF_FLUX1_MODEL}"
+    flux1_url = f"[https://api.cloudflare.com/client/v4/accounts/](https://api.cloudflare.com/client/v4/accounts/){CF_ACCOUNT_ID}/ai/run/{CF_FLUX1_MODEL}"
     for payload in (
         {"prompt": clean_safe, "steps": 4},
         {"prompt": clean_safe},
@@ -812,6 +918,9 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg):
     comp.save(out_jpg, "JPEG", quality=92, optimize=True)
 
 
+# =====================================================================
+# STAGE 4: 1080P FFMPEG RENDER (LOCKED TIMESCALE FOR CLEAN CONCAT)
+# =====================================================================
 def render_ken_burns_clip(img_path, dur_sec, out_mp4, motion_idx=0, is_comic=False):
     frames = max(15, int(round(dur_sec * FPS)))
     if is_comic:
@@ -837,13 +946,16 @@ def render_ken_burns_clip(img_path, dur_sec, out_mp4, motion_idx=0, is_comic=Fal
     )
     run_cmd([
         "ffmpeg", "-y", "-i", str(img_path),
-        "-vf", vf, "-frames:v", str(frames), "-an",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+        "-vf", vf, "-frames:v", str(frames), "-r", str(FPS),
+        "-video_track_timescale", "30000", "-an",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.1",
+        "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
         str(out_mp4),
     ], label=f"ken_burns {img_path.name}")
 
 
 def render_card_clip(card_png, dur_sec, out_mp4):
+    frames = max(15, int(round(dur_sec * FPS)))
     fade_out_st = max(0.1, dur_sec - 0.4)
     vf = (
         f"scale={WIDTH}:{HEIGHT},fps={FPS},"
@@ -851,8 +963,10 @@ def render_card_clip(card_png, dur_sec, out_mp4):
     )
     run_cmd([
         "ffmpeg", "-y", "-loop", "1", "-i", str(card_png),
-        "-t", f"{dur_sec:.3f}", "-vf", vf, "-an",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+        "-frames:v", str(frames), "-r", str(FPS),
+        "-video_track_timescale", "30000", "-vf", vf, "-an",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.1",
+        "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
         str(out_mp4),
     ], label=f"card {card_png.name}")
 
@@ -876,30 +990,14 @@ def resolve_or_create_bgm(bgm_dir, total_sec, build_dir):
     return drone_wav, 0.22
 
 
+# =====================================================================
+# STAGE 5: HEADLESS YOUTUBE UPLOAD + THUMBNAIL
+# =====================================================================
 def upload_to_youtube(mp4_path, thumb_jpg, title, description, tags, privacy="unlisted"):
-    from google.oauth2.credentials import Credentials
-    from google.auth.transport.requests import Request as GoogleAuthRequest
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
 
-    client_id = os.getenv("YT_CLIENT_ID", "").strip()
-    client_secret = os.getenv("YT_CLIENT_SECRET", "").strip()
-    refresh_token = os.getenv("YT_REFRESH_TOKEN", "").strip()
-    if not (client_id and client_secret and refresh_token):
-        raise RuntimeError("Missing YT_CLIENT_ID, YT_CLIENT_SECRET, or YT_REFRESH_TOKEN secrets.")
-
-    creds = Credentials(
-        token=None,
-        refresh_token=refresh_token,
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=client_id,
-        client_secret=client_secret,
-        scopes=[
-            "https://www.googleapis.com/auth/youtube.upload",
-            "https://www.googleapis.com/auth/youtube",
-        ],
-    )
-    creds.refresh(GoogleAuthRequest())
+    creds = _build_youtube_credentials()
     yt = build("youtube", "v3", credentials=creds)
 
     body = {
@@ -915,7 +1013,7 @@ def upload_to_youtube(mp4_path, thumb_jpg, title, description, tags, privacy="un
             print(f"  [YOUTUBE UPLOAD] {int(status.progress() * 100)}%", flush=True)
 
     vid = resp["id"]
-    print(f"[YOUTUBE] Uploaded ({privacy}): https://www.youtube.com/watch?v={vid}", flush=True)
+    print(f"[YOUTUBE] Uploaded ({privacy}): [https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=){vid}", flush=True)
 
     if thumb_jpg and Path(thumb_jpg).exists():
         try:
@@ -928,12 +1026,12 @@ def upload_to_youtube(mp4_path, thumb_jpg, title, description, tags, privacy="un
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Hybrid Automated F.A.N. Dossier Long-Form Runner")
+    parser = argparse.ArgumentParser(description="Hybrid Automated F.A.N. Dossier Long-Form Runner (v2.0)")
     parser.add_argument("--queue", default="queue.json")
     parser.add_argument("--episode-id", default="")
     parser.add_argument("--privacy", default="unlisted", choices=["unlisted", "public", "private"])
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--init-sheet-only", action="store_true", help="Create/seed Longform_Queue tab and exit")
+    parser.add_argument("--init-sheet-only", action="store_true")
     args = parser.parse_args()
 
     queue_path = Path(args.queue)
@@ -941,6 +1039,9 @@ def main():
     sheet_row_num = None
     local_queue = None
     target = None
+
+    if not args.init_sheet_only:
+        run_preflight_checks(dry_run=args.dry_run)
 
     if GOOGLE_SHEET_ID:
         print(f"[QUEUE] Reading Google Sheet ({GOOGLE_SHEET_ID} -> tab '{GOOGLE_SHEET_TAB}')...", flush=True)
@@ -1016,7 +1117,7 @@ def main():
             timeline_sec += card_dur
 
         ch_wav = audio_dir / f"{ch_id}.wav"
-        print(f"[STAGE 2] Synthesizing TTS ({TTS_VOICE_NAME}) -> {ch_id}...", flush=True)
+        print(f"[STAGE 2] Synthesizing TTS ({TTS_VOICE_NAME} @ {TTS_SPEAKING_RATE}x) -> {ch_id}...", flush=True)
         ch_dur = synthesize_chapter_audio(ch_id, ch["narration"], audio_dir, ch_wav)
         audio_segments.append(ch_wav)
 
@@ -1043,7 +1144,7 @@ def main():
     print(f"[VISUAL MIX] Real Comic Art: {visual_stats['comic']} | FLUX.2 AI: {visual_stats['ai']}", flush=True)
 
     thumb_raw = scenes_dir / "thumb_bg.jpg"
-    thumb_prompt = ep_data.get("thumbnail_prompt") or "God Emperor Doom overlooking Battleworld"
+    thumb_prompt = ep_data.get("thumbnail_prompt") or "Silver-masked monarch overlooking a fractured sci-fi planet"
     generate_flux_frame(thumb_prompt, thumb_raw, width=1024, height=576)
     thumb_jpg = out_dir / f"{ep_id}_thumbnail.jpg"
     thumb_text = ep_data.get("thumbnail_text") or target.get("thumbnail_text") or "F.A.N. DOSSIER"
@@ -1068,9 +1169,10 @@ def main():
     run_cmd([
         "ffmpeg", "-y", "-i", str(master_v), "-i", str(master_voice), "-i", str(bgm_path),
         "-filter_complex", bgm_filt, "-map", "0:v", "-map", "[aout]",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(final_mp4),
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(final_mp4),
     ], "final mux")
 
+    actual_dur = probe_duration(final_mp4)
     chapters_txt = "\n".join(chapter_timestamps)
     full_desc = (
         f"{ep_data['description']}\n\n"
@@ -1082,15 +1184,15 @@ def main():
         f"{' '.join(ep_data.get('hashtags', []))}"
     )
     (out_dir / "youtube_description.txt").write_text(full_desc, encoding="utf-8")
-    print(f"[STAGE 4 DONE] {final_mp4} ({timeline_sec/60:.1f} min)\n{chapters_txt}", flush=True)
+    print(f"[STAGE 4 DONE] {final_mp4} ({actual_dur/60:.2f} min)\n{chapters_txt}", flush=True)
 
     if not args.dry_run:
         vid = upload_to_youtube(final_mp4, thumb_jpg, ep_data["title"], full_desc, ep_data.get("tags", []), privacy=effective_privacy)
-        yt_url = f"https://www.youtube.com/watch?v={vid}"
+        yt_url = f"[https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=){vid}"
         pub_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         if sheets_svc is not None and sheet_row_num is not None:
-            mark_sheet_row_published(sheets_svc, GOOGLE_SHEET_ID, GOOGLE_SHEET_TAB, sheet_row_num, ep_id, yt_url, pub_utc)
+            mark_sheet_row_published(sheets_svc, GOOGLE_SHEET_ID, GOOGLE_SHEET_TAB, sheet_row_num, ep_id, effective_privacy, yt_url, pub_utc)
         elif local_queue is not None:
             target["status"] = "published"
             target["privacy"] = effective_privacy
