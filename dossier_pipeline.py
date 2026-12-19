@@ -25,6 +25,7 @@ import cv2
 import numpy as np
 import requests
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from universes import resolve_universe_profile
 
 FPS = 24
 WIDTH, HEIGHT = 1920, 1080
@@ -60,9 +61,9 @@ HTTP_HEADERS = {
 }
 
 STYLE_SUFFIX = (
-    ", IMAX 16:9 theatrical live-action cinema frame, 35mm film grain, "
+    ", IMAX 16:9 theatrical live-action cinema still, 35mm film grain, "
     "dramatic volumetric lighting, ultra-detailed textures, photorealistic, "
-    "clean full-bleed uncluttered cinematography"
+    "pure wordless photography, blank unlabelled surfaces, zero typography"
 )
 
 SHEET_COLUMNS = [
@@ -105,6 +106,8 @@ def sanitize_tts_text(text):
     """Fix acronyms & Marvel comic proper nouns so Chirp 3: HD pronounces them cleanly."""
     t = re.sub(r"\b(Earth|Universe|Dimension)-(\d+)\b", r"\1 \2", text)
     pronunciations = [
+        (r"\bTHE TVA FILES\b", "the T V A Files"),
+        (r"\bFANS ASSEMBLE NETWORK\b", "Fans Assemble Network"),
         (r"\bF\.A\.N\.", "F A N"),
         (r"\bTVA\b", "T V A"),
         (r"\bMCU\b", "M C U"),
@@ -143,29 +146,20 @@ def _parse_bool(val, default=True):
 
 def _find_font(size, style="bold"):
     fonts_dir = Path("assets/fonts")
-    if style == "display":
-        candidates = [
-            str(fonts_dir / "Anton-Regular.ttf"),
-            str(fonts_dir / "BebasNeue-Regular.ttf"),
-            "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Black.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        ]
+    if style == "cinzel":
+        candidates = [str(fonts_dir / "Cinzel-Bold.ttf"), str(fonts_dir / "Anton-Regular.ttf"), "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"]
+    elif style == "bangers":
+        candidates = [str(fonts_dir / "Bangers-Regular.ttf"), str(fonts_dir / "Anton-Regular.ttf"), "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+    elif style in ("display", "anton"):
+        candidates = [str(fonts_dir / "Anton-Regular.ttf"), "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Black.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
     elif style == "bold":
-        candidates = [
-            "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        ]
+        candidates = ["/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
     else:
-        candidates = [
-            "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Medium.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-        ]
-    for p in candidates:
-        if os.path.exists(p):
+        candidates = ["/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Medium.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+    for p_f in candidates:
+        if os.path.exists(p_f):
             try:
-                return ImageFont.truetype(p, size)
+                return ImageFont.truetype(p_f, size)
             except Exception:
                 pass
     return ImageFont.load_default()
@@ -450,11 +444,12 @@ RULES (STRICT):
    - Chapter 0 (Cold Hook, 8-9 SHORT punchy beats, 14-20 words per beat so visuals cut every 4-5 seconds!):
      * Beat 1 MUST deliver an unforgettable visual + jaw-dropping claim in the very first 3 seconds (ZERO greeting or intro).
      * Stack 4 hook layers: Bold Claim + Specific Number + Verifiable Canon Proof + Clear Mystery Payoff promise.
-   - Chapters 1-4 (8-10 beats per chapter, 24-34 words per beat so visuals cut every 6-9 seconds, total ~1,300-1,450 words so video exceeds 8:30):
+   - Chapters 1-4 (10-12 beats per chapter, 26-36 words per beat so visuals cut every 6-9 seconds, total ~1,350-1,500 words so video exceeds 8:30):
      * Every chapter closes the previous chapter's question while immediately opening a deeper mystery.
 3. NATURAL SPOKEN ENGLISH:
    - Write fluid documentary sentences. ALWAYS write universe numbers with a SPACE ("Earth 616", never "Earth-616").
-   - Refer to the series as "{SERIES_NAME}" (never say "Dossier").
+   - Refer to the series as "the TVA Files" (mixed case, never ALL CAPS, never say "Dossier").
+   - STRICT ZERO-TEXT VISUAL RULE: NEVER put signs, movie posters, title cards, screens, subscribe buttons, newspapers, books, runes, or readable words inside any AI `prompt`—especially in Chapter 4 closing beats! Describe pure characters, silhouettes, and landscapes only.
 {visual_rule}
 5. Output a punchy 2-to-4 word ALL-CAPS `thumbnail_text` and one ultra-dramatic `thumbnail_prompt` (main subject on the right, moody negative space on the left for bold display typography).
 
@@ -921,7 +916,8 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
         raise RuntimeError("Missing CF_LONGFORM_ACCOUNT_ID or CF_LONGFORM_API_TOKEN secrets.")
 
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
-    clean_orig = prompt.strip().rstrip(".") + STYLE_SUFFIX
+    prompt_no_text = re.sub(r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing)\b", "cinematic glowing horizon", prompt, flags=re.IGNORECASE)
+    clean_orig = prompt_no_text.strip().rstrip(".") + STYLE_SUFFIX
     clean_safe = _sanitize_flagged_prompt(prompt).strip().rstrip(".") + STYLE_SUFFIX
     emergency_prompt = (
         "Wide atmospheric sci-fi citadel beneath fractured golden cosmic energy streams and twilight clouds"
@@ -1025,47 +1021,89 @@ def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_co
 # =====================================================================
 # STAGE 3C: TVA CHAPTER CARDS, HIGH-CTR THUMBNAIL & ANIMATED CTA CARDS
 # =====================================================================
-def render_chapter_card(ch_index, ch_title, out_png):
-    img = Image.new("RGB", (WIDTH, HEIGHT), (10, 11, 16))
+def _fetch_universe_logo_png(slug, prof):
+    """Load local transparent logo from assets/logos/<slug>.png or auto-fetch PNG from Wikimedia Commons."""
+    local_p = Path("assets/logos") / f"{slug}.png"
+    if local_p.exists():
+        try:
+            return Image.open(local_p).convert("RGBA")
+        except Exception:
+            pass
+    q = prof.get("logo_query") or f"{prof.get('display', slug)} logo"
+    try:
+        api = "https" + "://commons.wikimedia.org/w/api.php"
+        r = requests.get(
+            api,
+            headers=HTTP_HEADERS,
+            params={
+                "action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}",
+                "gsrnamespace": 6, "gsrlimit": 5, "prop": "imageinfo",
+                "iiprop": "url|mime", "iiurlwidth": 460, "format": "json",
+            },
+            timeout=15,
+        )
+        if r.status_code == 200:
+            for pg in (r.json().get("query", {}).get("pages") or {}).values():
+                info = (pg.get("imageinfo") or [{}])[0]
+                img_url = info.get("thumburl") or info.get("url") or ""
+                if not img_url or ".svg" in img_url.lower():
+                    continue
+                ir = requests.get(img_url, headers=HTTP_HEADERS, timeout=15)
+                if ir.status_code == 200 and len(ir.content) > 4000:
+                    im = Image.open(io.BytesIO(ir.content)).convert("RGBA")
+                    # Trim transparent margins
+                    bbox = im.getbbox()
+                    if bbox:
+                        im = im.crop(bbox)
+                    if im.width >= 80 and im.height >= 24:
+                        print(f"[LOGO] Fetched Wikimedia logo for '{slug}' ({im.width}x{im.height})", flush=True)
+                        return im
+    except Exception as e:
+        print(f"[LOGO WARN] {slug}: {e}", flush=True)
+    return None
+
+
+def render_chapter_card(ch_index, ch_title, out_png, prof=None):
+    prof = prof or {"primary": (255, 146, 28), "accent": (255, 206, 56), "bg": (12, 12, 18), "font": "anton", "tag": SERIES_NAME}
+    pri, bg_rgb, f_fam = prof["primary"], prof["bg"], prof.get("font", "anton")
+    img = Image.new("RGB", (WIDTH, HEIGHT), bg_rgb)
     draw = ImageDraw.Draw(img)
     for y in range(HEIGHT):
         dist = abs(y - HEIGHT / 2) / (HEIGHT / 2)
-        amber = int(18 * (1 - dist * 0.8))
-        draw.line([(0, y), (WIDTH, y)], fill=(12 + amber, 11 + amber // 2, 15))
+        glow = 1.0 - dist * 0.8
+        r_c = min(255, int(bg_rgb[0] + pri[0] * 0.08 * glow))
+        g_c = min(255, int(bg_rgb[1] + pri[1] * 0.08 * glow))
+        b_c = min(255, int(bg_rgb[2] + pri[2] * 0.08 * glow))
+        draw.line([(0, y), (WIDTH, y)], fill=(r_c, g_c, b_c))
 
-    for y in range(0, HEIGHT, 6):
-        draw.line([(0, y), (WIDTH, y)], fill=(18, 16, 20))
+    draw.rectangle([(156, 398), (174, 682)], fill=pri)
+    draw.line([(216, 488), (1180, 488)], fill=prof["accent"], width=3)
+    draw.text((220, 420), f"{prof['tag']}  //  FILE 0{ch_index}", font=_find_font(34, style="bold"), fill=pri)
 
-    draw.rectangle([(156, 398), (174, 682)], fill=(255, 146, 34))
-    draw.line([(216, 488), (1180, 488)], fill=(255, 168, 46), width=3)
-
-    draw.text(
-        (220, 420),
-        f"{SERIES_NAME.upper()}  //  FILE 0{ch_index}",
-        font=_find_font(36, style="bold"),
-        fill=(255, 168, 46),
-    )
     words, lines, cur = ch_title.upper().split(), [], ""
     for w in words:
-        test = f"{cur} {w}".strip()
-        if len(test) > 26 and cur:
+        if len(f"{cur} {w}".strip()) > 26 and cur:
             lines.append(cur)
             cur = w
         else:
-            cur = test
+            cur = f"{cur} {w}".strip()
     if cur:
         lines.append(cur)
     y_pos = 514
-    f_title = _find_font(94, style="display")
+    f_title = _find_font(86 if f_fam == "cinzel" else 94, style=f_fam)
     for ln in lines[:2]:
         draw.text((220, y_pos), ln, font=f_title, fill=(248, 246, 240))
         y_pos += 102
-    draw.text((220, max(y_pos + 18, 650)), CHANNEL_NAME.upper(), font=_find_font(26, style="regular"), fill=(170, 164, 156))
+    draw.text((220, max(y_pos + 18, 650)), f"{SERIES_NAME.upper()}  •  {CHANNEL_NAME.upper()}", font=_find_font(24, style="regular"), fill=(176, 174, 182))
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, "PNG")
 
 
-def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg):
+def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None):
+    """High-CTR 1280x720 thumbnail themed to the movie's exact logo, font family, and color palette."""
+    prof = prof or {"primary": (255, 146, 28), "accent": (255, 206, 56), "bg": (10, 10, 16), "font": "anton", "display": SERIES_NAME}
+    pri, acc, bg_rgb, f_fam = prof["primary"], prof["accent"], prof["bg"], prof.get("font", "anton")
+
     TW, TH = 1280, 720
     base = Image.open(bg_jpg).convert("RGB")
     src_ratio, tgt_ratio = base.width / base.height, TW / TH
@@ -1078,31 +1116,48 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg):
         top = (base.height - new_h) // 2
         base = base.crop((0, top, base.width, top + new_h))
     base = base.resize((TW, TH), Image.Resampling.LANCZOS)
-
     base = ImageEnhance.Contrast(base).enhance(1.18)
     base = ImageEnhance.Color(base).enhance(1.24)
     base = ImageEnhance.Sharpness(base).enhance(1.30)
     base = base.convert("RGBA")
 
+    # Universe-tinted cinema left gradient & subtle rim vignette
     overlay = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
     odraw = ImageDraw.Draw(overlay)
-    for x in range(int(TW * 0.72)):
-        alpha = int(232 * (1.0 - (x / (TW * 0.72)) ** 1.25))
-        odraw.line([(x, 0), (x, TH)], fill=(8, 9, 14, alpha))
-    for y in range(90):
-        a = int(110 * (1.0 - y / 90.0))
-        odraw.line([(0, y), (TW, y)], fill=(8, 9, 14, a))
-        odraw.line([(0, TH - 1 - y), (TW, TH - 1 - y)], fill=(8, 9, 14, a))
+    for x in range(int(TW * 0.74)):
+        alpha = int(234 * (1.0 - (x / (TW * 0.74)) ** 1.22))
+        odraw.line([(x, 0), (x, TH)], fill=bg_rgb + (alpha,))
+    for y in range(86):
+        a = int(120 * (1.0 - y / 86.0))
+        odraw.line([(0, y), (TW, y)], fill=bg_rgb + (a,))
+        odraw.line([(0, TH - 1 - y), (TW, TH - 1 - y)], fill=bg_rgb + (a,))
+    comp = Image.alpha_composite(base, overlay)
 
-    comp = Image.alpha_composite(base, overlay).convert("RGB")
-    draw = ImageDraw.Draw(comp)
+    # Top-left: Official Movie/Franchise Logo (local assets/logos/<slug>.png or Wikimedia PNG)
+    logo_im = _fetch_universe_logo_png(slug, prof)
+    top_y_text = 188
+    if logo_im is not None:
+        max_lw, max_lh = 360, 118
+        scale = min(max_lw / logo_im.width, max_lh / logo_im.height)
+        lw, lh = max(40, int(logo_im.width * scale)), max(20, int(logo_im.height * scale))
+        logo_rs = logo_im.resize((lw, lh), Image.Resampling.LANCZOS)
+        # Soft dark halo behind logo so dark logos pop cleanly
+        halo = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
+        ImageDraw.Draw(halo).rounded_rectangle([(42, 34), (66 + lw, 56 + lh)], radius=16, fill=bg_rgb + (155,))
+        comp = Image.alpha_composite(comp, halo.filter(ImageFilter.GaussianBlur(radius=10)))
+        comp.paste(logo_rs, (54, 44), logo_rs)
+        top_y_text = max(176, 62 + lh + 18)
+    else:
+        draw_badge = ImageDraw.Draw(comp)
+        f_tag = _find_font(28, style="bold")
+        tag_txt = prof["display"].upper()
+        tb = draw_badge.textbbox((0, 0), tag_txt, font=f_tag)
+        draw_badge.rounded_rectangle([(50, 44), (50 + (tb[2] - tb[0]) + 46, 100)], radius=8, fill=pri + (255,))
+        draw_badge.text((73, 55), tag_txt, font=f_tag, fill=(12, 12, 16, 255))
+        top_y_text = 152
 
-    f_tag = _find_font(30, style="bold")
-    tag_txt = SERIES_NAME.upper()
-    tb = draw.textbbox((0, 0), tag_txt, font=f_tag)
-    tw_tag = tb[2] - tb[0]
-    draw.rounded_rectangle([(50, 44), (50 + tw_tag + 48, 102)], radius=8, fill=(255, 146, 28))
-    draw.text((74, 54), tag_txt, font=f_tag, fill=(12, 12, 16))
+    comp_rgb = comp.convert("RGB")
+    draw = ImageDraw.Draw(comp_rgb)
 
     words, lines, cur = thumb_text.upper().split(), [], ""
     for w in words:
@@ -1115,78 +1170,25 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg):
         lines.append(cur)
     lines = lines[:3]
 
-    font_sz = 148 if len(lines) <= 2 else 122
-    f_big = _find_font(font_sz, style="display")
-    line_step = int(font_sz * 1.06)
-    y_pos = 160 if len(lines) <= 2 else 132
+    base_sz = 128 if f_fam == "cinzel" else 144
+    font_sz = base_sz if len(lines) <= 2 else int(base_sz * 0.84)
+    f_big = _find_font(font_sz, style=f_fam)
+    line_step = int(font_sz * 1.08)
+    y_pos = top_y_text
 
     for idx, ln in enumerate(lines):
-        fill = (255, 206, 46) if idx == len(lines) - 1 else (255, 255, 255)
-        draw.text((62, y_pos + 10), ln, font=f_big, fill=(0, 0, 0))
-        draw.text((54, y_pos), ln, font=f_big, fill=fill, stroke_width=7, stroke_fill=(8, 10, 16))
+        fill = acc if idx == len(lines) - 1 else (255, 255, 255)
+        draw.text((62, y_pos + 9), ln, font=f_big, fill=(0, 0, 0))
+        draw.text((54, y_pos), ln, font=f_big, fill=fill, stroke_width=7, stroke_fill=bg_rgb)
         y_pos += line_step
 
-    draw.rectangle([(54, min(y_pos + 14, TH - 46)), (310, min(y_pos + 22, TH - 38))], fill=(255, 146, 28))
+    # Universe-colored bottom accent bar + subtle series stamp
+    bar_y = min(y_pos + 16, TH - 52)
+    draw.rectangle([(54, bar_y), (320, bar_y + 8)], fill=pri)
+    draw.text((54, min(bar_y + 16, TH - 36)), SERIES_NAME.upper(), font=_find_font(22, style="bold"), fill=pri)
 
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
-    comp.save(out_jpg, "JPEG", quality=94, optimize=True)
-
-
-UNIVERSE_THEMES = {
-    "marvel": {
-        "primary": (255, 146, 28),
-        "accent": (255, 206, 56),
-        "bg": (14, 13, 18),
-        "tag": "TVA TIMELINE ALERT",
-        "sub_btn": (224, 34, 42),
-        "end_sub": "PROTECT THE SACRED TIMELINE",
-    },
-    "dc": {
-        "primary": (74, 144, 226),
-        "accent": (235, 52, 64),
-        "bg": (10, 14, 24),
-        "tag": "GOTHAM ARCHIVE",
-        "sub_btn": (205, 28, 42),
-        "end_sub": "UNLOCK THE NEXT CASE FILE",
-    },
-    "starwars": {
-        "primary": (0, 212, 255),
-        "accent": (255, 212, 72),
-        "bg": (8, 16, 28),
-        "tag": "HOLOCRON SIGNAL",
-        "sub_btn": (220, 42, 42),
-        "end_sub": "TRANSMIT TO ANOTHER FAN",
-    },
-    "scifi": {
-        "primary": (0, 240, 208),
-        "accent": (72, 148, 255),
-        "bg": (10, 18, 22),
-        "tag": "MONARCH SIGNAL",
-        "sub_btn": (224, 38, 48),
-        "end_sub": "TRACK THE NEXT ANOMALY",
-    },
-    "default": {
-        "primary": (255, 146, 28),
-        "accent": (255, 206, 56),
-        "bg": (14, 16, 24),
-        "tag": "FANS ASSEMBLE",
-        "sub_btn": (226, 30, 40),
-        "end_sub": "JOIN FANS ASSEMBLE NETWORK",
-    },
-}
-
-
-def resolve_universe_bucket(franchise_str):
-    low = (franchise_str or "").lower()
-    if any(k in low for k in ("marvel", "mcu", "avengers", "x-men", "spider", "doom", "loki", "deadpool")):
-        return "marvel"
-    if any(k in low for k in ("dc", "batman", "superman", "gotham", "justice", "joker")):
-        return "dc"
-    if any(k in low for k in ("star wars", "jedi", "sith", "mandalorian", "vader")):
-        return "starwars"
-    if any(k in low for k in ("dune", "godzilla", "monsterverse", "sci-fi", "avatar", "alien", "kong")):
-        return "scifi"
-    return "default"
+    comp_rgb.save(out_jpg, "JPEG", quality=94, optimize=True)
 
 
 def _draw_vector_icon(d, kind, cx, cy, sz, color):
@@ -1238,16 +1240,15 @@ def _pipe_rgba_frames_to_mov(frame_iter, width, height, out_mov):
         raise RuntimeError(f"RGBA overlay encode failed ({out_mov.name}):\n{err[-600:]}")
 
 
-def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
-    """Pre-renders 2 crisp 24fps transparent RGBA .mov animations themed to the video's universe."""
-    bucket = resolve_universe_bucket(franchise_str)
-    theme = UNIVERSE_THEMES.get(bucket, UNIVERSE_THEMES["default"])
-    pri, acc, bg_rgb = theme["primary"], theme["accent"], theme["bg"]
-    f_tag = _find_font(19, style="bold")
+def render_cta_overlay_pngs(work_dir, slug="mcu", prof=None):
+    """Pre-renders 2 crisp 24fps transparent RGBA .mov animations in the movie's exact universe theme."""
+    prof = prof or {"primary": (255, 146, 28), "accent": (255, 206, 56), "bg": (14, 13, 18), "sub_btn": (224, 34, 42), "tag": "TVA TIMELINE FILE", "end_sub": "JOIN FANS ASSEMBLE NETWORK", "font": "anton"}
+    pri, acc, bg_rgb, f_fam = prof["primary"], prof["accent"], prof["bg"], prof.get("font", "anton")
+    f_tag = _find_font(18, style="bold")
     f_btn = _find_font(22, style="bold")
     f_tile = _find_font(22, style="bold")
     f_sub = _find_font(15, style="regular")
-    f_head = _find_font(24, style="bold")
+    f_head = _find_font(23, style=f_fam if f_fam != "bangers" else "bold")
 
     sw, sh, s_frames = 360, 220, int(round(5.5 * FPS))
 
@@ -1268,8 +1269,8 @@ def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
                 glow_a = int(205 + 45 * math.sin(t * 6.0))
                 d.rounded_rectangle([(x0, y0), (x1, y1)], radius=20, fill=bg_rgb + (234,), outline=pri + (glow_a,), width=3)
                 d.rounded_rectangle([(x0 + 14, y0 + 12), (x1 - 14, y0 + 42)], radius=8, fill=pri + (255,))
-                tb = d.textbbox((0, 0), theme["tag"], font=f_tag)
-                d.text((x0 + (sw - 16 - (tb[2] - tb[0])) // 2, y0 + 17), theme["tag"], font=f_tag, fill=(12, 12, 16, 255))
+                tb = d.textbbox((0, 0), prof["tag"], font=f_tag)
+                d.text((x0 + (sw - 16 - (tb[2] - tb[0])) // 2, y0 + 17), prof["tag"], font=f_tag, fill=(12, 12, 16, 255))
 
                 liked = t >= 1.4
                 l_pad = 3 if (1.35 <= t <= 1.60) else 0
@@ -1281,7 +1282,7 @@ def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
 
                 subbed = t >= 2.7
                 s_pad = 3 if (2.65 <= t <= 2.90) else 0
-                s_fill = (42, 46, 58, 255) if subbed else theme["sub_btn"] + (255,)
+                s_fill = (42, 46, 58, 255) if subbed else prof["sub_btn"] + (255,)
                 s_out = acc + (245,) if subbed else (255, 92, 92, 240)
                 d.rounded_rectangle([(x0 + 18 + s_pad, y0 + 128 + s_pad), (x1 - 18 - s_pad, y0 + 188 - s_pad)], radius=14, fill=s_fill, outline=s_out, width=2)
                 jiggle = int(3 * math.sin(t * 42.0)) if (2.7 <= t <= 3.9) else 0
@@ -1291,12 +1292,7 @@ def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
                     _draw_vector_icon(d, "bell", x1 - 42 + jiggle, y0 + 158, 20, acc + (255,))
 
                 if 0.95 <= t <= 3.15:
-                    if t < 2.15:
-                        cy = y0 + 85
-                    elif t < 2.65:
-                        cy = int(y0 + 85 + ((t - 2.15) / 0.5) * 73)
-                    else:
-                        cy = y0 + 158
+                    cy = (y0 + 85) if t < 2.15 else (int(y0 + 85 + ((t - 2.15) / 0.5) * 73) if t < 2.65 else (y0 + 158))
                     cx = x1 - 44
                     rd = 12 if (l_pad or s_pad) else 8
                     d.ellipse([(cx - rd, cy - rd), (cx + rd, cy + rd)], fill=(255, 255, 255, 240), outline=pri + (255,), width=3)
@@ -1308,7 +1304,7 @@ def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
         dur = e_frames / float(FPS)
         tiles = [
             ("like", "LIKE", "LIKED!", "DROP A LIKE", 1.0, acc),
-            ("sub", "SUBSCRIBE", "SUBSCRIBED", "HIT THE BELL", 2.3, theme["sub_btn"]),
+            ("sub", "SUBSCRIBE", "SUBSCRIBED", "HIT THE BELL", 2.3, prof["sub_btn"]),
             ("comment", "COMMENT", "YOUR THEORY", "TELL US BELOW", 3.8, pri),
             ("share", "SHARE", "SHARED!", "SEND TO A FAN", 5.3, acc),
         ]
@@ -1322,9 +1318,9 @@ def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
 
             d.rounded_rectangle([(10, 10), (ew - 10, eh - 10)], radius=26, fill=bg_rgb + (a_bg,), outline=pri + (glow_a,), width=4)
             d.rounded_rectangle([(34, 28), (344, 72)], radius=10, fill=pri + (a255,))
-            tb = d.textbbox((0, 0), theme["tag"], font=f_tag)
-            d.text((34 + (310 - (tb[2] - tb[0])) // 2, 39), theme["tag"], font=f_tag, fill=(12, 12, 16, a255))
-            d.text((368, 36), theme["end_sub"], font=f_head, fill=(246, 246, 252, a255))
+            tb = d.textbbox((0, 0), prof["tag"], font=f_tag)
+            d.text((34 + (310 - (tb[2] - tb[0])) // 2, 39), prof["tag"], font=f_tag, fill=(12, 12, 16, a255))
+            d.text((368, 36), prof["end_sub"], font=f_head, fill=(246, 246, 252, a255))
 
             tile_w, tile_h, gap, ty = 212, 178, 20, 104
             sx = (ew - (tile_w * 4 + gap * 3)) // 2
@@ -1333,7 +1329,7 @@ def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
                 active = t >= act_t
                 pad = -4 if (act_t - 0.05 <= t <= act_t + 0.28) else 0
                 if icon == "sub":
-                    t_fill = (44, 48, 62, a255) if active else theme["sub_btn"] + (a255,)
+                    t_fill = (44, 48, 62, a255) if active else prof["sub_btn"] + (a255,)
                     fg = (255, 255, 255, a255)
                     ic_col = acc + (a255,) if active else (255, 255, 255, a255)
                     ic_kind = "bell" if active else "sub"
@@ -1355,11 +1351,11 @@ def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
                 d.text((tx + (tile_w - (sb[2] - sb[0])) // 2, ty + 132), sub_lbl, font=f_sub, fill=sub_c)
             yield img
 
-    side_mov = work_dir / f"cta_side_{bucket}.mov"
-    end_mov = work_dir / f"cta_end_{bucket}.mov"
+    side_mov = work_dir / f"cta_side_{slug}.mov"
+    end_mov = work_dir / f"cta_end_{slug}.mov"
     _pipe_rgba_frames_to_mov(_side_frames(), sw, sh, side_mov)
     _pipe_rgba_frames_to_mov(_end_frames(), ew, eh, end_mov)
-    print(f"[CTA] Rendered universe-themed ({bucket}) animated side & center end overlays!", flush=True)
+    print(f"[CTA] Rendered '{slug}' ({prof['tag']}) movie-themed side & center end overlays!", flush=True)
     return side_mov, end_mov
 
 
@@ -1469,21 +1465,17 @@ def render_card_clip(card_png, dur_sec, out_mp4):
 # =====================================================================
 # STAGE 4B: UNIVERSE-MATCHED BGM ROUTER + CINEMA FALLBACK SCORE
 # =====================================================================
-def _synth_universe_score_wav(bucket, out_wav):
+def _synth_universe_score_wav(slug, prof, out_wav):
     import wave
     sr = 48000
     loop_sec = 16.0
     n = int(sr * loop_sec)
     t = np.linspace(0, loop_sec, n, endpoint=False, dtype=np.float32)
 
-    palettes = {
-        "marvel":   ([146.83, 116.54, 130.81, 110.00], [1.0, 1.5, 2.0, 1.2, 1.5, 2.0, 2.4, 2.0], 1.00),
-        "dc":       ([130.81, 103.83, 116.54,  98.00], [1.0, 1.2, 1.5, 1.8, 1.5, 1.2, 1.0, 1.5], 0.85),
-        "starwars": ([110.00, 146.83, 130.81, 164.81], [1.0, 1.5, 2.0, 2.5, 2.0, 1.5, 1.25, 1.5], 1.08),
-        "scifi":    ([110.00, 110.00, 130.81,  98.00], [1.0, 1.5, 2.0, 3.0, 2.0, 1.5, 1.0, 2.0], 0.92),
-        "default":  ([146.83, 130.81, 116.54, 110.00], [1.0, 1.2, 1.5, 2.0, 1.5, 1.2, 1.5, 2.0], 0.95),
-    }
-    chords, arp_ratios, bright = palettes.get(bucket, palettes["default"])
+    chords = prof.get("chords", [146.83, 116.54, 130.81, 110.00])
+    arp_ratios = prof.get("arp", [1.0, 1.5, 2.0, 1.2, 1.5, 2.0, 2.4, 2.0])
+    step_dur = float(prof.get("step_sec", 0.50))
+    bright = float(prof.get("bright", 0.95))
     chord_dur = loop_sec / len(chords)
 
     left = np.zeros(n, dtype=np.float32)
@@ -1499,7 +1491,6 @@ def _synth_universe_score_wav(bucket, out_wav):
         left[s_i:e_i] += sum(a * np.sin(2 * np.pi * f * tc) for f, a in zip(freqs_l, amps)) * env * 0.55
         right[s_i:e_i] += sum(a * np.sin(2 * np.pi * f * tc) for f, a in zip(freqs_r, amps)) * env * 0.55
 
-    step_dur = 0.5
     for st in range(int(loop_sec / step_dur)):
         s_i, e_i = int(st * step_dur * sr), min(n, int((st + 1) * step_dur * sr))
         ts = t[s_i:e_i] - (st * step_dur)
@@ -1525,18 +1516,17 @@ def _synth_universe_score_wav(bucket, out_wav):
         wf.writeframes(pcm.tobytes())
 
 
-def resolve_universe_bgm(franchise_str, bgm_root, total_sec, build_dir):
-    bucket = resolve_universe_bucket(franchise_str)
-    for d in (bgm_root / bucket, bgm_root / "default", bgm_root):
+def resolve_universe_bgm(slug, prof, bgm_root, total_sec, build_dir):
+    for d in (bgm_root / slug, bgm_root / "default", bgm_root):
         if d.exists():
             tracks = sorted(list(d.glob("*.mp3")) + list(d.glob("*.wav")) + list(d.glob("*.m4a")))
             if tracks:
-                print(f"[BGM] Universe '{bucket}' matched custom track -> {tracks[0]}", flush=True)
+                print(f"[BGM] Universe '{slug}' matched custom track -> {tracks[0]}", flush=True)
                 return tracks[0], 0.28
 
-    score_wav = build_dir / f"universe_score_{bucket}.wav"
-    print(f"[BGM] No custom MP3 in assets/bgm/{bucket}/ — synthesizing audible '{bucket}' cinematic musical score...", flush=True)
-    _synth_universe_score_wav(bucket, score_wav)
+    score_wav = build_dir / f"universe_score_{slug}.wav"
+    print(f"[BGM] No custom MP3 in assets/bgm/{slug}/ — synthesizing '{slug}' musical score...", flush=True)
+    _synth_universe_score_wav(slug, prof, score_wav)
     return score_wav, 0.26
 
 
@@ -1668,7 +1658,9 @@ def main():
 
     ep_id = target["id"]
     effective_privacy = target.get("privacy") if target.get("privacy") in ("unlisted", "public", "private") else args.privacy
-    wiki_base = resolve_wiki_base(target.get("franchise", ""))
+    uni_slug, uni_prof = resolve_universe_profile(target.get("franchise", ""), target.get("title", ""))
+    wiki_base = uni_prof.get("wiki") or resolve_wiki_base(target.get("franchise", ""))
+    print(f"[UNIVERSE] Matched '{uni_slug}' ({uni_prof['display']}) | Font: {uni_prof['font']} | Theme: {uni_prof['tag']}", flush=True)
     print(f"\n=== STARTING {SERIES_NAME}: {ep_id} | {target['title']} (privacy={effective_privacy}) ===", flush=True)
 
     work_dir = Path("build") / ep_id
@@ -1703,7 +1695,7 @@ def main():
             card_png = cards_dir / f"{ch_id}_card.png"
             card_mp4 = segs_dir / f"{ch_id}_card.mp4"
             card_sil = audio_dir / f"{ch_id}_card_sil.wav"
-            render_chapter_card(ch_idx, ch_title, card_png)
+            render_chapter_card(ch_idx, ch_title, card_png, prof=uni_prof)
             render_card_clip(card_png, card_dur, card_mp4)
             run_cmd([
                 "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
@@ -1751,10 +1743,10 @@ def main():
     generate_flux_frame(thumb_prompt, thumb_raw, width=1024, height=576)
     thumb_jpg = out_dir / f"{ep_id}_thumbnail.jpg"
     thumb_text = ep_data.get("thumbnail_text") or target.get("thumbnail_text") or SERIES_NAME
-    render_youtube_thumbnail(thumb_raw, thumb_text, thumb_jpg)
+    render_youtube_thumbnail(thumb_raw, thumb_text, thumb_jpg, slug=uni_slug, prof=uni_prof)
     print(f"[THUMBNAIL] Built high-CTR thumbnail -> {thumb_jpg}", flush=True)
 
-    cta_pngs = render_cta_overlay_pngs(work_dir, target.get("franchise", ""))
+    cta_pngs = render_cta_overlay_pngs(work_dir, slug=uni_slug, prof=uni_prof)
 
     v_list, a_list = work_dir / "v_concat.txt", work_dir / "a_concat.txt"
     v_list.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in video_segments), encoding="utf-8")
@@ -1764,7 +1756,7 @@ def main():
     run_cmd(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(v_list), "-c", "copy", str(master_v)], "concat v")
     run_cmd(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(a_list), "-c", "copy", str(master_voice)], "concat a")
 
-    bgm_path, bgm_vol = resolve_universe_bgm(target.get("franchise", ""), Path("assets/bgm"), timeline_sec, work_dir)
+    bgm_path, bgm_vol = resolve_universe_bgm(uni_slug, uni_prof, Path("assets/bgm"), timeline_sec, work_dir)
     final_mp4 = out_dir / f"{ep_id}_1080p.mp4"
     finalize_master_with_subs_and_ctas(
         master_v, master_voice, bgm_path, bgm_vol, ass_path, cta_pngs, timeline_sec, final_mp4
