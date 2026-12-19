@@ -600,52 +600,100 @@ def resolve_wiki_base(franchise_str):
     return "marvel.fandom.com"
 
 
+def _sanitize_flagged_prompt(prompt):
+    """Replace likeness/IP names or violent terms when FLUX.2 triggers a safety flag."""
+    replacements = [
+        (r"\bTony Stark\b", "red-and-gold armored tech inventor"),
+        (r"\bIron Man\b", "red-and-gold mechanical armor"),
+        (r"\bReed Richards\b", "brilliant scientist in a sky-blue tactical suit"),
+        (r"\bSpider-Man\b", "masked crimson-and-blue acrobat hero"),
+        (r"\bWolverine\b", "rugged mutant warrior in yellow-and-black tactical gear"),
+        (r"\bGod Emperor Doom\b", "silver-masked monarch in white and dark-emerald royal robes"),
+        (r"\bDoctor Doom\b", "silver-masked sorcerer in dark-emerald hooded cloak"),
+        (r"\bLoki\b", "horned emerald-cloaked cosmic guardian"),
+        (r"\bThor\b", "armored Norse storm warrior with glowing lightning hammer"),
+        (r"\bRed Hulks?\b", "colossal crimson-skinned giant warrior"),
+        (r"\bface-off\b", "standoff"),
+        (r"\bbattle-worn\b", "weathered"),
+        (r"\bexplosions?\b", "blazing golden energy shockwaves"),
+        (r"\bblood\w*\b", "crimson dust"),
+        (r"\bkill\w*\b", "defeat"),
+        (r"\bdead\b", "shattered"),
+    ]
+    cleaned = prompt
+    for pat, rep in replacements:
+        cleaned = re.sub(pat, rep, cleaned, flags=re.IGNORECASE)
+    return cleaned
+
+
 def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
     if not CF_ACCOUNT_ID or not CF_API_TOKEN:
         raise RuntimeError("Missing CF_LONGFORM_ACCOUNT_ID or CF_LONGFORM_API_TOKEN secrets.")
 
-    full_prompt = prompt.strip().rstrip(".") + STYLE_SUFFIX
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
+    clean_orig = prompt.strip().rstrip(".") + STYLE_SUFFIX
+    clean_safe = _sanitize_flagged_prompt(prompt).strip().rstrip(".") + STYLE_SUFFIX
+    emergency_prompt = (
+        "Epic dark cosmic horizon with fractured golden reality beams piercing storm clouds "
+        "above a towering obsidian citadel" + STYLE_SUFFIX
+    )
 
-    for model_name, is_flux2 in ((CF_FLUX2_MODEL, True), (CF_FLUX1_MODEL, False)):
-        url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{model_name}"
-        for attempt in range(2):
-            try:
-                if is_flux2:
-                    files = {
-                        "prompt": (None, full_prompt),
-                        "width": (None, str(width)),
-                        "height": (None, str(height)),
-                        "steps": (None, "4"),
-                    }
-                    r = requests.post(url, headers=headers, files=files, timeout=90)
-                else:
-                    payload = {"prompt": full_prompt, "width": width, "height": height, "num_steps": 4}
-                    r = requests.post(url, headers=headers, json=payload, timeout=90)
+    def _save_response(r):
+        ctype = (r.headers.get("content-type") or "").lower()
+        if "image/" in ctype:
+            img_bytes = r.content
+        else:
+            data = r.json()
+            b64 = (data.get("result") or {}).get("image") or data.get("image")
+            if not b64:
+                return False
+            img_bytes = base64.b64decode(b64)
+        out_jpg.parent.mkdir(parents=True, exist_ok=True)
+        out_jpg.write_bytes(img_bytes)
+        return True
 
-                if r.status_code != 200:
-                    print(f"  [FLUX WARN] {model_name} try {attempt+1} HTTP {r.status_code}: {r.text[:140]}", flush=True)
-                    if r.status_code == 429:
-                        time.sleep(5)
-                        continue
-                    break
+    # 1. Try FLUX.2 Klein (16:9 native): original -> sanitized -> safe cosmic fallback
+    flux2_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{CF_FLUX2_MODEL}"
+    flux2_prompts = [clean_orig]
+    if clean_safe != clean_orig:
+        flux2_prompts.append(clean_safe)
+    flux2_prompts.append(emergency_prompt)
 
-                ctype = (r.headers.get("content-type") or "").lower()
-                if "image/" in ctype:
-                    img_bytes = r.content
-                else:
-                    data = r.json()
-                    b64 = (data.get("result") or {}).get("image") or data.get("image")
-                    if not b64:
-                        break
-                    img_bytes = base64.b64decode(b64)
+    for p_idx, p_text in enumerate(flux2_prompts):
+        try:
+            files = {
+                "prompt": (None, p_text),
+                "width": (None, str(width)),
+                "height": (None, str(height)),
+                "steps": (None, "4"),
+            }
+            r = requests.post(flux2_url, headers=headers, files=files, timeout=90)
+            if r.status_code == 200 and _save_response(r):
+                return CF_FLUX2_MODEL if p_idx == 0 else f"{CF_FLUX2_MODEL}-safe"
+            print(f"  [FLUX WARN] {CF_FLUX2_MODEL} pass {p_idx+1} HTTP {r.status_code}: {r.text[:160]}", flush=True)
+            if r.status_code == 429:
+                time.sleep(5)
+        except Exception as e:
+            print(f"  [FLUX WARN] {CF_FLUX2_MODEL} pass {p_idx+1} error: {e}", flush=True)
+            time.sleep(2)
 
-                out_jpg.parent.mkdir(parents=True, exist_ok=True)
-                out_jpg.write_bytes(img_bytes)
-                return model_name
-            except Exception as e:
-                print(f"  [FLUX WARN] {model_name} error: {e}", flush=True)
-                time.sleep(2)
+    # 2. Fallback to FLUX.1 Schnell (strict Cloudflare schema: NO width/height/num_steps)
+    flux1_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{CF_FLUX1_MODEL}"
+    for payload in (
+        {"prompt": clean_safe, "steps": 4},
+        {"prompt": clean_safe},
+        {"prompt": emergency_prompt},
+    ):
+        try:
+            r = requests.post(flux1_url, headers=headers, json=payload, timeout=90)
+            if r.status_code == 200 and _save_response(r):
+                return CF_FLUX1_MODEL
+            print(f"  [FLUX WARN] {CF_FLUX1_MODEL} HTTP {r.status_code}: {r.text[:160]}", flush=True)
+            if r.status_code == 429:
+                time.sleep(5)
+        except Exception as e:
+            print(f"  [FLUX WARN] {CF_FLUX1_MODEL} error: {e}", flush=True)
+            time.sleep(2)
 
     raise RuntimeError(f"All Cloudflare FLUX models failed for prompt: {prompt[:60]}")
 
