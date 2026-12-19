@@ -1132,45 +1132,235 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg):
     comp.save(out_jpg, "JPEG", quality=94, optimize=True)
 
 
-def render_cta_overlay_pngs(work_dir):
-    W_CARD, H_CARD = 660, 108
+UNIVERSE_THEMES = {
+    "marvel": {
+        "primary": (255, 146, 28),
+        "accent": (255, 206, 56),
+        "bg": (14, 13, 18),
+        "tag": "TVA TIMELINE ALERT",
+        "sub_btn": (224, 34, 42),
+        "end_sub": "PROTECT THE SACRED TIMELINE",
+    },
+    "dc": {
+        "primary": (74, 144, 226),
+        "accent": (235, 52, 64),
+        "bg": (10, 14, 24),
+        "tag": "GOTHAM ARCHIVE",
+        "sub_btn": (205, 28, 42),
+        "end_sub": "UNLOCK THE NEXT CASE FILE",
+    },
+    "starwars": {
+        "primary": (0, 212, 255),
+        "accent": (255, 212, 72),
+        "bg": (8, 16, 28),
+        "tag": "HOLOCRON SIGNAL",
+        "sub_btn": (220, 42, 42),
+        "end_sub": "TRANSMIT TO ANOTHER FAN",
+    },
+    "scifi": {
+        "primary": (0, 240, 208),
+        "accent": (72, 148, 255),
+        "bg": (10, 18, 22),
+        "tag": "MONARCH SIGNAL",
+        "sub_btn": (224, 38, 48),
+        "end_sub": "TRACK THE NEXT ANOMALY",
+    },
+    "default": {
+        "primary": (255, 146, 28),
+        "accent": (255, 206, 56),
+        "bg": (14, 16, 24),
+        "tag": "FANS ASSEMBLE",
+        "sub_btn": (226, 30, 40),
+        "end_sub": "JOIN FANS ASSEMBLE NETWORK",
+    },
+}
 
-    def _draw_sub_card(clicked=False, out_path=None):
-        img = Image.new("RGBA", (W_CARD, H_CARD), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle([(4, 4), (W_CARD - 4, H_CARD - 4)], radius=24, fill=(14, 16, 24, 232), outline=(255, 158, 42, 230), width=3)
-        d.ellipse([(22, 18), (94, 90)], fill=(255, 146, 28, 255))
-        d.text((34, 34), "FAN", font=_find_font(28, style="display"), fill=(12, 12, 16, 255))
-        d.text((112, 22), "FANS ASSEMBLE", font=_find_font(22, style="bold"), fill=(255, 255, 255, 255))
-        d.text((112, 54), "LIKE  •  COMMENT  •  BELL", font=_find_font(16, style="regular"), fill=(200, 206, 220, 255))
 
-        btn_fill = (44, 48, 60, 255) if clicked else (228, 28, 38, 255)
-        btn_txt = "SUBSCRIBED  ✓" if clicked else "SUBSCRIBE"
-        btn_outline = (255, 206, 56, 255) if clicked else (255, 80, 80, 255)
-        d.rounded_rectangle([(394, 22), (636, 86)], radius=30, fill=btn_fill, outline=btn_outline, width=2)
-        f_btn = _find_font(24, style="bold")
-        bb = d.textbbox((0, 0), btn_txt, font=f_btn)
-        tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        d.text((394 + (242 - tw) // 2, 22 + (64 - th) // 2 - 2), btn_txt, font=f_btn, fill=(255, 255, 255, 255))
-        img.save(out_path, "PNG")
+def resolve_universe_bucket(franchise_str):
+    low = (franchise_str or "").lower()
+    if any(k in low for k in ("marvel", "mcu", "avengers", "x-men", "spider", "doom", "loki", "deadpool")):
+        return "marvel"
+    if any(k in low for k in ("dc", "batman", "superman", "gotham", "justice", "joker")):
+        return "dc"
+    if any(k in low for k in ("star wars", "jedi", "sith", "mandalorian", "vader")):
+        return "starwars"
+    if any(k in low for k in ("dune", "godzilla", "monsterverse", "sci-fi", "avatar", "alien", "kong")):
+        return "scifi"
+    return "default"
 
-    def _draw_comment_card(out_path):
-        img = Image.new("RGBA", (W_CARD, H_CARD), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle([(4, 4), (W_CARD - 4, H_CARD - 4)], radius=24, fill=(14, 16, 24, 232), outline=(255, 206, 56, 240), width=3)
-        d.rounded_rectangle([(22, 22), (86, 86)], radius=18, fill=(255, 146, 28, 255))
-        d.text((40, 30), "?", font=_find_font(44, style="display"), fill=(12, 12, 16, 255))
-        d.text((106, 20), "DROP YOUR THEORY BELOW!", font=_find_font(26, style="bold"), fill=(255, 206, 56, 255))
-        d.text((106, 56), "LIKE & SUBSCRIBE FOR NEXT WEEK'S FILE", font=_find_font(17, style="regular"), fill=(240, 242, 248, 255))
-        img.save(out_path, "PNG")
 
-    p_sub1 = work_dir / "cta_sub_1.png"
-    p_sub2 = work_dir / "cta_sub_2.png"
-    p_cmt = work_dir / "cta_comment.png"
-    _draw_sub_card(clicked=False, out_path=p_sub1)
-    _draw_sub_card(clicked=True, out_path=p_sub2)
-    _draw_comment_card(p_cmt)
-    return p_sub1, p_sub2, p_cmt
+def _draw_vector_icon(d, kind, cx, cy, sz, color):
+    r = sz // 2
+    if kind == "like":
+        d.rounded_rectangle([(cx - r, cy - r // 4), (cx - r // 3, cy + r)], radius=3, fill=color)
+        d.polygon([
+            (cx - r // 4, cy - r // 4), (cx, cy - r), (cx + r // 3, cy - r),
+            (cx + r // 5, cy - r // 4), (cx + r, cy - r // 4),
+            (cx + r - 2, cy + r), (cx - r // 4, cy + r),
+        ], fill=color)
+    elif kind == "sub":
+        d.polygon([(cx - r // 2, cy - r + 2), (cx + r - 2, cy), (cx - r // 2, cy + r - 2)], fill=color)
+    elif kind == "check":
+        d.line([(cx - r + 2, cy), (cx - r // 5, cy + r - 3), (cx + r - 2, cy - r + 4)], fill=color, width=4)
+    elif kind == "bell":
+        d.pieslice([(cx - r + 2, cy - r + 2), (cx + r - 2, cy + r)], 180, 360, fill=color)
+        d.rectangle([(cx - r + 2, cy), (cx + r - 2, cy + r // 2)], fill=color)
+        d.rectangle([(cx - r, cy + r // 2), (cx + r, cy + r // 2 + 4)], fill=color)
+        d.ellipse([(cx - 4, cy + r // 2 + 3), (cx + 4, cy + r // 2 + 10)], fill=color)
+    elif kind == "comment":
+        d.rounded_rectangle([(cx - r, cy - r + 2), (cx + r, cy + r // 2 + 2)], radius=6, fill=color)
+        d.polygon([(cx - r // 2, cy + r // 2), (cx - r + 2, cy + r), (cx + 2, cy + r // 2)], fill=color)
+    elif kind == "share":
+        d.polygon([
+            (cx + r, cy - 2), (cx + 1, cy - r), (cx + 1, cy - r // 3),
+            (cx - r + 2, cy - r // 4), (cx - r, cy + r - 2),
+            (cx - r // 3, cy + r // 4), (cx + 1, cy + r // 3), (cx + 1, cy + r - 2),
+        ], fill=color)
+
+
+def _pipe_rgba_frames_to_mov(frame_iter, width, height, out_mov):
+    cmd = [
+        "ffmpeg", "-y",
+        "-f", "rawvideo", "-vcodec", "rawvideo",
+        "-pix_fmt", "rgba", "-s", f"{width}x{height}", "-r", str(FPS),
+        "-i", "-",
+        "-an", "-r", str(FPS), "-c:v", "png", "-pix_fmt", "rgba",
+        str(out_mov),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        for pil_rgba in frame_iter:
+            proc.stdin.write(pil_rgba.tobytes())
+    finally:
+        proc.stdin.close()
+    err = proc.stderr.read().decode("utf-8", errors="ignore")
+    if proc.wait() != 0:
+        raise RuntimeError(f"RGBA overlay encode failed ({out_mov.name}):\n{err[-600:]}")
+
+
+def render_cta_overlay_pngs(work_dir, franchise_str="Marvel"):
+    """Pre-renders 2 crisp 24fps transparent RGBA .mov animations themed to the video's universe."""
+    bucket = resolve_universe_bucket(franchise_str)
+    theme = UNIVERSE_THEMES.get(bucket, UNIVERSE_THEMES["default"])
+    pri, acc, bg_rgb = theme["primary"], theme["accent"], theme["bg"]
+    f_tag = _find_font(19, style="bold")
+    f_btn = _find_font(22, style="bold")
+    f_tile = _find_font(22, style="bold")
+    f_sub = _find_font(15, style="regular")
+    f_head = _find_font(24, style="bold")
+
+    sw, sh, s_frames = 360, 220, int(round(5.5 * FPS))
+
+    def _side_frames():
+        dur = s_frames / float(FPS)
+        for fi in range(s_frames):
+            t = fi / float(FPS)
+            img = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            if t < 0.45:
+                dx = int(((1.0 - t / 0.45) ** 3) * (sw + 16))
+            elif t > dur - 0.45:
+                dx = int((((t - (dur - 0.45)) / 0.45) ** 3) * (sw + 16))
+            else:
+                dx = 0
+            if dx < sw:
+                x0, y0, x1, y1 = 8 + dx, 8, sw - 8 + dx, sh - 8
+                glow_a = int(205 + 45 * math.sin(t * 6.0))
+                d.rounded_rectangle([(x0, y0), (x1, y1)], radius=20, fill=bg_rgb + (234,), outline=pri + (glow_a,), width=3)
+                d.rounded_rectangle([(x0 + 14, y0 + 12), (x1 - 14, y0 + 42)], radius=8, fill=pri + (255,))
+                tb = d.textbbox((0, 0), theme["tag"], font=f_tag)
+                d.text((x0 + (sw - 16 - (tb[2] - tb[0])) // 2, y0 + 17), theme["tag"], font=f_tag, fill=(12, 12, 16, 255))
+
+                liked = t >= 1.4
+                l_pad = 3 if (1.35 <= t <= 1.60) else 0
+                l_fill = acc + (255,) if liked else (34, 38, 50, 255)
+                l_fg = (12, 12, 16, 255) if liked else (246, 246, 252, 255)
+                d.rounded_rectangle([(x0 + 18 + l_pad, y0 + 56 + l_pad), (x1 - 18 - l_pad, y0 + 114 - l_pad)], radius=14, fill=l_fill, outline=acc + (225,), width=2)
+                _draw_vector_icon(d, "like", x0 + 50, y0 + 85, 22, l_fg)
+                d.text((x0 + 78, y0 + 73), "LIKED!" if liked else "LIKE VIDEO", font=f_btn, fill=l_fg)
+
+                subbed = t >= 2.7
+                s_pad = 3 if (2.65 <= t <= 2.90) else 0
+                s_fill = (42, 46, 58, 255) if subbed else theme["sub_btn"] + (255,)
+                s_out = acc + (245,) if subbed else (255, 92, 92, 240)
+                d.rounded_rectangle([(x0 + 18 + s_pad, y0 + 128 + s_pad), (x1 - 18 - s_pad, y0 + 188 - s_pad)], radius=14, fill=s_fill, outline=s_out, width=2)
+                jiggle = int(3 * math.sin(t * 42.0)) if (2.7 <= t <= 3.9) else 0
+                _draw_vector_icon(d, "check" if subbed else "sub", x0 + 48, y0 + 158, 20, acc + (255,) if subbed else (255, 255, 255, 255))
+                d.text((x0 + 74, y0 + 146), "SUBSCRIBED" if subbed else "SUBSCRIBE", font=f_btn, fill=(255, 255, 255, 255))
+                if subbed:
+                    _draw_vector_icon(d, "bell", x1 - 42 + jiggle, y0 + 158, 20, acc + (255,))
+
+                if 0.95 <= t <= 3.15:
+                    if t < 2.15:
+                        cy = y0 + 85
+                    elif t < 2.65:
+                        cy = int(y0 + 85 + ((t - 2.15) / 0.5) * 73)
+                    else:
+                        cy = y0 + 158
+                    cx = x1 - 44
+                    rd = 12 if (l_pad or s_pad) else 8
+                    d.ellipse([(cx - rd, cy - rd), (cx + rd, cy + rd)], fill=(255, 255, 255, 240), outline=pri + (255,), width=3)
+            yield img
+
+    ew, eh, e_frames = 980, 330, int(round(10.0 * FPS))
+
+    def _end_frames():
+        dur = e_frames / float(FPS)
+        tiles = [
+            ("like", "LIKE", "LIKED!", "DROP A LIKE", 1.0, acc),
+            ("sub", "SUBSCRIBE", "SUBSCRIBED", "HIT THE BELL", 2.3, theme["sub_btn"]),
+            ("comment", "COMMENT", "YOUR THEORY", "TELL US BELOW", 3.8, pri),
+            ("share", "SHARE", "SHARED!", "SEND TO A FAN", 5.3, acc),
+        ]
+        for fi in range(e_frames):
+            t = fi / float(FPS)
+            img = Image.new("RGBA", (ew, eh), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            af = (t / 0.55) if t < 0.55 else (max(0.0, (dur - t) / 0.55) if t > dur - 0.55 else 1.0)
+            a255, a_bg = int(255 * af), int(236 * af)
+            glow_a = int((205 + 45 * math.sin(t * 5.0)) * af)
+
+            d.rounded_rectangle([(10, 10), (ew - 10, eh - 10)], radius=26, fill=bg_rgb + (a_bg,), outline=pri + (glow_a,), width=4)
+            d.rounded_rectangle([(34, 28), (344, 72)], radius=10, fill=pri + (a255,))
+            tb = d.textbbox((0, 0), theme["tag"], font=f_tag)
+            d.text((34 + (310 - (tb[2] - tb[0])) // 2, 39), theme["tag"], font=f_tag, fill=(12, 12, 16, a255))
+            d.text((368, 36), theme["end_sub"], font=f_head, fill=(246, 246, 252, a255))
+
+            tile_w, tile_h, gap, ty = 212, 178, 20, 104
+            sx = (ew - (tile_w * 4 + gap * 3)) // 2
+            for idx, (icon, lbl, act_lbl, sub_lbl, act_t, col) in enumerate(tiles):
+                tx = sx + idx * (tile_w + gap)
+                active = t >= act_t
+                pad = -4 if (act_t - 0.05 <= t <= act_t + 0.28) else 0
+                if icon == "sub":
+                    t_fill = (44, 48, 62, a255) if active else theme["sub_btn"] + (a255,)
+                    fg = (255, 255, 255, a255)
+                    ic_col = acc + (a255,) if active else (255, 255, 255, a255)
+                    ic_kind = "bell" if active else "sub"
+                else:
+                    t_fill = col + (a255,) if active else (28, 32, 44, a255)
+                    fg = (12, 12, 16, a255) if active else (246, 246, 252, a255)
+                    ic_col, ic_kind = fg, icon
+
+                t_out = acc + (a255,) if active else pri + (int(180 * af),)
+                d.rounded_rectangle([(tx + pad, ty + pad), (tx + tile_w - pad, ty + tile_h - pad)], radius=18, fill=t_fill, outline=t_out, width=3)
+                jiggle = int(3 * math.sin(t * 38.0)) if (icon == "sub" and active and t <= act_t + 1.4) else 0
+                _draw_vector_icon(d, ic_kind, tx + tile_w // 2 + jiggle, ty + 54, 38, ic_col)
+
+                main_txt = act_lbl if active else lbl
+                mb = d.textbbox((0, 0), main_txt, font=f_tile)
+                d.text((tx + (tile_w - (mb[2] - mb[0])) // 2, ty + 96), main_txt, font=f_tile, fill=fg)
+                sb = d.textbbox((0, 0), sub_lbl, font=f_sub)
+                sub_c = (28, 28, 32, a255) if (active and icon != "sub") else (196, 202, 218, a255)
+                d.text((tx + (tile_w - (sb[2] - sb[0])) // 2, ty + 132), sub_lbl, font=f_sub, fill=sub_c)
+            yield img
+
+    side_mov = work_dir / f"cta_side_{bucket}.mov"
+    end_mov = work_dir / f"cta_end_{bucket}.mov"
+    _pipe_rgba_frames_to_mov(_side_frames(), sw, sh, side_mov)
+    _pipe_rgba_frames_to_mov(_end_frames(), ew, eh, end_mov)
+    print(f"[CTA] Rendered universe-themed ({bucket}) animated side & center end overlays!", flush=True)
+    return side_mov, end_mov
 
 
 # =====================================================================
@@ -1279,73 +1469,102 @@ def render_card_clip(card_png, dur_sec, out_mp4):
 # =====================================================================
 # STAGE 4B: UNIVERSE-MATCHED BGM ROUTER + CINEMA FALLBACK SCORE
 # =====================================================================
-def resolve_universe_bgm(franchise_str, bgm_root, total_sec, build_dir):
-    low = (franchise_str or "").lower()
-    if any(k in low for k in ("marvel", "mcu", "avengers", "x-men", "spider", "doom", "loki")):
-        bucket = "marvel"
-    elif any(k in low for k in ("dc", "batman", "superman", "gotham", "justice")):
-        bucket = "dc"
-    elif any(k in low for k in ("star wars", "jedi", "sith", "mandalorian")):
-        bucket = "starwars"
-    elif any(k in low for k in ("dune", "godzilla", "monsterverse", "sci-fi", "avatar", "alien")):
-        bucket = "scifi"
-    else:
-        bucket = "default"
+def _synth_universe_score_wav(bucket, out_wav):
+    import wave
+    sr = 48000
+    loop_sec = 16.0
+    n = int(sr * loop_sec)
+    t = np.linspace(0, loop_sec, n, endpoint=False, dtype=np.float32)
 
+    palettes = {
+        "marvel":   ([146.83, 116.54, 130.81, 110.00], [1.0, 1.5, 2.0, 1.2, 1.5, 2.0, 2.4, 2.0], 1.00),
+        "dc":       ([130.81, 103.83, 116.54,  98.00], [1.0, 1.2, 1.5, 1.8, 1.5, 1.2, 1.0, 1.5], 0.85),
+        "starwars": ([110.00, 146.83, 130.81, 164.81], [1.0, 1.5, 2.0, 2.5, 2.0, 1.5, 1.25, 1.5], 1.08),
+        "scifi":    ([110.00, 110.00, 130.81,  98.00], [1.0, 1.5, 2.0, 3.0, 2.0, 1.5, 1.0, 2.0], 0.92),
+        "default":  ([146.83, 130.81, 116.54, 110.00], [1.0, 1.2, 1.5, 2.0, 1.5, 1.2, 1.5, 2.0], 0.95),
+    }
+    chords, arp_ratios, bright = palettes.get(bucket, palettes["default"])
+    chord_dur = loop_sec / len(chords)
+
+    left = np.zeros(n, dtype=np.float32)
+    right = np.zeros(n, dtype=np.float32)
+
+    for idx, root in enumerate(chords):
+        s_i, e_i = int(idx * chord_dur * sr), int((idx + 1) * chord_dur * sr)
+        tc = t[s_i:e_i] - (idx * chord_dur)
+        env = np.minimum(1.0, tc / 0.35) * np.minimum(1.0, (chord_dur - tc) / 0.35)
+        freqs_l = [root * 0.5, root, root * 1.189, root * 1.498, root * 2.0]
+        freqs_r = [root * 0.501, root * 1.003, root * 1.192, root * 1.502, root * 2.004]
+        amps = [0.22, 0.28, 0.16, 0.20, 0.11 * bright]
+        left[s_i:e_i] += sum(a * np.sin(2 * np.pi * f * tc) for f, a in zip(freqs_l, amps)) * env * 0.55
+        right[s_i:e_i] += sum(a * np.sin(2 * np.pi * f * tc) for f, a in zip(freqs_r, amps)) * env * 0.55
+
+    step_dur = 0.5
+    for st in range(int(loop_sec / step_dur)):
+        s_i, e_i = int(st * step_dur * sr), min(n, int((st + 1) * step_dur * sr))
+        ts = t[s_i:e_i] - (st * step_dur)
+        root = chords[min(len(chords) - 1, int((st * step_dur) / chord_dur))]
+        f_note = root * 2.0 * arp_ratios[st % len(arp_ratios)]
+        pluck = np.exp(-ts * 7.5) * np.minimum(1.0, ts / 0.015)
+        note = (0.7 * np.sin(2 * np.pi * f_note * ts) + 0.3 * np.sin(2 * np.pi * f_note * 2.0 * ts)) * pluck * 0.20 * bright
+        pan = 0.5 + 0.25 * math.sin(st * 0.9)
+        left[s_i:e_i] += note * (1.0 - pan * 0.4)
+        right[s_i:e_i] += note * (0.6 + pan * 0.4)
+        if st % 2 == 0:
+            kick = np.sin(2 * np.pi * (65.0 + 45.0 * np.exp(-ts * 25.0)) * ts) * np.exp(-ts * 12.0) * 0.24
+            left[s_i:e_i] += kick
+            right[s_i:e_i] += kick
+
+    peak = max(1e-5, float(max(np.max(np.abs(left)), np.max(np.abs(right)))))
+    stereo = np.stack([left * (0.85 / peak), right * (0.85 / peak)], axis=1)
+    pcm = np.clip(stereo * 32767.0, -32768, 32767).astype(np.int16)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+
+
+def resolve_universe_bgm(franchise_str, bgm_root, total_sec, build_dir):
+    bucket = resolve_universe_bucket(franchise_str)
     for d in (bgm_root / bucket, bgm_root / "default", bgm_root):
         if d.exists():
             tracks = sorted(list(d.glob("*.mp3")) + list(d.glob("*.wav")) + list(d.glob("*.m4a")))
             if tracks:
-                print(f"[BGM] Universe '{bucket}' matched -> {tracks[0]}", flush=True)
-                return tracks[0], 0.13
+                print(f"[BGM] Universe '{bucket}' matched custom track -> {tracks[0]}", flush=True)
+                return tracks[0], 0.28
 
-    print(f"[BGM] No track in assets/bgm/{bucket}/ yet — generating cinematic dark underscore pad...", flush=True)
-    pad_wav = build_dir / "cinema_pad.wav"
-    run_cmd([
-        "ffmpeg", "-y",
-        "-f", "lavfi", "-i", f"sine=frequency=55:sample_rate=48000:duration={total_sec:.1f}",
-        "-f", "lavfi", "-i", f"sine=frequency=110:sample_rate=48000:duration={total_sec:.1f}",
-        "-f", "lavfi", "-i", f"sine=frequency=164.81:sample_rate=48000:duration={total_sec:.1f}",
-        "-f", "lavfi", "-i", f"anoisesrc=color=pink:amplitude=0.03:sample_rate=48000:duration={total_sec:.1f}",
-        "-filter_complex",
-        "[0:a]volume=0.22[a0];"
-        "[1:a]volume=0.12,tremolo=f=0.25:d=0.45[a1];"
-        "[2:a]volume=0.07,tremolo=f=0.18:d=0.55[a2];"
-        "[3:a]lowpass=f=240[a3];"
-        "[a0][a1][a2][a3]amix=inputs=4:normalize=0,lowpass=f=420,aformat=channel_layouts=stereo[out]",
-        "-map", "[out]", "-c:a", "pcm_s16le", str(pad_wav),
-    ], label="synth cinema pad")
-    return pad_wav, 0.24
+    score_wav = build_dir / f"universe_score_{bucket}.wav"
+    print(f"[BGM] No custom MP3 in assets/bgm/{bucket}/ — synthesizing audible '{bucket}' cinematic musical score...", flush=True)
+    _synth_universe_score_wav(bucket, score_wav)
+    return score_wav, 0.26
 
 
 def finalize_master_with_subs_and_ctas(
-    master_v, master_voice, bgm_path, bgm_vol, ass_path, cta_pngs, total_sec, final_mp4
+    master_v, master_voice, bgm_path, bgm_vol, ass_path, cta_movs, total_sec, final_mp4
 ):
-    p_sub1, p_sub2, p_cmt = cta_pngs
-    t_mid = max(40.0, min(total_sec * 0.36, total_sec - 40.0))
-    t_end = max(t_mid + 12.0, total_sec - 24.0)
-    png_t = f"{total_sec + 2.0:.1f}"
+    side_mov, end_mov = cta_movs
+    t1 = max(20.0, total_sec * 0.18)
+    t2 = max(t1 + 30.0, total_sec * 0.46)
+    t3 = max(t2 + 30.0, total_sec * 0.74)
+    t_end = max(t3 + 12.0, total_sec - 11.5)
+    print(f"[CTA SCHEDULE] Side pop-ups @ {t1:.1f}s, {t2:.1f}s, {t3:.1f}s | Center end card @ {t_end:.1f}s", flush=True)
 
     ass_esc = ass_path.resolve().as_posix().replace(":", r"\:").replace("'", r"\'")
     sub_filter = f"subtitles='{ass_esc}'"
 
-    def _slide_x(t0, t_hold_end):
-        return (
-            f"if(lt(t,{t0:.2f}),W,"
-            f"if(lt(t,{t0+0.45:.2f}),W-(w+44)*(t-{t0:.2f})/0.45,"
-            f"if(lt(t,{t_hold_end:.2f}),W-w-44,"
-            f"if(lt(t,{t_hold_end+0.45:.2f}),(W-w-44)+(w+44)*(t-{t_hold_end:.2f})/0.45,W))))"
-        )
-
     v_filter = (
         f"[0:v]{sub_filter}[vsub];"
-        f"[vsub][3:v]overlay=x='{_slide_x(t_mid, t_mid+2.1)}':y=42:enable='between(t,{t_mid:.2f},{t_mid+2.12:.2f})':shortest=1[vc1];"
-        f"[vc1][4:v]overlay=x='{_slide_x(t_mid-10.0, t_mid+5.2)}':y=42:enable='between(t,{t_mid+2.10:.2f},{t_mid+5.65:.2f})':shortest=1[vc2];"
-        f"[vc2][5:v]overlay=x='{_slide_x(t_end, t_end+8.5)}':y=42:enable='between(t,{t_end:.2f},{t_end+9.0:.2f})':shortest=1[vout];"
-        f"[1:a]loudnorm=I=-16:TP=-1.5:LRA=11[vox];"
-        f"[2:a]aloop=loop=-1:size=2e+09,atrim=0:{total_sec:.2f},"
-        f"volume={bgm_vol:.3f},afade=t=in:st=0:d=1.8,afade=t=out:st={max(0, total_sec-3):.2f}:d=3[bgm];"
-        f"[vox][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
+        f"[vsub][3:v]overlay=x=W-w-26:y=(H-h)/2:eof_action=pass[vc1];"
+        f"[vc1][4:v]overlay=x=W-w-26:y=(H-h)/2:eof_action=pass[vc2];"
+        f"[vc2][5:v]overlay=x=W-w-26:y=(H-h)/2:eof_action=pass[vc3];"
+        f"[vc3][6:v]overlay=x=(W-w)/2:y=(H-h)/2-45:eof_action=pass[vout];"
+        f"[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[vox_out][vox_sc];"
+        f"[2:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11,"
+        f"aloop=loop=-1:size=2e+09,atrim=0:{total_sec:.2f},"
+        f"volume={bgm_vol:.3f},afade=t=in:st=0:d=1.5,afade=t=out:st={max(0, total_sec-3):.2f}:d=3[bgm_raw];"
+        f"[bgm_raw][vox_sc]sidechaincompress=threshold=0.04:ratio=3:attack=60:release=400[bgm_duck];"
+        f"[vox_out][bgm_duck]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
     )
 
     run_cmd([
@@ -1353,9 +1572,10 @@ def finalize_master_with_subs_and_ctas(
         "-i", str(master_v),
         "-i", str(master_voice),
         "-i", str(bgm_path),
-        "-loop", "1", "-t", png_t, "-i", str(p_sub1),
-        "-loop", "1", "-t", png_t, "-i", str(p_sub2),
-        "-loop", "1", "-t", png_t, "-i", str(p_cmt),
+        "-itsoffset", f"{t1:.2f}", "-i", str(side_mov),
+        "-itsoffset", f"{t2:.2f}", "-i", str(side_mov),
+        "-itsoffset", f"{t3:.2f}", "-i", str(side_mov),
+        "-itsoffset", f"{t_end:.2f}", "-i", str(end_mov),
         "-filter_complex", v_filter,
         "-map", "[vout]", "-map", "[aout]",
         "-c:v", "libx264", "-profile:v", "high", "-level", "4.1",
@@ -1363,7 +1583,7 @@ def finalize_master_with_subs_and_ctas(
         "-c:a", "aac", "-b:a", "192k",
         "-shortest", "-movflags", "+faststart",
         str(final_mp4),
-    ], label="final master render (subs + CTAs + BGM)")
+    ], label="final master render (subs + animated CTAs + ducked BGM)")
 
 
 # =====================================================================
@@ -1534,7 +1754,7 @@ def main():
     render_youtube_thumbnail(thumb_raw, thumb_text, thumb_jpg)
     print(f"[THUMBNAIL] Built high-CTR thumbnail -> {thumb_jpg}", flush=True)
 
-    cta_pngs = render_cta_overlay_pngs(work_dir)
+    cta_pngs = render_cta_overlay_pngs(work_dir, target.get("franchise", ""))
 
     v_list, a_list = work_dir / "v_concat.txt", work_dir / "a_concat.txt"
     v_list.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in video_segments), encoding="utf-8")
