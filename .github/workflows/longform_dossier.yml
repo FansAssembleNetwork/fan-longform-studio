@@ -1,4 +1,4 @@
-name: THE TVA FILES — Automated Long-Form Publisher
+name: F.A.N. Vault — Automated Long-Form Publisher
 
 on:
   schedule:
@@ -46,9 +46,9 @@ jobs:
           ffmpeg -version | head -n 1
           pip install -r requirements.txt
 
-      - name: Run THE TVA FILES Automated Pipeline (v3.0)
+      - name: Run F.A.N. Vault Automated Pipeline (v3.0)
         env:
-          SERIES_NAME: "THE TVA FILES"
+          SERIES_NAME: "F.A.N. Vault"
           CHANNEL_NAME: "FANS ASSEMBLE NETWORK"
           CF_LONGFORM_ACCOUNT_ID: ${{ secrets.CF_LONGFORM_ACCOUNT_ID }}
           CF_LONGFORM_API_TOKEN: ${{ secrets.CF_LONGFORM_API_TOKEN }}
@@ -72,11 +72,11 @@ jobs:
       - name: Commit auto-generated episode script cache
         continue-on-error: true
         run: |
-          git config user.name "TVA Files Bot"
+          git config user.name "FAN Vault Bot"
           git config user.email "bot@fansassemblenetwork.local"
           git add queue.json episodes/
           if ! git diff --cached --quiet; then
-            git commit -m "chore: save generated TVA Files beat-synced script"
+            git commit -m "chore: save generated F.A.N. Vault beat-synced script"
             git pull --rebase origin main || true
             git push
           fi

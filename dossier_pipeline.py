@@ -30,7 +30,7 @@ from universes import resolve_universe_profile
 FPS = 24
 WIDTH, HEIGHT = 1920, 1080
 
-SERIES_NAME = os.getenv("SERIES_NAME", "THE TVA FILES").strip() or "THE TVA FILES"
+SERIES_NAME = os.getenv("SERIES_NAME", "F.A.N. Vault").strip() or "F.A.N. Vault"
 CHANNEL_NAME = os.getenv("CHANNEL_NAME", "FANS ASSEMBLE NETWORK").strip() or "FANS ASSEMBLE NETWORK"
 
 CF_ACCOUNT_ID = os.getenv("CF_LONGFORM_ACCOUNT_ID", "").strip()
@@ -106,7 +106,8 @@ def sanitize_tts_text(text):
     """Fix acronyms & Marvel comic proper nouns so Chirp 3: HD pronounces them cleanly."""
     t = re.sub(r"\b(Earth|Universe|Dimension)-(\d+)\b", r"\1 \2", text)
     pronunciations = [
-        (r"\bTHE TVA FILES\b", "the T V A Files"),
+        (r"\bF\.A\.N\.\s*VAULT\b", "F A N Vault"),
+        (r"\bTHE TVA FILES\b", "F A N Vault"),
         (r"\bFANS ASSEMBLE NETWORK\b", "Fans Assemble Network"),
         (r"\bF\.A\.N\.", "F A N"),
         (r"\bTVA\b", "T V A"),
@@ -448,7 +449,7 @@ RULES (STRICT):
      * Every chapter closes the previous chapter's question while immediately opening a deeper mystery.
 3. NATURAL SPOKEN ENGLISH:
    - Write fluid documentary sentences. ALWAYS write universe numbers with a SPACE ("Earth 616", never "Earth-616").
-   - Refer to the series as "the TVA Files" (mixed case, never ALL CAPS, never say "Dossier").
+   - Refer to the series as "F.A.N. Vault" (never say "TVA Files" or "Dossier").
    - STRICT ZERO-TEXT VISUAL RULE: NEVER put signs, movie posters, title cards, screens, subscribe buttons, newspapers, books, runes, or readable words inside any AI `prompt`—especially in Chapter 4 closing beats! Describe pure characters, silhouettes, and landscapes only.
 {visual_rule}
 5. Output a punchy 2-to-4 word ALL-CAPS `thumbnail_text` and one ultra-dramatic `thumbnail_prompt` (main subject on the right, moody negative space on the left for bold display typography).
@@ -1094,7 +1095,8 @@ def render_chapter_card(ch_index, ch_title, out_png, prof=None):
     for ln in lines[:2]:
         draw.text((220, y_pos), ln, font=f_title, fill=(248, 246, 240))
         y_pos += 102
-    draw.text((220, max(y_pos + 18, 650)), f"{SERIES_NAME.upper()}  •  {CHANNEL_NAME.upper()}", font=_find_font(24, style="regular"), fill=(176, 174, 182))
+    draw.text((220, max(y_pos + 18, 650)), f"{SERIES_NAME.upper()}  •  {prof.get('display', '').upper()}", font=_find_font(24, style="bold"), fill=pri)
+    draw.text((220, max(y_pos + 52, 684)), CHANNEL_NAME.upper(), font=_find_font(20, style="regular"), fill=(176, 174, 182))
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, "PNG")
 
@@ -1185,7 +1187,8 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None)
     # Universe-colored bottom accent bar + subtle series stamp
     bar_y = min(y_pos + 16, TH - 52)
     draw.rectangle([(54, bar_y), (320, bar_y + 8)], fill=pri)
-    draw.text((54, min(bar_y + 16, TH - 36)), SERIES_NAME.upper(), font=_find_font(22, style="bold"), fill=pri)
+    draw.text((54, min(bar_y + 14, TH - 46)), SERIES_NAME.upper(), font=_find_font(22, style="bold"), fill=pri)
+    draw.text((54, min(bar_y + 40, TH - 24)), prof.get("display", "").upper(), font=_find_font(16, style="regular"), fill=(220, 224, 232))
 
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
     comp_rgb.save(out_jpg, "JPEG", quality=94, optimize=True)
@@ -1242,7 +1245,7 @@ def _pipe_rgba_frames_to_mov(frame_iter, width, height, out_mov):
 
 def render_cta_overlay_pngs(work_dir, slug="mcu", prof=None):
     """Pre-renders 2 crisp 24fps transparent RGBA .mov animations in the movie's exact universe theme."""
-    prof = prof or {"primary": (255, 146, 28), "accent": (255, 206, 56), "bg": (14, 13, 18), "sub_btn": (224, 34, 42), "tag": "TVA TIMELINE FILE", "end_sub": "JOIN FANS ASSEMBLE NETWORK", "font": "anton"}
+    prof = prof or {"primary": (255, 146, 28), "accent": (255, 206, 56), "bg": (14, 13, 18), "sub_btn": (224, 34, 42), "tag": "MCU VAULT FILE", "end_sub": "JOIN FANS ASSEMBLE NETWORK", "font": "anton"}
     pri, acc, bg_rgb, f_fam = prof["primary"], prof["accent"], prof["bg"], prof.get("font", "anton")
     f_tag = _find_font(18, style="bold")
     f_btn = _find_font(22, style="bold")
