@@ -1,4 +1,4 @@
-name: F.A.N. Dossier — Automated Long-Form Publisher
+name: THE TVA FILES — Automated Long-Form Publisher
 
 on:
   schedule:
@@ -39,16 +39,17 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install FFmpeg, Fonts & Python dependencies
+      - name: Install FFmpeg, Cinema Fonts & Python dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-roboto
           ffmpeg -version | head -n 1
-          ffprobe -version | head -n 1
           pip install -r requirements.txt
 
-      - name: Run Hybrid Automated F.A.N. Dossier Pipeline
+      - name: Run THE TVA FILES Automated Pipeline (v3.0)
         env:
+          SERIES_NAME: "THE TVA FILES"
+          CHANNEL_NAME: "FANS ASSEMBLE NETWORK"
           CF_LONGFORM_ACCOUNT_ID: ${{ secrets.CF_LONGFORM_ACCOUNT_ID }}
           CF_LONGFORM_API_TOKEN: ${{ secrets.CF_LONGFORM_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -59,7 +60,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           TTS_VOICE_NAME: "en-US-Chirp3-HD-Charon"
-          TTS_SPEAKING_RATE: "0.95"
+          TTS_SPEAKING_RATE: "0.97"
         run: |
           PRIVACY="${{ github.event.inputs.privacy || 'public' }}"
           EP_ARG=""
@@ -71,11 +72,11 @@ jobs:
       - name: Commit auto-generated episode script cache
         continue-on-error: true
         run: |
-          git config user.name "FAN Dossier Bot"
+          git config user.name "TVA Files Bot"
           git config user.email "bot@fansassemblenetwork.local"
           git add queue.json episodes/
           if ! git diff --cached --quiet; then
-            git commit -m "chore: save generated F.A.N. Dossier script"
+            git commit -m "chore: save generated TVA Files beat-synced script"
             git pull --rebase origin main || true
             git push
           fi
