@@ -1,0 +1,75 @@
+name: F.A.N. Dossier — Automated Long-Form Publisher
+
+on:
+  schedule:
+    # Runs every Wednesday & Saturday at 10:00 AM IST (04:30 UTC) -> 1-2 videos/week
+    - cron: "30 4 * * 3,6"
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: "YouTube upload privacy"
+        required: true
+        default: "unlisted"
+        type: choice
+        options:
+          - unlisted
+          - public
+          - private
+      episode_id:
+        description: "Specific episode ID (blank = next pending row in Google Sheet)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Verify FFmpeg & install Python dependencies
+        run: |
+          ffmpeg -version | head -n 1
+          pip install -r requirements.txt
+
+      - name: Run Hybrid Automated F.A.N. Dossier Pipeline
+        env:
+          CF_LONGFORM_ACCOUNT_ID: ${{ secrets.CF_LONGFORM_ACCOUNT_ID }}
+          CF_LONGFORM_API_TOKEN: ${{ secrets.CF_LONGFORM_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SHEET_TAB: "Longform_Queue"
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TTS_VOICE_NAME: "en-US-Chirp3-HD-Charon"
+        run: |
+          PRIVACY="${{ github.event.inputs.privacy || 'public' }}"
+          EP_ARG=""
+          if [ -n "${{ github.event.inputs.episode_id }}" ]; then
+            EP_ARG="--episode-id ${{ github.event.inputs.episode_id }}"
+          fi
+          python dossier_pipeline.py --privacy "$PRIVACY" $EP_ARG
+
+      - name: Commit auto-generated episode script cache
+        run: |
+          git config user.name "FAN Dossier Bot"
+          git config user.email "bot@fansassemblenetwork.local"
+          git add queue.json episodes/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: save generated F.A.N. Dossier script"
+            git push
+          fi

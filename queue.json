@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ep01_battleworld",
+    "title": "What Is Battleworld? Red Hulks, Dinosaurs & God Emperor Doom Explained",
+    "franchise": "Marvel Cinematic Universe (Avengers: Doomsday / Secret Wars)",
+    "thumbnail_text": "BATTLEWORLD EXPLAINED",
+    "use_comics": true,
+    "angle": "Break down Hickman's 2015 Secret Wars domains, Doomstadt, Greenland Red Hulks & dinosaurs, and how Doom's borrowed cosmic anchor sets up his defeat in Avengers: Secret Wars.",
+    "status": "pending"
+  },
+  {
+    "id": "ep02_dune_golden_path",
+    "title": "Dune: Part Three's 20-Year Time Jump & The Golden Path Explained",
+    "franchise": "Dune (Denis Villeneuve / Frank Herbert)",
+    "thumbnail_text": "THE GOLDEN PATH",
+    "use_comics": false,
+    "angle": "Explain the terrifying lore behind Paul Atreides' holy war, why Paul refuses the final step of the Golden Path, and the dark metamorphosis awaiting his children.",
+    "status": "pending"
+  },
+  {
+    "id": "ep03_hogwarts_dark_lore",
+    "title": "The Dark Hogwarts Book Lore HBO's Harry Potter Can Finally Reveal",
+    "franchise": "Harry Potter (HBO Series)",
+    "thumbnail_text": "DARK HOGWARTS LORE",
+    "use_comics": false,
+    "angle": "Explore major book mysteries cut from the movies—Peeves, Dumbledore's hidden past, Gaunt family dark magic, and how the 8-episode season format changes everything.",
+    "status": "pending"
+  },
+  {
+    "id": "ep04_spacegodzilla_origin",
+    "title": "Who Is SpaceGodzilla? Complete Lore Origin & Supernova Theory",
+    "franchise": "MonsterVerse (Godzilla x Kong: Supernova)",
+    "thumbnail_text": "SPACEGODZILLA ORIGIN",
+    "use_comics": true,
+    "angle": "Trace SpaceGodzilla's Toho cosmic origin through black holes and G-cells, and theorize how Hollow Earth crystal portals introduce him into the MonsterVerse.",
+    "status": "pending"
+  }
+]

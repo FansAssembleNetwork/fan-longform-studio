@@ -1,0 +1,228 @@
+{
+  "id": "ep01_battleworld",
+  "title": "What Is Battleworld? Red Hulks, Dinosaurs & God Emperor Doom Explained",
+  "thumbnail_text": "BATTLEWORLD EXPLAINED",
+  "thumbnail_prompt": "God Emperor Doom in gleaming brushed-silver metallic faceplate and white-and-emerald hooded cloak standing on the right side of the frame overlooking a blazing fractured patchwork planet with a roaring crimson Red Hulk and T-Rex silhouette in the fiery distance, dark shadowed negative space on the left side",
+  "description": "Walked out of Avengers: Doomsday wondering what Battleworld actually is, why a Tony Stark variant crash-landed in a pod, and what that wild Infinity Vision post-credits scene of Red Hulks riding dinosaurs really means? This F.A.N. Dossier breaks down Jonathan Hickman's Secret Wars lore—from Doomstadt to Greenland—and reveals the fatal flaw that will bring God Emperor Doom down in Avengers: Secret Wars.",
+  "tags": [
+    "Avengers Doomsday",
+    "Battleworld Explained",
+    "God Emperor Doom",
+    "Avengers Secret Wars",
+    "Red Hulk Dinosaur Post Credits",
+    "Doctor Doom",
+    "MCU Lore",
+    "Fans Assemble Network"
+  ],
+  "hashtags": ["#AvengersDoomsday", "#Battleworld", "#AvengersSecretWars", "#GodEmperorDoom", "#MCU"],
+  "chapters": [
+    {
+      "id": "ch00_hook",
+      "title": "The Impossible Patchwork Planet",
+      "narration": "If you walked out of Avengers: Doomsday staring at the screen in total disbelief, you are not alone. The multiverse didn't just fracture—it died. [PAUSE] A variant of Tony Stark crash-landed out of the sky in an escape pod. The end title card promised that God Emperor Doom will return. And if you caught the exclusive Infinity Vision screening, you witnessed something that left half the theater wondering if Marvel had lost its mind: an entire barbarian army of Red Hulks charging into battle on the backs of roaring dinosaurs. [PAUSE] None of that is random fan service. Every single frame is pulled straight from the darkest, wildest landscape Marvel ever created—a stitched-together nightmare called Battleworld. In this F.A.N. Dossier, we are breaking down what Battleworld actually is, why Red Hulks and dinosaurs rule its borderlands, and the one hidden weakness inside Doom's kingdom that practically guarantees how Avengers: Secret Wars will end.",
+      "visual_prompts": [
+        {
+          "mode": "ai",
+          "prompt": "Wide cosmic shot of a shattered patchwork planet suspended in an empty black void with no stars, glowing magma seams stitching different Earth continents together, looming green-cloaked armored silhouette in the sky above"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Metallic scorched escape pod crashing violently into a jagged wasteland canyon at twilight, sparks and dust clouds erupting beneath an unnatural bruised-violet sky"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Colossal muscular crimson-skinned Red Hulk warlord wearing jagged iron barbarian armor riding astride a massive roaring scarlet T-Rex dinosaur across a smoky prehistoric badland"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Secret Wars 2015 1",
+          "wiki_page": "Secret Wars (2015)",
+          "label": "MARVEL COMICS • SECRET WARS (2015)",
+          "fallback_prompt": "God Emperor Doom standing high on a white-marble and obsidian balcony overlooking a vast patchwork kingdom, sculpted brushed-silver metallic faceplate, flowing white and dark-emerald hooded royal cloak"
+        }
+      ]
+    },
+    {
+      "id": "ch01_trigger",
+      "title": "How Doomsday Ended Everything",
+      "narration": "To understand what happens next in Secret Wars, you have to understand what actually broke at the end of Avengers: Doomsday. [PAUSE] For years, the Multiverse Saga warned us about Incursions—the catastrophic moment when two parallel Earths collide and erase both realities from existence. By the final act of Doomsday, the Avengers, the Fantastic Four, and the X-Men don't stop the final Incursion. They lose. [PAUSE] And that is where Doctor Doom does something no hero was willing to do. Instead of letting everything vanish into white nothingness, Victor Von Doom rips fragments out of dying universes—one city from this timeline, one wasteland from another, one ancient kingdom from a third—and welds them together into a single surviving planet. [PAUSE] No stars in the sky. No other worlds out there. Just one sun, one moon, and a patchwork globe held together purely by Doom's stolen cosmic power. That is why the ending feels so disorienting. The survivors don't even remember that a multiverse existed before this. To almost everyone living on Battleworld, God Emperor Doom didn't conquer reality—he created it. [PAUSE] Except for the outsiders who arrived inside a crash-landed pod—the exact equivalent of the comics' Life Raft, carrying people who still remember the truth.",
+      "visual_prompts": [
+        {
+          "mode": "comic",
+          "comic_query": "New Avengers Time Runs Out Incursion",
+          "wiki_page": "Incursion",
+          "label": "MARVEL COMICS • THE FINAL INCURSION",
+          "fallback_prompt": "Two massive Earth planets colliding in deep space with blinding white-gold and violet energy shockwaves shattering their atmospheres"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Doctor Doom in gunmetal armor and dark emerald hooded cloak channeling blinding white-gold cosmic lightning between his gauntleted hands as broken continents float upward from an abyss"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Battleworld Secret Wars 2015",
+          "wiki_page": "Battleworld (Latverion)",
+          "label": "MARVEL COMICS • BATTLEWORLD (EARTH-15513)",
+          "fallback_prompt": "Vast patchwork world seen from high orbit with glowing white seam walls dividing snow-covered peaks, futuristic neon towers, and scorching red deserts on one lone planet in pitch-black space"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Dramatic aerial shot of a gleaming Gothic white-stone citadel built around a colossal Yggdrasil-like glowing tree at the center of a medieval-futuristic capital city"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Secret Wars 2015 Life Raft",
+          "wiki_page": "Life Raft",
+          "label": "MARVEL COMICS • THE LIFE RAFT",
+          "fallback_prompt": "Mysterious armored survivor stepping slowly out of a smoking metallic life-raft pod hatch into an unfamiliar shadowed alien landscape, eyes wide in shock"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Crowds of medieval and futuristic citizens kneeling in stunned silence beneath colossal banners bearing a silver iron mask emblem"
+        }
+      ]
+    },
+    {
+      "id": "ch02_lore",
+      "title": "Inside Battleworld: Domains, Barons & Doomstadt",
+      "narration": "In Jonathan Hickman's landmark 2015 Secret Wars comics, Battleworld isn't one unified country. It is carved into forty-one strictly separated territories called Domains—each one a surviving scar from a dead universe. [PAUSE] At the center sits Doomstadt, Doom's gleaming capital and fortress, where he rules from a throne carved out of the roots of the World Tree. Right beside him in the comics stands his right-hand man—not a villain, but Doctor Strange, serving as Battleworld's Sheriff and keeping the peace between rival territories. [PAUSE] Every Domain is governed by a Baron appointed by Doom himself—variants of heroes and villains forced to pay tribute and obey one unbreakable rule: you never cross into another Domain without Doom's decree. Enforcing that law across the sky is the Thor Corps—an entire police force made up of dozens of Thors from across dead realities, all wielding lightning hammers forged in Doom's name. [PAUSE] There is Manhattan, where two separate New Yorks were fused awkwardly down the middle. There is Technopolis, where every citizen has to wear Iron Man-style armor just to survive an airborne virus. There is the Domain of Apocalypse, where mutants rule in brutal survival-of-the-fittest law. And far to the south stretches a towering barrier called the Shield—a massive wall built to hold back the worst horrors of the Deadlands: hordes of Marvel Zombies, Ultron drones, and the Annihilation Wave. [PAUSE] Now think about how terrifyingly smart this structure is for Marvel Studios. Battleworld lets Avengers: Secret Wars drop Spider-Man, Wolverine, the Fantastic Four, and every wild variant onto the exact same map—without needing ten minutes of portal exposition every time two franchises meet.",
+      "visual_prompts": [
+        {
+          "mode": "comic",
+          "comic_query": "Secret Wars Battleworld 1",
+          "wiki_page": "Doomstadt",
+          "label": "MARVEL COMICS • CASTLE DOOMSTADT",
+          "fallback_prompt": "Overhead photorealistic satellite map of Battleworld showing glowing borders between distinct realms of snow, jungle, skyscrapers, and volcanic badlands"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Secret Wars 2015 2 God Emperor Doom",
+          "wiki_page": "Victor von Doom (Earth-616)",
+          "label": "MARVEL COMICS • GOD EMPEROR DOOM",
+          "fallback_prompt": "Grand cavernous throne room of Castle Doomstadt with colossal glowing golden tree roots arching behind an obsidian throne, God Emperor Doom seated in flowing white and emerald robes"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Secret Wars Sheriff Strange",
+          "wiki_page": "Stephen Strange (Earth-616)",
+          "label": "MARVEL COMICS • SHERIFF DOCTOR STRANGE",
+          "fallback_prompt": "Doctor Strange in weathered dark blue sorcerer robes with red cloak standing as a grim royal sheriff inside a torch-lit stone courtyard beside a glowing mystic seal"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Thors 2015 1",
+          "wiki_page": "Thor Corps (Battleworld)",
+          "label": "MARVEL COMICS • THE THOR CORPS",
+          "fallback_prompt": "Squadron of five different armored Thor warriors flying in formation through storm clouds holding crackling lightning hammers over a medieval-sci-fi skyline"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Split metropolis where sleek golden futuristic towers abruptly fuse down the center street with gritty rain-soaked modern New York skyscrapers"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Siege 2015 1 Battleworld",
+          "wiki_page": "Shield (Battleworld)",
+          "label": "MARVEL COMICS • THE SHIELD & DEADLANDS",
+          "fallback_prompt": "Colossal 500-foot weathered rocky fortress wall stretching across a canyon horizon while shadowy swarms of glowing-eyed drones and undead silhouettes gather in red fog below"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Age of Apocalypse 2015 1",
+          "wiki_page": "Domain of Apocalypse",
+          "label": "MARVEL COMICS • DOMAIN OF APOCALYPSE",
+          "fallback_prompt": "Massive bronze-and-iron citadel ruled by an ancient blue-armored mutant warlord towering over desolate dusty ruins under an amber sun"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Atmospheric wide shot of cloaked heroes from different eras secretly meeting under a broken stone viaduct in a foggy border town"
+        }
+      ]
+    },
+    {
+      "id": "ch03_red_hulks",
+      "title": "Why Red Hulks Are Riding Dinosaurs",
+      "narration": "That brings us directly to the moment everyone is frantically searching online: the Red Hulks riding dinosaurs. [PAUSE] If you only watched the standard theatrical cut of Doomsday, you might not even have seen that extra thirty-second Infinity Vision tag—which is why social feeds are exploding over it right now. In the comics, right next to the wildest border territories sits Territory One: a radioactive gamma wasteland called Greenland. [PAUSE] Greenland was salvaged from a reality where gamma bombs didn't just create one Hulk—they turned entire populations into warring tribes of savage Hulks. In the 2015 Planet Hulk Secret Wars tie-in, a brutal tyrant known as the Red King ruled the Mud Kingdom of Greenland—and who did Doom send straight into that wasteland? A gladiator variant of Steve Rogers, fighting alongside a towering crimson predator straight out of the Savage Land: Devil Dinosaur. [PAUSE] Look at how cleanly the MCU appears to be remixing those two iconic Battleworld regions together—blending Greenland's tribal Hulk badlands with the prehistoric Savage Land into a single Mad Max-style warzone. Instead of one lone Hulk smashing tanks in a city, Secret Wars can pit our surviving Avengers against entire barbarian legions of gamma-powered warlords mounted on apex predators. [PAUSE] Even more intriguing: in the comics, Doom actually uses Greenland as a brutal punishment zone. Whenever a Baron or a rebellious hero crosses God Emperor Doom, he doesn't always execute them—he banishes them to die in the Hulk wastelands or out beyond the Shield. Which raises an immediate question about who else Doom threw into that exact jungle.",
+      "visual_prompts": [
+        {
+          "mode": "comic",
+          "comic_query": "Planet Hulk 2015 1",
+          "wiki_page": "Greenland (Battleworld)",
+          "label": "MARVEL COMICS • PLANET HULK (2015)",
+          "fallback_prompt": "Scorched volcanic badlands of Greenland under eerie green-tinted storm clouds, jagged bone totems and ruined rusted highway bridges jutting from mud flats"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Fierce barbarian army of massive crimson Red Hulks wearing forged scrap-iron shoulder plates riding roaring red-and-obsidian T-Rex dinosaurs through kicking dust clouds"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Devil Dinosaur Planet Hulk",
+          "wiki_page": "Devil Dinosaur (Earth-71612)",
+          "label": "MARVEL COMICS • DEVIL DINOSAUR",
+          "fallback_prompt": "Close-up of a colossal scarlet Devil Dinosaur roaring fiercely through prehistoric mist with glowing amber eyes and scarred hide"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Planet Hulk 2015 Steve Rogers",
+          "wiki_page": "Steven Rogers (Earth-71612)",
+          "label": "MARVEL COMICS • GLADIATOR STEVE ROGERS",
+          "fallback_prompt": "Battle-scarred gladiator warrior holding a weathered round steel shield standing atop a mossy rock cliff overlooking a prehistoric jungle canyon"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Savage gamma wasteland arena surrounded by roaring tribal Hulks under fiery braziers and dark ash-filled skies"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Dramatic silhouette of God Emperor Doom pointing downward from a gleaming white fortress balcony toward storm-wracked jungles far below"
+        }
+      ]
+    },
+    {
+      "id": "ch04_theory",
+      "title": "The F.A.N. Theory: Doom's Fatal Flaw",
+      "narration": "Now here is the thirty percent theory payoff that almost every recap video is missing. [PAUSE] On the surface, God Emperor Doom looks unbeatable. He rebuilt reality from ashes. He commands the Barons. Even an Infinity Gauntlet barely slows him down in the comics. So how can a scattered group of crash-landed heroes possibly defeat an omnipotent god in Avengers: Secret Wars? [PAUSE] Look closely at the one flaw baked into Battleworld's foundation. In the comics, Doom is NOT the actual battery powering Battleworld—he is only channeling power borrowed from a captive cosmic anchor, Owen Reece, the Molecule Man. In the MCU, we already know who sits at the center of the multiverse holding the dying timelines together: Loki, the God of Stories—alongside Wanda Maximoff or Sentry's Void as potential living conduits. [PAUSE] If Doom had to steal or siphon that power to stitch Battleworld together, then his throne has a hidden off-switch. And here is our boldest F.A.N. prediction for Secret Wars: the Tony Stark variant who crash-landed in that pod isn't there to overpower Doom with a bigger Iron Man suit. He is there to expose the one truth Victor Von Doom can never survive—the exact moment from Hickman's finale where Doom is forced to admit that someone else could have saved the multiverse better than he did. [PAUSE] Because Battleworld isn't held together by steel or magic. It is held together by Doom's ego. The second that illusion cracks—whether it's Tony's variant, Reed Richards, or a rebel uprising bursting straight out of the Red Hulk badlands—the entire patchwork planet collapses into a brand-new, unified MCU timeline. [PAUSE] So drop your verdict in the comments: who actually breaks God Emperor Doom's grip in Secret Wars—Reed Richards, the crash-landed Tony Stark variant, or Loki reclaiming the throne? Subscribe to Fans Assemble Network for next week's F.A.N. Dossier, and if you want daily sixty-second multiverse clues in between, check out our Shorts feed right now.",
+      "visual_prompts": [
+        {
+          "mode": "comic",
+          "comic_query": "Secret Wars 2015 9 Molecule Man",
+          "wiki_page": "Owen Reece (Earth-616)",
+          "label": "MARVEL COMICS • SECRET WARS #9 (2015)",
+          "fallback_prompt": "God Emperor Doom standing alone inside a pitch-black cosmic chamber before a massive glowing emerald-and-gold Yggdrasil timeline core pulsing with unstable cracks"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Close-up of Loki as the God of Stories with shadowed weary eyes gripping glowing emerald timeline threads tangled in metallic silver chains"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Fracturing white-marble floor inside Castle Doomstadt as blinding golden reality cracks spread outward toward the throne"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Tense face-off between a battle-worn armored Tony Stark variant with exposed arc reactor and God Emperor Doom in his silver faceplate amid swirling sparks"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Secret Wars 2015 Reed Richards Doctor Doom",
+          "wiki_page": "Secret Wars Vol 1 9",
+          "label": "MARVEL COMICS • REED RICHARDS VS DOOM",
+          "fallback_prompt": "Reed Richards in sky-blue tactical suit standing shoulder to shoulder with Spider-Man and Wolverine facing an army of armored Thor enforcers under lightning skies"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Massive rebellion charging across a desert plain as fiery explosions erupt along the glowing border walls of Battleworld"
+        },
+        {
+          "mode": "ai",
+          "prompt": "God Emperor Doom's silver metallic mask cracking dramatically down the center as blinding white multiversal light pours out from behind it"
+        },
+        {
+          "mode": "ai",
+          "prompt": "Breathtaking cosmic rebirth of a single gleaming new Earth forming out of swirling golden stardust and emerald nebulae in deep space"
+        }
+      ]
+    }
+  ]
+}
