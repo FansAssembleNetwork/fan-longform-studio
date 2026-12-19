@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-The F.A.N. Dossier — Hybrid Automated \$0/Month Long-Form YouTube Pipeline (v2.0)
+The F.A.N. Dossier — Hybrid Automated $0/Month Long-Form YouTube Pipeline (v2.0)
 - Pre-flight validates FFmpeg, Cloudflare, TTS, and YouTube OAuth in <3s before burning quota
 - Reads/updates Google Sheet (`Longform_Queue` tab) with automatic fallback to `queue.json`
 - Hybrid Visual Engine: Real Marvel/DC/Star Wars comic art (Fandom Wiki API) + 16:9 FLUX.2 AI
@@ -149,6 +149,7 @@ def _build_youtube_credentials():
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
+        scopes=["https://www.googleapis.com/auth/youtube.upload"],
     )
     creds.refresh(GoogleAuthRequest())
     return creds
@@ -407,7 +408,7 @@ Return STRICT JSON:
             if model in tried:
                 continue
             tried.add(model)
-            url = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent?key={GEMINI_API_KEY}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
@@ -446,7 +447,7 @@ def _get_tts_auth_headers():
         from google.auth.transport.requests import Request as GoogleAuthRequest
 
         creds = service_account.Credentials.from_service_account_info(
-            json.loads(sa_raw), scopes=["[https://www.googleapis.com/auth/cloud-platform](https://www.googleapis.com/auth/cloud-platform)"]
+            json.loads(sa_raw), scopes=["https://www.googleapis.com/auth/cloud-platform"]
         )
         creds.refresh(GoogleAuthRequest())
         return {"Authorization": f"Bearer {creds.token}"}, {}
@@ -480,7 +481,7 @@ def _split_for_tts(narration):
 
 def synthesize_chapter_audio(ch_id, narration, work_dir, out_wav):
     headers, params = _get_tts_auth_headers()
-    url = "[https://texttospeech.googleapis.com/v1/text:synthesize](https://texttospeech.googleapis.com/v1/text:synthesize)"
+    url = "https://texttospeech.googleapis.com/v1/text:synthesize"
     chunks = _split_for_tts(narration)
     if not chunks:
         raise RuntimeError(f"Empty narration for {ch_id}")
@@ -558,7 +559,7 @@ def _fetch_from_comicvine(query, used_urls):
         return None, ""
     try:
         r = requests.get(
-            "[https://comicvine.gamespot.com/api/search/](https://comicvine.gamespot.com/api/search/)",
+            "https://comicvine.gamespot.com/api/search/",
             headers=HTTP_HEADERS,
             params={
                 "api_key": COMICVINE_API_KEY,
@@ -760,7 +761,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
         out_jpg.write_bytes(img_bytes)
         return True
 
-    flux2_url = f"[https://api.cloudflare.com/client/v4/accounts/](https://api.cloudflare.com/client/v4/accounts/){CF_ACCOUNT_ID}/ai/run/{CF_FLUX2_MODEL}"
+    flux2_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{CF_FLUX2_MODEL}"
     flux2_prompts = [clean_orig]
     if clean_safe != clean_orig:
         flux2_prompts.append(clean_safe)
@@ -784,7 +785,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
             print(f"  [FLUX WARN] {CF_FLUX2_MODEL} pass {p_idx+1} error: {e}", flush=True)
             time.sleep(2)
 
-    flux1_url = f"[https://api.cloudflare.com/client/v4/accounts/](https://api.cloudflare.com/client/v4/accounts/){CF_ACCOUNT_ID}/ai/run/{CF_FLUX1_MODEL}"
+    flux1_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{CF_FLUX1_MODEL}"
     for payload in (
         {"prompt": clean_safe, "steps": 4},
         {"prompt": clean_safe},
@@ -1013,7 +1014,7 @@ def upload_to_youtube(mp4_path, thumb_jpg, title, description, tags, privacy="un
             print(f"  [YOUTUBE UPLOAD] {int(status.progress() * 100)}%", flush=True)
 
     vid = resp["id"]
-    print(f"[YOUTUBE] Uploaded ({privacy}): [https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=){vid}", flush=True)
+    print(f"[YOUTUBE] Uploaded ({privacy}): https://www.youtube.com/watch?v={vid}", flush=True)
 
     if thumb_jpg and Path(thumb_jpg).exists():
         try:
@@ -1188,7 +1189,7 @@ def main():
 
     if not args.dry_run:
         vid = upload_to_youtube(final_mp4, thumb_jpg, ep_data["title"], full_desc, ep_data.get("tags", []), privacy=effective_privacy)
-        yt_url = f"[https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=){vid}"
+        yt_url = f"https://www.youtube.com/watch?v={vid}"
         pub_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         if sheets_svc is not None and sheet_row_num is not None:
