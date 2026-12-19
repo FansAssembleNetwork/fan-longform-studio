@@ -184,8 +184,8 @@ def _build_youtube_credentials():
     if not (client_id and client_secret and refresh_token):
         raise RuntimeError("Missing YT_CLIENT_ID, YT_CLIENT_SECRET, or YT_REFRESH_TOKEN secrets.")
 
-    yt_scope = "https" + "://[www.googleapis.com/auth/youtube.upload](https://www.googleapis.com/auth/youtube.upload)"
-    token_uri = "https" + "://[oauth2.googleapis.com/token](https://oauth2.googleapis.com/token)"
+    yt_scope = "https" + "://www.googleapis.com/auth/youtube.upload"
+    token_uri = "https" + "://oauth2.googleapis.com/token"
     creds = Credentials(
         token=None,
         refresh_token=refresh_token,
@@ -221,7 +221,7 @@ def _get_sheets_service():
     from google.oauth2 import service_account
     from googleapiclient.discovery import build
 
-    sheets_scope = "https" + "://[www.googleapis.com/auth/spreadsheets](https://www.googleapis.com/auth/spreadsheets)"
+    sheets_scope = "https" + "://www.googleapis.com/auth/spreadsheets"
     creds = service_account.Credentials.from_service_account_info(
         json.loads(sa_raw),
         scopes=[sheets_scope],
@@ -352,7 +352,7 @@ def mark_sheet_row_published(sheets_svc, sheet_id, tab_name, row_num, ep_id, pri
 # =====================================================================
 def _discover_gemini_models():
     try:
-        base = "https" + "://[generativelanguage.googleapis.com/v1beta/models](https://generativelanguage.googleapis.com/v1beta/models)"
+        base = "https" + "://generativelanguage.googleapis.com/v1beta/models"
         r = requests.get(f"{base}?key={GEMINI_API_KEY}", timeout=20)
         if r.status_code != 200:
             return []
