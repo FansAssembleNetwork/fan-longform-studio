@@ -912,12 +912,18 @@ def _sanitize_flagged_prompt(prompt):
     return cleaned
 
 
-def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
+def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
     if not CF_ACCOUNT_ID or not CF_API_TOKEN:
         raise RuntimeError("Missing CF_LONGFORM_ACCOUNT_ID or CF_LONGFORM_API_TOKEN secrets.")
 
+    steps = max(4, min(int(steps), 8))
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
-    prompt_no_text = re.sub(r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing)\b", "cinematic glowing horizon", prompt, flags=re.IGNORECASE)
+    prompt_no_text = re.sub(
+        r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing)\b",
+        "cinematic glowing horizon",
+        prompt,
+        flags=re.IGNORECASE,
+    )
     clean_orig = prompt_no_text.strip().rstrip(".") + STYLE_SUFFIX
     clean_safe = _sanitize_flagged_prompt(prompt).strip().rstrip(".") + STYLE_SUFFIX
     emergency_prompt = (
@@ -952,7 +958,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
                 "prompt": (None, p_text),
                 "width": (None, str(width)),
                 "height": (None, str(height)),
-                "steps": (None, "4"),
+                "steps": (None, str(steps)),
             }
             r = requests.post(flux2_url, headers=headers, files=files, timeout=90)
             if r.status_code == 200 and _save_response(r):
@@ -966,7 +972,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
 
     flux1_url = f"{cf_base}/{CF_FLUX1_MODEL}"
     for payload in (
-        {"prompt": clean_safe, "steps": 4},
+        {"prompt": clean_safe, "steps": min(steps, 8)},
         {"prompt": clean_safe},
         {"prompt": emergency_prompt},
     ):
@@ -984,9 +990,10 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576):
     raise RuntimeError(f"All Cloudflare FLUX models failed for prompt: {prompt[:60]}")
 
 
-def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_comics_dir):
+
+def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_comics_dir, width=1024, height=576, steps=4):
     if isinstance(scene_spec, str):
-        used = generate_flux_frame(scene_spec, out_jpg)
+        used = generate_flux_frame(scene_spec, out_jpg, width=width, height=height, steps=steps)
         return f"ai:{used.split('/')[-1]}"
 
     mode = str(scene_spec.get("mode", "ai")).lower()
@@ -1011,57 +1018,198 @@ def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_co
 
         print(f"  [COMIC FALLBACK->FLUX] No hit for '{q}', using AI fallback...", flush=True)
         fb = scene_spec.get("fallback_prompt") or scene_spec.get("prompt") or q
-        used = generate_flux_frame(fb, out_jpg)
+        used = generate_flux_frame(fb, out_jpg, width=width, height=height, steps=steps)
         return f"ai_fallback:{used.split('/')[-1]}"
 
     prompt = scene_spec.get("prompt") or scene_spec.get("fallback_prompt") or ""
-    used = generate_flux_frame(prompt, out_jpg)
+    used = generate_flux_frame(prompt, out_jpg, width=width, height=height, steps=steps)
     return f"ai:{used.split('/')[-1]}"
 
 
 # =====================================================================
 # STAGE 3C: TVA CHAPTER CARDS, HIGH-CTR THUMBNAIL & ANIMATED CTA CARDS
 # =====================================================================
+WIKI_LOGO_HEADERS = {
+    "User-Agent": "FANVaultStudio/4.1 (https://github.com/FansAssembleNetwork/fan-longform-studio; contact@fansassemble.net)"
+}
+
+UNIVERSE_LOGO_QUERIES = {
+    "mcu": ["Marvel Logo.svg", "Marvel Studios 2016 logo.svg", "Marvel Cinematic Universe logo"],
+    "marvel": ["Marvel Logo.svg", "Marvel Studios 2016 logo.svg"],
+    "dc": ["DC Comics 2024.svg", "DC Comics logo.svg", "DC Studios logo"],
+    "star_wars": ["Star Wars Logo.svg", "Star Wars yellow logo"],
+    "starwars": ["Star Wars Logo.svg"],
+    "dune": ["Dune 2021 logo.svg", "Dune logo"],
+    "harry_potter": ["Harry Potter wordmark.svg", "Wizarding World logo"],
+    "spider_verse": ["Spider-Man Across the Spider-Verse logo", "Spider-Man logo.svg"],
+    "monsterverse": ["MonsterVerse logo", "Godzilla logo.svg"],
+    "lotr": ["The Lord of the Rings logo.svg", "Lord of the Rings logo"],
+    "got": ["Game of Thrones title card", "Game of Thrones logo.svg"],
+    "stranger_things": ["Stranger Things logo.png", "Stranger Things wordmark"],
+    "one_piece": ["One Piece Logo.svg", "One Piece anime logo"],
+    "demon_slayer": ["Kimetsu no Yaiba logo", "Demon Slayer logo"],
+    "avatar_pandora": ["Avatar 2009 logo", "Avatar The Way of Water logo"],
+    "atla": ["Avatar The Last Airbender logo.svg", "Avatar The Last Airbender logo"],
+    "wednesday": ["Wednesday Netflix logo", "Wednesday series logo"],
+    "sonic": ["Sonic the Hedgehog logo.svg", "Sonic the Hedgehog movie logo"],
+    "minecraft": ["Minecraft logo.svg", "Minecraft 2024 logo"],
+    "nintendo": ["Nintendo.svg", "Super Mario Bros logo"],
+}
+
+def _polish_logo_rgba(im):
+    im = im.convert("RGBA")
+    bbox = im.getbbox()
+    if bbox:
+        im = im.crop(bbox)
+    if im.width < 60 or im.height < 18:
+        return None
+    arr = np.array(im, dtype=np.uint8)
+    alpha = arr[:, :, 3]
+    vis = alpha > 80
+    if not np.any(vis):
+        return None
+    # Reject square/portrait non-transparent posters
+    has_trans = float(np.mean(alpha < 40)) > 0.08
+    if not has_trans and (im.width / max(1, im.height)) < 1.25:
+        return None
+    # If logo is pure dark/black monochrome on transparent bg, brighten to crisp off-white so it pops on dark thumbnails
+    if has_trans:
+        rgb_vis = arr[:, :, :3][vis].astype(np.float32)
+        luma = float(np.mean(0.299 * rgb_vis[:, 0] + 0.587 * rgb_vis[:, 1] + 0.114 * rgb_vis[:, 2]))
+        chroma = float(np.mean(np.max(rgb_vis, axis=1) - np.min(rgb_vis, axis=1)))
+        if luma < 72.0 and chroma < 28.0:
+            arr[:, :, 0] = np.where(alpha > 20, 245, arr[:, :, 0])
+            arr[:, :, 1] = np.where(alpha > 20, 245, arr[:, :, 1])
+            arr[:, :, 2] = np.where(alpha > 20, 248, arr[:, :, 2])
+            im = Image.fromarray(arr, "RGBA")
+    return im
+
+def _search_wiki_logo_png(queries, label="logo"):
+    endpoints = [
+        "https" + "://commons.wikimedia.org/w/api.php",
+        "https" + "://en.wikipedia.org/w/api.php",
+    ]
+    for q in queries:
+        if not q or not str(q).strip():
+            continue
+        for api in endpoints:
+            try:
+                r = requests.get(
+                    api,
+                    headers=WIKI_LOGO_HEADERS,
+                    params={
+                        "action": "query",
+                        "generator": "search",
+                        "gsrsearch": str(q).strip(),
+                        "gsrnamespace": 6,
+                        "gsrlimit": 6,
+                        "prop": "imageinfo",
+                        "iiprop": "url|mime|size",
+                        "iiurlwidth": 600,
+                        "format": "json",
+                    },
+                    timeout=15,
+                )
+                if r.status_code != 200:
+                    continue
+                pages = (r.json().get("query", {}) or {}).get("pages") or {}
+                # Prefer SVG and PNG logos with "logo" or "wordmark" in title
+                ranked = sorted(
+                    pages.values(),
+                    key=lambda p: (
+                        0 if any(k in (p.get("title") or "").lower() for k in ("logo", "wordmark", "title")) else 1,
+                        0 if ((p.get("imageinfo") or [{}])[0].get("mime") in ("image/svg+xml", "image/png")) else 2,
+                    ),
+                )
+                for pg in ranked:
+                    info = (pg.get("imageinfo") or [{}])[0]
+                    mime = (info.get("mime") or "").lower()
+                    if mime not in ("image/png", "image/svg+xml"):
+                        continue
+                    img_url = info.get("thumburl") or (info.get("url") if mime == "image/png" else "")
+                    if not img_url:
+                        continue
+                    ir = requests.get(img_url, headers=WIKI_LOGO_HEADERS, timeout=15)
+                    if ir.status_code == 200 and len(ir.content) > 1200:
+                        try:
+                            im = _polish_logo_rgba(Image.open(io.BytesIO(ir.content)))
+                            if im is not None:
+                                print(f"[LOGO] Fetched {label} via {api.split('/')[2]} ({im.width}x{im.height}) -> {pg.get('title')}", flush=True)
+                                return im
+                        except Exception:
+                            continue
+            except Exception as e:
+                print(f"[LOGO WARN] {label} ({q}): {e}", flush=True)
+    return None
+
 def _fetch_universe_logo_png(slug, prof):
-    """Load local transparent logo from assets/logos/<slug>.png or auto-fetch PNG from Wikimedia Commons."""
-    local_p = Path("assets/logos") / f"{slug}.png"
-    if local_p.exists():
+    """Load local transparent logo from assets/logos/<slug>.png or auto-fetch PNG/SVG-rendered logo."""
+    for cand in (slug, "mcu" if slug == "marvel" else slug, "star_wars" if slug == "starwars" else slug):
+        local_p = Path("assets/logos") / f"{cand}.png"
+        if local_p.exists() and local_p.stat().st_size > 1200:
+            try:
+                im = _polish_logo_rgba(Image.open(local_p))
+                if im is not None:
+                    print(f"[LOGO] Loaded local universe logo: {local_p} ({im.width}x{im.height})", flush=True)
+                    return im
+            except Exception:
+                pass
+    queries = list(UNIVERSE_LOGO_QUERIES.get(slug, []))
+    if prof and prof.get("logo_query"):
+        queries.append(prof["logo_query"])
+    if prof and prof.get("display"):
+        queries.append(f"{prof['display']} logo")
+    im = _search_wiki_logo_png(queries, label=f"universe:{slug}")
+    if im is not None:
         try:
-            return Image.open(local_p).convert("RGBA")
+            cache_p = Path("assets/logos") / f"{slug}.png"
+            cache_p.parent.mkdir(parents=True, exist_ok=True)
+            im.save(cache_p, "PNG")
         except Exception:
             pass
-    q = prof.get("logo_query") or f"{prof.get('display', slug)} logo"
-    try:
-        api = "https" + "://commons.wikimedia.org/w/api.php"
-        r = requests.get(
-            api,
-            headers=HTTP_HEADERS,
-            params={
-                "action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}",
-                "gsrnamespace": 6, "gsrlimit": 5, "prop": "imageinfo",
-                "iiprop": "url|mime", "iiurlwidth": 460, "format": "json",
-            },
-            timeout=15,
-        )
-        if r.status_code == 200:
-            for pg in (r.json().get("query", {}).get("pages") or {}).values():
-                info = (pg.get("imageinfo") or [{}])[0]
-                img_url = info.get("thumburl") or info.get("url") or ""
-                if not img_url or ".svg" in img_url.lower():
-                    continue
-                ir = requests.get(img_url, headers=HTTP_HEADERS, timeout=15)
-                if ir.status_code == 200 and len(ir.content) > 4000:
-                    im = Image.open(io.BytesIO(ir.content)).convert("RGBA")
-                    # Trim transparent margins
-                    bbox = im.getbbox()
-                    if bbox:
-                        im = im.crop(bbox)
-                    if im.width >= 80 and im.height >= 24:
-                        print(f"[LOGO] Fetched Wikimedia logo for '{slug}' ({im.width}x{im.height})", flush=True)
-                        return im
-    except Exception as e:
-        print(f"[LOGO WARN] {slug}: {e}", flush=True)
-    return None
+    return im
+
+def _extract_movie_title_queries(ep_title="", franchise_str=""):
+    """Extract specific movie/series title from queue franchise or episode title for secondary logo badge."""
+    queries = []
+    # Check parenthetical hints e.g. "Marvel Cinematic Universe (Avengers: Doomsday / Secret Wars)"
+    m = re.search(r"\(([^)]+)\)", franchise_str or "")
+    if m:
+        for part in re.split(r"[/,|]", m.group(1)):
+            p = part.strip()
+            if len(p) >= 4 and not any(k in p.lower() for k in ("denis villeneuve", "frank herbert", "hbo series")):
+                queries.append(f"{p} logo")
+                queries.append(f"{p} title logo")
+    # Common major film/series patterns inside episode title
+    known = [
+        "Avengers: Doomsday", "Avengers: Secret Wars", "Spider-Man: Brand New Day",
+        "Dune: Part Three", "Dune: Messiah", "Godzilla x Kong: Supernova", "Godzilla x Kong",
+        "Beyond the Spider-Verse", "House of the Dragon", "The Batman", "Stranger Things",
+        "Harry Potter", "One Piece", "Demon Slayer", "Secret Wars",
+    ]
+    hay = f"{ep_title} {franchise_str}".lower()
+    for name in known:
+        if name.lower() in hay:
+            queries.append(f"{name} logo")
+    # Deduplicate preserving order
+    seen, out = set(), []
+    for q in queries:
+        ql = q.lower()
+        if ql not in seen:
+            seen.add(ql)
+            out.append(q)
+    return out[:4]
+
+def _fetch_movie_logo_png(ep_title="", franchise_str="", slug=""):
+    """Fetch specific movie/series title logo (also supports optional TMDB_API_KEY if set)."""
+    queries = _extract_movie_title_queries(ep_title, franchise_str)
+    if not queries:
+        return None
+    # Skip if movie query is identical to the universe itself
+    if slug in ("harry_potter", "one_piece", "demon_slayer", "stranger_things") and all(slug.replace("_", " ") in q.lower() for q in queries):
+        return None
+    return _search_wiki_logo_png(queries, label="movie")
+
 
 
 def render_chapter_card(ch_index, ch_title, out_png, prof=None):
@@ -1101,8 +1249,8 @@ def render_chapter_card(ch_index, ch_title, out_png, prof=None):
     img.save(out_png, "PNG")
 
 
-def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None):
-    """High-CTR 1280x720 thumbnail themed to the movie's exact logo, font family, and color palette."""
+def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None, ep_title="", franchise=""):
+    """High-CTR 1280x720 thumbnail with Universe Logo + Movie Logo, cinema typography, and safe bottom stamp."""
     prof = prof or {"primary": (255, 146, 28), "accent": (255, 206, 56), "bg": (10, 10, 16), "font": "anton", "display": SERIES_NAME}
     pri, acc, bg_rgb, f_fam = prof["primary"], prof["accent"], prof["bg"], prof.get("font", "anton")
 
@@ -1123,39 +1271,61 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None)
     base = ImageEnhance.Sharpness(base).enhance(1.30)
     base = base.convert("RGBA")
 
-    # Universe-tinted cinema left gradient & subtle rim vignette
+    # Universe-tinted cinema left gradient & rim vignette
     overlay = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
     odraw = ImageDraw.Draw(overlay)
     for x in range(int(TW * 0.74)):
-        alpha = int(234 * (1.0 - (x / (TW * 0.74)) ** 1.22))
+        alpha = int(236 * (1.0 - (x / (TW * 0.74)) ** 1.22))
         odraw.line([(x, 0), (x, TH)], fill=bg_rgb + (alpha,))
-    for y in range(86):
-        a = int(120 * (1.0 - y / 86.0))
+    for y in range(96):
+        a = int(135 * (1.0 - y / 96.0))
         odraw.line([(0, y), (TW, y)], fill=bg_rgb + (a,))
         odraw.line([(0, TH - 1 - y), (TW, TH - 1 - y)], fill=bg_rgb + (a,))
     comp = Image.alpha_composite(base, overlay)
 
-    # Top-left: Official Movie/Franchise Logo (local assets/logos/<slug>.png or Wikimedia PNG)
-    logo_im = _fetch_universe_logo_png(slug, prof)
-    top_y_text = 188
-    if logo_im is not None:
-        max_lw, max_lh = 360, 118
-        scale = min(max_lw / logo_im.width, max_lh / logo_im.height)
-        lw, lh = max(40, int(logo_im.width * scale)), max(20, int(logo_im.height * scale))
-        logo_rs = logo_im.resize((lw, lh), Image.Resampling.LANCZOS)
-        # Soft dark halo behind logo so dark logos pop cleanly
+    # Top-left: Universe Logo + optional Movie/Series Logo side-by-side
+    uni_logo = _fetch_universe_logo_png(slug, prof)
+    mov_logo = _fetch_movie_logo_png(ep_title, franchise, slug)
+    logos = [im for im in (uni_logo, mov_logo) if im is not None]
+
+    top_y_text = 166
+    if logos:
+        cur_x = 54
+        max_h_used = 0
+        max_lh = 92 if len(logos) == 2 else 108
+        max_lw = 240 if len(logos) == 2 else 360
+        placed = []
+        for idx, lim in enumerate(logos):
+            scale = min(max_lw / lim.width, max_lh / lim.height)
+            lw, lh = max(44, int(lim.width * scale)), max(22, int(lim.height * scale))
+            placed.append((lim.resize((lw, lh), Image.Resampling.LANCZOS), lw, lh))
+            max_h_used = max(max_h_used, lh)
+
+        total_w = sum(p[1] for p in placed) + (34 if len(placed) == 2 else 0)
         halo = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
-        ImageDraw.Draw(halo).rounded_rectangle([(42, 34), (66 + lw, 56 + lh)], radius=16, fill=bg_rgb + (155,))
-        comp = Image.alpha_composite(comp, halo.filter(ImageFilter.GaussianBlur(radius=10)))
-        comp.paste(logo_rs, (54, 44), logo_rs)
-        top_y_text = max(176, 62 + lh + 18)
+        ImageDraw.Draw(halo).rounded_rectangle(
+            [(40, 30), (68 + total_w, 56 + max_h_used)],
+            radius=16,
+            fill=bg_rgb + (185,),
+        )
+        comp = Image.alpha_composite(comp, halo.filter(ImageFilter.GaussianBlur(radius=8)))
+
+        for idx, (lrs, lw, lh) in enumerate(placed):
+            ly = 42 + (max_h_used - lh) // 2
+            comp.paste(lrs, (cur_x, ly), lrs)
+            cur_x += lw
+            if idx == 0 and len(placed) == 2:
+                div_draw = ImageDraw.Draw(comp)
+                div_draw.line([(cur_x + 16, 46), (cur_x + 16, 42 + max_h_used - 4)], fill=pri + (210,), width=3)
+                cur_x += 34
+        top_y_text = max(164, 58 + max_h_used + 18)
     else:
         draw_badge = ImageDraw.Draw(comp)
         f_tag = _find_font(28, style="bold")
         tag_txt = prof["display"].upper()
         tb = draw_badge.textbbox((0, 0), tag_txt, font=f_tag)
-        draw_badge.rounded_rectangle([(50, 44), (50 + (tb[2] - tb[0]) + 46, 100)], radius=8, fill=pri + (255,))
-        draw_badge.text((73, 55), tag_txt, font=f_tag, fill=(12, 12, 16, 255))
+        draw_badge.rounded_rectangle([(50, 42), (50 + (tb[2] - tb[0]) + 46, 98)], radius=8, fill=pri + (255,))
+        draw_badge.text((73, 53), tag_txt, font=f_tag, fill=(12, 12, 16, 255))
         top_y_text = 152
 
     comp_rgb = comp.convert("RGB")
@@ -1172,10 +1342,10 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None)
         lines.append(cur)
     lines = lines[:3]
 
-    base_sz = 128 if f_fam == "cinzel" else 144
-    font_sz = base_sz if len(lines) <= 2 else int(base_sz * 0.84)
+    base_sz = 122 if f_fam == "cinzel" else 138
+    font_sz = base_sz if len(lines) <= 2 else int(base_sz * 0.80)
     f_big = _find_font(font_sz, style=f_fam)
-    line_step = int(font_sz * 1.08)
+    line_step = int(font_sz * 1.05)
     y_pos = top_y_text
 
     for idx, ln in enumerate(lines):
@@ -1184,14 +1354,15 @@ def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None)
         draw.text((54, y_pos), ln, font=f_big, fill=fill, stroke_width=7, stroke_fill=bg_rgb)
         y_pos += line_step
 
-    # Universe-colored bottom accent bar + subtle series stamp
-    bar_y = min(y_pos + 16, TH - 52)
-    draw.rectangle([(54, bar_y), (320, bar_y + 8)], fill=pri)
-    draw.text((54, min(bar_y + 14, TH - 46)), SERIES_NAME.upper(), font=_find_font(22, style="bold"), fill=pri)
-    draw.text((54, min(bar_y + 40, TH - 24)), prof.get("display", "").upper(), font=_find_font(16, style="regular"), fill=(220, 224, 232))
+    # Lifted bottom accent bar + F.A.N. VAULT + Universe sub-line (stays cleanly above YouTube scrub bar)
+    bar_y = min(y_pos + 16, TH - 116)
+    draw.rectangle([(54, bar_y), (340, bar_y + 7)], fill=pri)
+    draw.text((54, bar_y + 15), SERIES_NAME.upper(), font=_find_font(26, style="bold"), fill=pri)
+    draw.text((54, bar_y + 47), prof.get("display", "").upper(), font=_find_font(18, style="regular"), fill=(228, 232, 240))
 
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
     comp_rgb.save(out_jpg, "JPEG", quality=94, optimize=True)
+
 
 
 def _draw_vector_icon(d, kind, cx, cy, sz, color):
@@ -1468,12 +1639,41 @@ def render_card_clip(card_png, dur_sec, out_mp4):
 # =====================================================================
 # STAGE 4B: UNIVERSE-MATCHED BGM ROUTER + CINEMA FALLBACK SCORE
 # =====================================================================
+def _fft_lowpass(sig, sr, cutoff_hz):
+    spec = np.fft.rfft(sig)
+    freqs = np.fft.rfftfreq(len(sig), d=1.0 / sr)
+    rolloff = 1.0 / (1.0 + (freqs / max(60.0, float(cutoff_hz))) ** 4)
+    return np.fft.irfft(spec * rolloff, n=len(sig)).astype(np.float32)
+
+def _add_stereo_reverb(left, right, sr, wet=0.28):
+    out_l = left.copy()
+    out_r = right.copy()
+    taps = [(0.11, 0.45), (0.23, 0.32), (0.37, 0.22), (0.53, 0.14)]
+    for d_sec, gain in taps:
+        shift = int(d_sec * sr)
+        out_l += np.roll(right, shift) * (gain * wet)
+        out_r += np.roll(left, int(shift * 1.07)) * (gain * wet)
+    return out_l, out_r
+
 def _synth_universe_score_wav(slug, prof, out_wav):
+    """Synthesize a rich, universe-specific cinematic documentary score (7 distinct orchestral/synth profiles)."""
     import wave
     sr = 48000
-    loop_sec = 16.0
+    loop_sec = 24.0
     n = int(sr * loop_sec)
     t = np.linspace(0, loop_sec, n, endpoint=False, dtype=np.float32)
+
+    style_map = {
+        "mcu": "brass_epic", "marvel": "brass_epic", "dc": "brass_epic",
+        "dune": "desert_epic", "scifi": "desert_epic", "avatar_pandora": "desert_epic",
+        "harry_potter": "mystical_fantasy", "lotr": "mystical_fantasy", "wednesday": "mystical_fantasy",
+        "stranger_things": "retro_synth", "spider_verse": "retro_synth",
+        "monsterverse": "titan_dark", "got": "titan_dark",
+        "star_wars": "space_opera", "starwars": "space_opera",
+        "one_piece": "anime_heroic", "demon_slayer": "anime_heroic", "atla": "anime_heroic",
+        "sonic": "anime_heroic", "nintendo": "anime_heroic", "minecraft": "anime_heroic",
+    }
+    style = style_map.get(slug, "brass_epic")
 
     chords = prof.get("chords", [146.83, 116.54, 130.81, 110.00])
     arp_ratios = prof.get("arp", [1.0, 1.5, 2.0, 1.2, 1.5, 2.0, 2.4, 2.0])
@@ -1484,33 +1684,98 @@ def _synth_universe_score_wav(slug, prof, out_wav):
     left = np.zeros(n, dtype=np.float32)
     right = np.zeros(n, dtype=np.float32)
 
+    def _saw(freq, tc):
+        return (2.0 * ((freq * tc) % 1.0) - 1.0).astype(np.float32)
+
+    # Layer 1: Universe-tailored harmonic bed (strings / brass / desert drone / analog synth)
     for idx, root in enumerate(chords):
         s_i, e_i = int(idx * chord_dur * sr), int((idx + 1) * chord_dur * sr)
         tc = t[s_i:e_i] - (idx * chord_dur)
-        env = np.minimum(1.0, tc / 0.35) * np.minimum(1.0, (chord_dur - tc) / 0.35)
-        freqs_l = [root * 0.5, root, root * 1.189, root * 1.498, root * 2.0]
-        freqs_r = [root * 0.501, root * 1.003, root * 1.192, root * 1.502, root * 2.004]
-        amps = [0.22, 0.28, 0.16, 0.20, 0.11 * bright]
-        left[s_i:e_i] += sum(a * np.sin(2 * np.pi * f * tc) for f, a in zip(freqs_l, amps)) * env * 0.55
-        right[s_i:e_i] += sum(a * np.sin(2 * np.pi * f * tc) for f, a in zip(freqs_r, amps)) * env * 0.55
+        env = np.minimum(1.0, tc / 0.65) * np.minimum(1.0, (chord_dur - tc) / 0.65)
+        swell = 0.78 + 0.22 * np.sin(2.0 * np.pi * (tc / chord_dur) * 0.5)
 
+        if style in ("brass_epic", "titan_dark", "space_opera"):
+            pad_l = (0.35 * _saw(root * 0.5, tc) + 0.30 * _saw(root * 1.002, tc) + 0.22 * _saw(root * 1.498, tc) + 0.18 * np.sin(2 * np.pi * root * 0.25 * tc))
+            pad_r = (0.35 * _saw(root * 0.501, tc) + 0.30 * _saw(root * 0.998, tc) + 0.22 * _saw(root * 1.502, tc) + 0.18 * np.sin(2 * np.pi * root * 0.25 * tc))
+            if style == "titan_dark":
+                # Deep cinematic braaam growl on chord entry
+                braam = _saw(root * 0.5, tc) * np.exp(-tc * 0.9) * 0.45
+                pad_l += braam
+                pad_r += braam * 0.95
+            cutoff = 720.0 if style == "titan_dark" else (1100.0 if style == "space_opera" else 920.0)
+        elif style == "desert_epic":
+            # Deep Dune-style modal fifth drone + airy formant shimmer
+            vib = 1.0 + 0.004 * np.sin(2 * np.pi * 4.2 * tc)
+            pad_l = 0.42 * np.sin(2 * np.pi * root * 0.5 * tc) + 0.28 * _saw(root * vib, tc) + 0.22 * np.sin(2 * np.pi * root * 1.498 * tc) + 0.14 * np.sin(2 * np.pi * root * 2.11 * vib * tc)
+            pad_r = 0.42 * np.sin(2 * np.pi * root * 0.501 * tc) + 0.28 * _saw(root * 1.003 * vib, tc) + 0.22 * np.sin(2 * np.pi * root * 1.501 * tc) + 0.14 * np.sin(2 * np.pi * root * 2.12 * vib * tc)
+            cutoff = 850.0
+        elif style == "mystical_fantasy":
+            # Warm bowed string ensemble (odd/even soft harmonics)
+            pad_l = sum(a * np.sin(2 * np.pi * root * m * tc) for m, a in [(0.5, 0.24), (1.0, 0.32), (1.189, 0.22), (1.498, 0.24), (2.0, 0.14), (3.0, 0.06)])
+            pad_r = sum(a * np.sin(2 * np.pi * root * (m * 1.0025) * tc) for m, a in [(0.5, 0.24), (1.0, 0.32), (1.189, 0.22), (1.498, 0.24), (2.0, 0.14), (3.0, 0.06)])
+            cutoff = 1400.0
+        elif style == "retro_synth":
+            # 80s analog chorus saw pad
+            pad_l = 0.32 * _saw(root * 0.5, tc) + 0.26 * _saw(root * 1.004, tc) + 0.22 * _saw(root * 1.189, tc) + 0.20 * _saw(root * 1.498, tc)
+            pad_r = 0.32 * _saw(root * 0.5, tc) + 0.26 * _saw(root * 0.996, tc) + 0.22 * _saw(root * 1.193, tc) + 0.20 * _saw(root * 1.503, tc)
+            cutoff = 1250.0
+        else:
+            # Anime heroic uplifting pad
+            pad_l = 0.30 * _saw(root * 0.5, tc) + 0.30 * np.sin(2 * np.pi * root * tc) + 0.24 * np.sin(2 * np.pi * root * 1.498 * tc) + 0.16 * _saw(root * 2.0, tc)
+            pad_r = 0.30 * _saw(root * 0.501, tc) + 0.30 * np.sin(2 * np.pi * root * 1.002 * tc) + 0.24 * np.sin(2 * np.pi * root * 1.502 * tc) + 0.16 * _saw(root * 2.004, tc)
+            cutoff = 1350.0
+
+        left[s_i:e_i] += _fft_lowpass(pad_l, sr, cutoff * bright) * env * swell * 0.48
+        right[s_i:e_i] += _fft_lowpass(pad_r, sr, cutoff * bright) * env * swell * 0.48
+
+    # Layer 2: Universe-specific melodic motif & percussion pulse
     for st in range(int(loop_sec / step_dur)):
         s_i, e_i = int(st * step_dur * sr), min(n, int((st + 1) * step_dur * sr))
         ts = t[s_i:e_i] - (st * step_dur)
         root = chords[min(len(chords) - 1, int((st * step_dur) / chord_dur))]
         f_note = root * 2.0 * arp_ratios[st % len(arp_ratios)]
-        pluck = np.exp(-ts * 7.5) * np.minimum(1.0, ts / 0.015)
-        note = (0.7 * np.sin(2 * np.pi * f_note * ts) + 0.3 * np.sin(2 * np.pi * f_note * 2.0 * ts)) * pluck * 0.20 * bright
-        pan = 0.5 + 0.25 * math.sin(st * 0.9)
-        left[s_i:e_i] += note * (1.0 - pan * 0.4)
-        right[s_i:e_i] += note * (0.6 + pan * 0.4)
-        if st % 2 == 0:
-            kick = np.sin(2 * np.pi * (65.0 + 45.0 * np.exp(-ts * 25.0)) * ts) * np.exp(-ts * 12.0) * 0.24
-            left[s_i:e_i] += kick
-            right[s_i:e_i] += kick
+
+        if style == "mystical_fantasy":
+            # Crystalline FM celesta / Hogwarts bell shimmer
+            mod = 1.8 * np.exp(-ts * 9.0) * np.sin(2 * np.pi * (f_note * 2.756) * ts)
+            note = np.sin(2 * np.pi * f_note * ts + mod) * np.exp(-ts * 4.2) * np.minimum(1.0, ts / 0.008) * 0.24
+        elif style == "retro_synth":
+            # Driving 80s pulsing synth bass + arpeggio
+            bass_f = root * 0.5
+            bass = _fft_lowpass(_saw(bass_f, ts), sr, 420.0) * np.exp(-ts * 7.0) * 0.26
+            arp = _fft_lowpass(_saw(f_note, ts), sr, 1800.0) * np.exp(-ts * 8.5) * 0.16
+            note = bass + arp
+        elif style == "desert_epic":
+            # Subtle haunted wind chime + slow pulse
+            note = (0.65 * np.sin(2 * np.pi * f_note * 0.5 * ts) + 0.35 * np.sin(2 * np.pi * f_note * 1.5 * ts)) * np.exp(-ts * 3.0) * np.minimum(1.0, ts / 0.04) * 0.16
+        elif style == "anime_heroic":
+            # Crisp plucked koto/shamisen-style melodic hit
+            note = (0.55 * _saw(f_note, ts) + 0.45 * np.sin(2 * np.pi * f_note * 2.0 * ts)) * np.exp(-ts * 10.0) * np.minimum(1.0, ts / 0.004) * 0.19
+            note = _fft_lowpass(note, sr, 2400.0)
+        else:
+            # Heroic orchestral ostinato string/horn pulse
+            note = (0.6 * np.sin(2 * np.pi * f_note * ts) + 0.4 * _saw(f_note * 0.5, ts)) * np.exp(-ts * 5.8) * np.minimum(1.0, ts / 0.015) * 0.18
+            note = _fft_lowpass(note, sr, 1600.0)
+
+        pan = 0.5 + 0.28 * math.sin(st * 0.85)
+        left[s_i:e_i] += note * (1.0 - pan * 0.45)
+        right[s_i:e_i] += note * (0.55 + pan * 0.45)
+
+        # Cinematic drum hits tailored to vibe
+        drum_mod = 4 if style in ("mystical_fantasy", "desert_epic") else 2
+        if st % drum_mod == 0:
+            base_f = 48.0 if style in ("titan_dark", "desert_epic") else 62.0
+            decay = 6.5 if style in ("titan_dark", "desert_epic") else 10.5
+            drum = np.sin(2 * np.pi * (base_f + 42.0 * np.exp(-ts * 22.0)) * ts) * np.exp(-ts * decay) * 0.26
+            left[s_i:e_i] += drum
+            right[s_i:e_i] += drum
+
+    left, right = _add_stereo_reverb(left, right, sr, wet=0.30 if style in ("mystical_fantasy", "desert_epic", "space_opera") else 0.22)
+    left = _fft_lowpass(left, sr, 6200.0)
+    right = _fft_lowpass(right, sr, 6200.0)
 
     peak = max(1e-5, float(max(np.max(np.abs(left)), np.max(np.abs(right)))))
-    stereo = np.stack([left * (0.85 / peak), right * (0.85 / peak)], axis=1)
+    stereo = np.stack([left * (0.86 / peak), right * (0.86 / peak)], axis=1)
     pcm = np.clip(stereo * 32767.0, -32768, 32767).astype(np.int16)
     with wave.open(str(out_wav), "wb") as wf:
         wf.setnchannels(2)
@@ -1519,8 +1784,15 @@ def _synth_universe_score_wav(slug, prof, out_wav):
         wf.writeframes(pcm.tobytes())
 
 
+
 def resolve_universe_bgm(slug, prof, bgm_root, total_sec, build_dir):
-    for d in (bgm_root / slug, bgm_root / "default", bgm_root):
+    aliases = {"mcu": "marvel", "marvel": "mcu", "star_wars": "starwars", "starwars": "star_wars"}
+    search_dirs = [bgm_root / slug]
+    if slug in aliases:
+        search_dirs.append(bgm_root / aliases[slug])
+    search_dirs.extend([bgm_root / "default", bgm_root])
+
+    for d in search_dirs:
         if d.exists():
             tracks = sorted(list(d.glob("*.mp3")) + list(d.glob("*.wav")) + list(d.glob("*.m4a")))
             if tracks:
@@ -1528,9 +1800,10 @@ def resolve_universe_bgm(slug, prof, bgm_root, total_sec, build_dir):
                 return tracks[0], 0.28
 
     score_wav = build_dir / f"universe_score_{slug}.wav"
-    print(f"[BGM] No custom MP3 in assets/bgm/{slug}/ — synthesizing '{slug}' musical score...", flush=True)
+    print(f"[BGM] Synthesizing cinematic '{slug}' universe score (drop .mp3 into assets/bgm/{slug}/ anytime to override)...", flush=True)
     _synth_universe_score_wav(slug, prof, score_wav)
     return score_wav, 0.26
+
 
 
 def finalize_master_with_subs_and_ctas(
@@ -1689,6 +1962,17 @@ def main():
     visual_stats = {"comic": 0, "ai": 0}
     timeline_sec, motion_idx = 0.0, 0
 
+    total_ai_beats = sum(
+        1 for ch in ep_data.get("chapters", []) for b in ch.get("beats", [])
+        if (b.get("visual") or {}).get("mode", "ai") != "comic"
+    )
+    if total_ai_beats <= 24:
+        ai_w, ai_h, ai_steps = 1280, 720, 6
+    elif total_ai_beats <= 36:
+        ai_w, ai_h, ai_steps = 1152, 648, 5
+    else:
+        ai_w, ai_h, ai_steps = 1024, 576, 5
+    print(f"[FLUX BUDGET] {total_ai_beats} AI beats -> {ai_w}x{ai_h} @ {ai_steps} steps (tuned for <7k neurons)", flush=True)
     for ch_idx, ch in enumerate(ep_data["chapters"]):
         ch_id, ch_title = ch["id"], ch["title"]
         chapter_timestamps.append(f"{fmt_timestamp(timeline_sec)} {ch_title}")
@@ -1723,7 +2007,7 @@ def main():
             jpg_p = scenes_dir / f"{b_tag}.jpg"
             src_kind = "cached"
             if not (jpg_p.exists() and jpg_p.stat().st_size > 15000):
-                src_kind = build_scene_visual(beat["visual"], jpg_p, wiki_base, used_comic_urls, local_comics_dir)
+                src_kind = build_scene_visual(beat["visual"], jpg_p, wiki_base, used_comic_urls, local_comics_dir, width=ai_w, height=ai_h, steps=ai_steps)
                 print(f"  [BEAT {b_tag}] {b_dur:.1f}s -> {src_kind}", flush=True)
                 time.sleep(0.5)
             is_comic_frame = src_kind.startswith("comic")
@@ -1743,10 +2027,10 @@ def main():
 
     thumb_raw = scenes_dir / "thumb_bg.jpg"
     thumb_prompt = ep_data.get("thumbnail_prompt") or "Silver-masked monarch overlooking a fractured sci-fi planet"
-    generate_flux_frame(thumb_prompt, thumb_raw, width=1024, height=576)
+    generate_flux_frame(thumb_prompt, thumb_raw, width=1280, height=720, steps=8)
     thumb_jpg = out_dir / f"{ep_id}_thumbnail.jpg"
     thumb_text = ep_data.get("thumbnail_text") or target.get("thumbnail_text") or SERIES_NAME
-    render_youtube_thumbnail(thumb_raw, thumb_text, thumb_jpg, slug=uni_slug, prof=uni_prof)
+    render_youtube_thumbnail(thumb_raw, thumb_text, thumb_jpg, slug=uni_slug, prof=uni_prof, ep_title=ep_data.get("title", ""), franchise=queue_item.get("franchise", ""))
     print(f"[THUMBNAIL] Built high-CTR thumbnail -> {thumb_jpg}", flush=True)
 
     cta_pngs = render_cta_overlay_pngs(work_dir, slug=uni_slug, prof=uni_prof)
