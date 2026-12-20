@@ -2030,7 +2030,7 @@ def main():
     generate_flux_frame(thumb_prompt, thumb_raw, width=1280, height=720, steps=8)
     thumb_jpg = out_dir / f"{ep_id}_thumbnail.jpg"
     thumb_text = ep_data.get("thumbnail_text") or target.get("thumbnail_text") or SERIES_NAME
-    render_youtube_thumbnail(thumb_raw, thumb_text, thumb_jpg, slug=uni_slug, prof=uni_prof, ep_title=ep_data.get("title", ""), franchise=queue_item.get("franchise", ""))
+    render_youtube_thumbnail(thumb_raw, thumb_text, thumb_jpg, slug=uni_slug, prof=uni_prof, ep_title=ep_data.get("title", ""), franchise=target.get("franchise", ""))
     print(f"[THUMBNAIL] Built high-CTR thumbnail -> {thumb_jpg}", flush=True)
 
     cta_pngs = render_cta_overlay_pngs(work_dir, slug=uni_slug, prof=uni_prof)
