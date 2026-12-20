@@ -1963,7 +1963,7 @@ def main():
     timeline_sec, motion_idx = 0.0, 0
 
     total_ai_beats = sum(
-        1 for ch in ep_data.get("chapters", []) for b in ch.get("beats", [])
+        1 for ch in ep_data.get("chapters", []) for b in normalize_chapter_beats(ch)
         if (b.get("visual") or {}).get("mode", "ai") != "comic"
     )
     if total_ai_beats <= 24:
