@@ -427,8 +427,11 @@ def generate_episode_script(queue_item):
    - Comic visual format: `{"mode": "comic", "comic_query": "Secret Wars 2015 Doctor Doom", "wiki_page": "Secret Wars (2015)", "label": "MARVEL COMICS • SECRET WARS (2015)", "fallback_prompt": "Detailed positive-only live-action FLUX prompt"}`.
    - Cinema AI visual format: `{"mode": "ai", "prompt": "Detailed positive-only IMAX live-action scene description (avoid violent verbs)"}`."""
         if use_comics
-        else """4. BEAT-BY-BEAT WIDESCREEN FLUX.2 VISUAL SYNC:
-   - EVERY beat pairs ONE spoken line (`narration`) with the EXACT `visual`:
+        else """4. BEAT-BY-BEAT HYBRID FILM-STILL & FLUX.2 VISUAL SYNC (~35% REAL FILM/SERIES STILLS / ~65% 16:9 FLUX.2 AI):
+   - EVERY beat pairs ONE spoken line (`narration`) with the EXACT `visual` depicting THAT specific line.
+   - Use real film/series stills (fetched from the franchise's Fandom Wiki) for key named characters, iconic locations, or artifacts:
+     `{"mode": "comic", "comic_query": "Paul Atreides Dune", "wiki_page": "Paul Atreides", "label": "FRANCHISE ARCHIVE • PAUL ATREIDES", "fallback_prompt": "Detailed positive-only IMAX live-action FLUX prompt"}`.
+   - Use Cinema AI for dramatic wide vistas, lore flashbacks, and theory payoffs:
      `{"mode": "ai", "prompt": "Detailed positive-only IMAX live-action scene description (avoid violent verbs)"}`."""
     )
 
@@ -1225,28 +1228,46 @@ def render_chapter_card(ch_index, ch_title, out_png, prof=None):
         b_c = min(255, int(bg_rgb[2] + pri[2] * 0.08 * glow))
         draw.line([(0, y), (WIDTH, y)], fill=(r_c, g_c, b_c))
 
-    draw.rectangle([(156, 398), (174, 682)], fill=pri)
-    draw.line([(216, 488), (1180, 488)], fill=prof["accent"], width=3)
-    draw.text((220, 420), f"{prof['tag']}  //  FILE 0{ch_index}", font=_find_font(34, style="bold"), fill=pri)
-
-    words, lines, cur = ch_title.upper().split(), [], ""
-    for w in words:
-        if len(f"{cur} {w}".strip()) > 26 and cur:
+    max_text_w = WIDTH - 320  # 220px left margin, 100px right margin
+    words = ch_title.upper().split()
+    font_sz = 84 if f_fam == "cinzel" else 92
+    lines = []
+    while font_sz >= 54:
+        f_title = _find_font(font_sz, style=f_fam)
+        lines, cur = [], ""
+        for w in words:
+            cand = f"{cur} {w}".strip()
+            if cur and draw.textbbox((0, 0), cand, font=f_title)[2] > max_text_w:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = cand
+        if cur:
             lines.append(cur)
-            cur = w
-        else:
-            cur = f"{cur} {w}".strip()
-    if cur:
-        lines.append(cur)
-    y_pos = 514
-    f_title = _find_font(86 if f_fam == "cinzel" else 94, style=f_fam)
-    for ln in lines[:2]:
+        if len(lines) <= 2:
+            break
+        font_sz -= 6
+
+    f_title = _find_font(font_sz, style=f_fam)
+    line_step = int(font_sz * 1.12)
+    block_h = len(lines[:3]) * line_step
+    top_y = 380 if len(lines) <= 2 else 340
+    bar_bottom = max(682, top_y + 120 + block_h + 76)
+
+    draw.rectangle([(156, top_y), (174, bar_bottom)], fill=pri)
+    draw.line([(216, top_y + 90), (1180, top_y + 90)], fill=prof["accent"], width=3)
+    draw.text((220, top_y + 22), f"{prof['tag']}  //  FILE 0{ch_index}", font=_find_font(34, style="bold"), fill=pri)
+
+    y_pos = top_y + 114
+    for ln in lines[:3]:
         draw.text((220, y_pos), ln, font=f_title, fill=(248, 246, 240))
-        y_pos += 102
-    draw.text((220, max(y_pos + 18, 650)), f"{SERIES_NAME.upper()}  •  {prof.get('display', '').upper()}", font=_find_font(24, style="bold"), fill=pri)
-    draw.text((220, max(y_pos + 52, 684)), CHANNEL_NAME.upper(), font=_find_font(20, style="regular"), fill=(176, 174, 182))
+        y_pos += line_step
+
+    draw.text((220, max(y_pos + 18, top_y + 252)), f"{SERIES_NAME.upper()}  •  {prof.get('display', '').upper()}", font=_find_font(24, style="bold"), fill=pri)
+    draw.text((220, max(y_pos + 52, top_y + 286)), CHANNEL_NAME.upper(), font=_find_font(20, style="regular"), fill=(176, 174, 182))
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, "PNG")
+
 
 
 def render_youtube_thumbnail(bg_jpg, thumb_text, out_jpg, slug="mcu", prof=None, ep_title="", franchise=""):

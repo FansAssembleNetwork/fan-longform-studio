@@ -3,7 +3,7 @@
   "title": "What Is Battleworld? Red Hulks, Dinosaurs & God Emperor Doom Explained",
   "thumbnail_text": "BATTLEWORLD EXPLAINED",
   "thumbnail_prompt": "God Emperor Doom in gleaming brushed-silver metallic faceplate and white-and-emerald hooded cloak standing on the right side of the frame overlooking a blazing fractured patchwork planet with a roaring crimson Red Hulk and T-Rex silhouette in the fiery distance, dark shadowed negative space on the left side",
-  "description": "Walked out of Avengers: Doomsday wondering what Battleworld actually is, why a Tony Stark variant crash-landed in a pod, and what that wild Infinity Vision post-credits scene of Red Hulks riding dinosaurs really means? This F.A.N. Dossier breaks down Jonathan Hickman's Secret Wars lore—from Doomstadt to Greenland—and reveals the fatal flaw that will bring God Emperor Doom down in Avengers: Secret Wars.",
+  "description": "Walked out of Avengers: Doomsday wondering what Battleworld actually is, why a Tony Stark variant crash-landed in a pod, and what that wild Infinity Vision post-credits scene of Red Hulks riding dinosaurs really means? This F.A.N. Vault breaks down Jonathan Hickman's Secret Wars lore—from Doomstadt to Greenland—and reveals the fatal flaw that will bring God Emperor Doom down in Avengers: Secret Wars.",
   "tags": [
     "Avengers Doomsday",
     "Battleworld Explained",
@@ -14,12 +14,18 @@
     "MCU Lore",
     "Fans Assemble Network"
   ],
-  "hashtags": ["#AvengersDoomsday", "#Battleworld", "#AvengersSecretWars", "#GodEmperorDoom", "#MCU"],
+  "hashtags": [
+    "#AvengersDoomsday",
+    "#Battleworld",
+    "#AvengersSecretWars",
+    "#GodEmperorDoom",
+    "#MCU"
+  ],
   "chapters": [
     {
       "id": "ch00_hook",
       "title": "The Impossible Patchwork Planet",
-      "narration": "If you walked out of Avengers: Doomsday staring at the screen in total disbelief, you are not alone. The multiverse didn't just fracture—it died. [PAUSE] A variant of Tony Stark crash-landed out of the sky in an escape pod. The end title card promised that God Emperor Doom will return. And if you caught the exclusive Infinity Vision screening, you witnessed something that left half the theater wondering if Marvel had lost its mind: an entire barbarian army of Red Hulks charging into battle on the backs of roaring dinosaurs. [PAUSE] None of that is random fan service. Every single frame is pulled straight from the darkest, wildest landscape Marvel ever created—a stitched-together nightmare called Battleworld. In this F.A.N. Dossier, we are breaking down what Battleworld actually is, why Red Hulks and dinosaurs rule its borderlands, and the one hidden weakness inside Doom's kingdom that practically guarantees how Avengers: Secret Wars will end.",
+      "narration": "If you walked out of Avengers: Doomsday staring at the screen in total disbelief, you are not alone. The multiverse didn't just fracture—it died. [PAUSE] A variant of Tony Stark crash-landed out of the sky in an escape pod. The end title card promised that God Emperor Doom will return. And if you caught the exclusive Infinity Vision screening, you witnessed something that left half the theater wondering if Marvel had lost its mind: an entire barbarian army of Red Hulks charging into battle on the backs of roaring dinosaurs. [PAUSE] None of that is random fan service. Every single frame is pulled straight from the darkest, wildest landscape Marvel ever created—a stitched-together nightmare called Battleworld. In this F.A.N. Vault, we are breaking down what Battleworld actually is, why Red Hulks and dinosaurs rule its borderlands, and the one hidden weakness inside Doom's kingdom that practically guarantees how Avengers: Secret Wars will end.",
       "visual_prompts": [
         {
           "mode": "ai",
@@ -121,17 +127,17 @@
         },
         {
           "mode": "comic",
-          "comic_query": "Siege 2015 1 Battleworld",
-          "wiki_page": "Shield (Battleworld)",
-          "label": "MARVEL COMICS • THE SHIELD & DEADLANDS",
-          "fallback_prompt": "Colossal 500-foot weathered rocky fortress wall stretching across a canyon horizon while shadowy swarms of glowing-eyed drones and undead silhouettes gather in red fog below"
-        },
-        {
-          "mode": "comic",
           "comic_query": "Age of Apocalypse 2015 1",
           "wiki_page": "Domain of Apocalypse",
           "label": "MARVEL COMICS • DOMAIN OF APOCALYPSE",
           "fallback_prompt": "Massive bronze-and-iron citadel ruled by an ancient blue-armored mutant warlord towering over desolate dusty ruins under an amber sun"
+        },
+        {
+          "mode": "comic",
+          "comic_query": "Siege 2015 1 Battleworld",
+          "wiki_page": "Shield (Battleworld)",
+          "label": "MARVEL COMICS • THE SHIELD & DEADLANDS",
+          "fallback_prompt": "Colossal 500-foot weathered rocky fortress wall stretching across a canyon horizon while shadowy swarms of glowing-eyed drones and undead silhouettes gather in red fog below"
         },
         {
           "mode": "ai",
@@ -182,7 +188,7 @@
     {
       "id": "ch04_theory",
       "title": "The F.A.N. Theory: Doom's Fatal Flaw",
-      "narration": "Now here is the thirty percent theory payoff that almost every recap video is missing. [PAUSE] On the surface, God Emperor Doom looks unbeatable. He rebuilt reality from ashes. He commands the Barons. Even an Infinity Gauntlet barely slows him down in the comics. So how can a scattered group of crash-landed heroes possibly defeat an omnipotent god in Avengers: Secret Wars? [PAUSE] Look closely at the one flaw baked into Battleworld's foundation. In the comics, Doom is NOT the actual battery powering Battleworld—he is only channeling power borrowed from a captive cosmic anchor, Owen Reece, the Molecule Man. In the MCU, we already know who sits at the center of the multiverse holding the dying timelines together: Loki, the God of Stories—alongside Wanda Maximoff or Sentry's Void as potential living conduits. [PAUSE] If Doom had to steal or siphon that power to stitch Battleworld together, then his throne has a hidden off-switch. And here is our boldest F.A.N. prediction for Secret Wars: the Tony Stark variant who crash-landed in that pod isn't there to overpower Doom with a bigger Iron Man suit. He is there to expose the one truth Victor Von Doom can never survive—the exact moment from Hickman's finale where Doom is forced to admit that someone else could have saved the multiverse better than he did. [PAUSE] Because Battleworld isn't held together by steel or magic. It is held together by Doom's ego. The second that illusion cracks—whether it's Tony's variant, Reed Richards, or a rebel uprising bursting straight out of the Red Hulk badlands—the entire patchwork planet collapses into a brand-new, unified MCU timeline. [PAUSE] So drop your verdict in the comments: who actually breaks God Emperor Doom's grip in Secret Wars—Reed Richards, the crash-landed Tony Stark variant, or Loki reclaiming the throne? Subscribe to Fans Assemble Network for next week's F.A.N. Dossier, and if you want daily sixty-second multiverse clues in between, check out our Shorts feed right now.",
+      "narration": "Now here is the thirty percent theory payoff that almost every recap video is missing. [PAUSE] On the surface, God Emperor Doom looks unbeatable. He rebuilt reality from ashes. He commands the Barons. Even an Infinity Gauntlet barely slows him down in the comics. So how can a scattered group of crash-landed heroes possibly defeat an omnipotent god in Avengers: Secret Wars? [PAUSE] Look closely at the one flaw baked into Battleworld's foundation. In the comics, Doom is NOT the actual battery powering Battleworld—he is only channeling power borrowed from a captive cosmic anchor, Owen Reece, the Molecule Man. In the MCU, we already know who sits at the center of the multiverse holding the dying timelines together: Loki, the God of Stories—alongside Wanda Maximoff or Sentry's Void as potential living conduits. [PAUSE] If Doom had to steal or siphon that power to stitch Battleworld together, then his throne has a hidden off-switch. And here is our boldest F.A.N. prediction for Secret Wars: the Tony Stark variant who crash-landed in that pod isn't there to overpower Doom with a bigger Iron Man suit. He is there to expose the one truth Victor Von Doom can never survive—the exact moment from Hickman's finale where Doom is forced to admit that someone else could have saved the multiverse better than he did. [PAUSE] Because Battleworld isn't held together by steel or magic. It is held together by Doom's ego. The second that illusion cracks—whether it's Tony's variant, Reed Richards, or a rebel uprising bursting straight out of the Red Hulk badlands—the entire patchwork planet collapses into a brand-new, unified MCU timeline. [PAUSE] So drop your verdict in the comments: who actually breaks God Emperor Doom's grip in Secret Wars—Reed Richards, the crash-landed Tony Stark variant, or Loki reclaiming the throne? Subscribe to Fans Assemble Network for next week's F.A.N. Vault, and if you want daily sixty-second multiverse clues in between, check out our Shorts feed right now.",
       "visual_prompts": [
         {
           "mode": "comic",
