@@ -925,13 +925,32 @@ def _sanitize_flagged_prompt(prompt):
     return cleaned
 
 
+# === FLUX_NO_TEXT_SANITIZER ===
+def sanitize_flux_visual_prompt(prompt: str) -> str:
+    if not prompt:
+        return "Cinematic IMAX live-action wide shot, dramatic lighting, photorealistic, no text, no letters, no watermark"
+    p = enforce_fan_vault_branding(prompt)
+    # Remove any brand/channel/series names or text-rendering nouns from image prompts
+    p = re.sub(
+        r"\b(?:f\.?a\.?n\.?\s*vault|fans\s+assemble\s+network|the\s+tva\s+files?|tva\s+files?|title\s+card|text\s+overlay|golden\s+emblem|metallic\s+plaque|glowing\s+letters?|logo|wordmark|typography|watermark|signage|banner\s+text|inscription|credits)\b",
+        "",
+        p,
+        flags=re.IGNORECASE,
+    )
+    p = re.sub(r"['\"][^'\"](1, 40)['\"]", "", p)  # strip quoted words FLUX tries to spell
+    p = re.sub(r"\s(2,)", " ", p).strip(" ,.-;:")
+    if len(p) < 20:
+        p = "Dramatic IMAX widescreen cinematic vista matching the story mood, atmospheric volumetric lighting, photorealistic"
+    return f"{p}, pure visual cinematic photography, strictly zero text, no letters, no words, no numbers, no logos, no signage, no watermarks"
+
+
 def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
     if not CF_ACCOUNT_ID or not CF_API_TOKEN:
         raise RuntimeError("Missing CF_LONGFORM_ACCOUNT_ID or CF_LONGFORM_API_TOKEN secrets.")
 
     steps = max(4, min(int(steps), 8))
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
-    prompt = enforce_fan_vault_branding(prompt)
+    prompt = sanitize_flux_visual_prompt(prompt)
     prompt_no_text = re.sub(
         r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing)\b",
         "cinematic glowing horizon",
@@ -2038,8 +2057,22 @@ def main():
 
             jpg_p = scenes_dir / f"{b_tag}.jpg"
             src_kind = "cached"
-            if ch_idx == 0 and b_i == 1 and not bool(target.get("use_comics", True)) and isinstance(beat.get("visual"), dict) and beat["visual"].get("mode") == "ai":
-                    beat["visual"] = {"mode": "comic", "comic_query": f"{target.get('title', '')} still", "wiki_page": target.get("title", ""), "label": f"{uni_prof['display'].upper()} • ARCHIVE STILL", "fallback_prompt": beat["visual"].get("prompt", "")}
+            if not bool(target.get("use_comics", True)) and isinstance(beat.get("visual"), dict) and beat["visual"].get("mode") == "ai":
+                    # Connect ~1/3 of non-comic beats (including Beat 1) to real franchise stills matching the spoken narration
+                    if (ch_idx == 0 and b_i == 1) or (b_i in (1, 4)):
+                        narr_txt = beat.get("narration", "")
+                        # Extract Proper-Noun character/place entities (e.g., "Paul Atreides", "Arrakis", "Chani", "Bene Gesserit")
+                        ents = re.findall(r"\b[A-Z][a-z]+(?:\s+(?:II|III|IV|of\s+[A-Z][a-z]+|[A-Z][a-z]+)){0,2}\b", narr_txt)
+                        stop = {"The", "This", "That", "When", "While", "Without", "Because", "During", "Following", "Welcome", "Drop", "Make", "Our", "Yet", "His", "Her", "Their", "These", "Into", "From", "Part", "Three", "Twenty", "Year", "Golden", "Path", "Holy", "War", "Vault", "Network", "Fans", "Assemble", "Denis", "Villeneuve", "Frank", "Herbert", "IMAX"}
+                        picked = next((e for e in ents if e not in stop and not any(w in stop for w in e.split()) and len(e) >= 4), "")
+                        if picked:
+                            beat["visual"] = {
+                                "mode": "comic",
+                                "comic_query": f"{picked} {uni_prof['display']} movie still",
+                                "wiki_page": picked,
+                                "label": f"{uni_prof['display'].upper()} • {picked.upper()}",
+                                "fallback_prompt": beat["visual"].get("prompt", ""),
+                            }
             if not (jpg_p.exists() and jpg_p.stat().st_size > 15000):
                 src_kind = build_scene_visual(beat["visual"], jpg_p, wiki_base, used_comic_urls, local_comics_dir, width=ai_w, height=ai_h, steps=ai_steps)
                 print(f"  [BEAT {b_tag}] {b_dur:.1f}s -> {src_kind}", flush=True)
