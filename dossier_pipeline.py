@@ -102,6 +102,16 @@ def fmt_timestamp(sec):
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 
+# === FAN_VAULT_BRAND_GUARD ===
+def enforce_fan_vault_branding(text: str) -> str:
+    if not text:
+        return text
+    out = re.sub(r"\b(?:the\s+)?tva\s+files?\b", "F.A.N. Vault", text, flags=re.IGNORECASE)
+    out = re.sub(r"\bf\.?a\.?v\.?\s+vault\b", "F.A.N. Vault", out, flags=re.IGNORECASE)
+    out = out.replace("F.A.N. Dossier", "F.A.N. Vault").replace("#TheTVAFiles", "#FANVault")
+    return out
+
+
 def sanitize_tts_text(text):
     """Fix acronyms & Marvel comic proper nouns so Chirp 3: HD pronounces them cleanly."""
     t = re.sub(r"\b(Earth|Universe|Dimension)-(\d+)\b", r"\1 \2", text)
@@ -921,6 +931,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
 
     steps = max(4, min(int(steps), 8))
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
+    prompt = enforce_fan_vault_branding(prompt)
     prompt_no_text = re.sub(
         r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing)\b",
         "cinematic glowing horizon",
@@ -2027,6 +2038,8 @@ def main():
 
             jpg_p = scenes_dir / f"{b_tag}.jpg"
             src_kind = "cached"
+            if ch_idx == 0 and b_i == 1 and not bool(target.get("use_comics", True)) and isinstance(beat.get("visual"), dict) and beat["visual"].get("mode") == "ai":
+                    beat["visual"] = {"mode": "comic", "comic_query": f"{target.get('title', '')} still", "wiki_page": target.get("title", ""), "label": f"{uni_prof['display'].upper()} • ARCHIVE STILL", "fallback_prompt": beat["visual"].get("prompt", "")}
             if not (jpg_p.exists() and jpg_p.stat().st_size > 15000):
                 src_kind = build_scene_visual(beat["visual"], jpg_p, wiki_base, used_comic_urls, local_comics_dir, width=ai_w, height=ai_h, steps=ai_steps)
                 print(f"  [BEAT {b_tag}] {b_dur:.1f}s -> {src_kind}", flush=True)
@@ -2081,6 +2094,9 @@ def main():
         f"alongside original AI concept illustrations.\n\n"
         f"{' '.join(ep_data.get('hashtags', []))}"
     )
+    full_desc = enforce_fan_vault_branding(full_desc)
+    ep_data["title"] = enforce_fan_vault_branding(ep_data.get("title", ""))
+    ep_data["tags"] = [enforce_fan_vault_branding(t) for t in ep_data.get("tags", []) if "tva" not in t.lower()]
     (out_dir / "youtube_description.txt").write_text(full_desc, encoding="utf-8")
     print(f"[STAGE 4 DONE] {final_mp4} ({actual_dur/60:.2f} min)\n{chapters_txt}", flush=True)
 
