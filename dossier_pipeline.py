@@ -44,7 +44,7 @@ GEMINI_MODELS = [
     m.strip()
     for m in os.getenv(
         "GEMINI_MODELS",
-        "gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.5-pro,gemini-2.0-flash",
+        "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-flash-lite-latest,gemini-flash-latest",
     ).split(",")
     if m.strip()
 ]
@@ -506,7 +506,11 @@ Return STRICT JSON:
                 "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
             }
             try:
-                r = requests.post(url, json=payload, timeout=120)
+                for _try in range(3):
+                    r = requests.post(url, json=payload, timeout=120)
+                    if r.status_code != 503:
+                        break
+                    time.sleep(5 * (_try + 1))
                 if r.status_code != 200:
                     last_err = f"{model} HTTP {r.status_code}: {r.text[:250]}"
                     print(f"[SCRIPT WARN] {last_err}", flush=True)
