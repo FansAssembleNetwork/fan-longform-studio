@@ -1848,12 +1848,12 @@ def resolve_universe_bgm(slug, prof, bgm_root, total_sec, build_dir):
             tracks = sorted(list(d.glob("*.mp3")) + list(d.glob("*.wav")) + list(d.glob("*.m4a")))
             if tracks:
                 print(f"[BGM] Universe '{slug}' matched custom track -> {tracks[0]}", flush=True)
-                return tracks[0], 0.28
+                return tracks[0], 0.36
 
     score_wav = build_dir / f"universe_score_{slug}.wav"
     print(f"[BGM] Synthesizing cinematic '{slug}' universe score (drop .mp3 into assets/bgm/{slug}/ anytime to override)...", flush=True)
     _synth_universe_score_wav(slug, prof, score_wav)
-    return score_wav, 0.26
+    return score_wav, 0.34
 
 
 
@@ -1880,7 +1880,7 @@ def finalize_master_with_subs_and_ctas(
         f"[2:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11,"
         f"aloop=loop=-1:size=2e+09,atrim=0:{total_sec:.2f},"
         f"volume={bgm_vol:.3f},afade=t=in:st=0:d=1.5,afade=t=out:st={max(0, total_sec-3):.2f}:d=3[bgm_raw];"
-        f"[bgm_raw][vox_sc]sidechaincompress=threshold=0.04:ratio=3:attack=60:release=400[bgm_duck];"
+        f"[bgm_raw][vox_sc]sidechaincompress=threshold=0.08:ratio=1.8:attack=80:release=450[bgm_duck];"
         f"[vox_out][bgm_duck]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
     )
 
