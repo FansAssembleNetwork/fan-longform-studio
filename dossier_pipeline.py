@@ -497,7 +497,7 @@ Return STRICT JSON:
 
     for pass_num in range(2):
         for model in candidates:
-            if model in tried:
+            if model in tried or model.startswith("gemini-omni-"):
                 continue
             tried.add(model)
             url = f"{api_base}/{model}:generateContent?key={GEMINI_API_KEY}"
@@ -505,24 +505,40 @@ Return STRICT JSON:
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
             }
-            try:
-                for _try in range(3):
-                    r = requests.post(url, json=payload, timeout=120)
-                    if r.status_code != 503:
+            for _gen_try in range(2):
+                raw_text = ""
+                try:
+                    for _try in range(3):
+                        r = requests.post(url, json=payload, timeout=120)
+                        if r.status_code != 503:
+                            break
+                        if _try < 2:
+                            time.sleep(5 * (_try + 1))
+                    if r.status_code != 200:
+                        last_err = f"{model} HTTP {r.status_code}: {r.text[:250]}"
+                        print(f"[SCRIPT WARN] {last_err}", flush=True)
                         break
-                    time.sleep(5 * (_try + 1))
-                if r.status_code != 200:
-                    last_err = f"{model} HTTP {r.status_code}: {r.text[:250]}"
+                    raw_text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    try:
+                        ep_data = _parse_json_response(raw_text)
+                    except Exception:
+                        import re as _re
+                        repaired = _re.sub(r",(\s*[}\]])", r"\1", raw_text)
+                        ep_data = _parse_json_response(repaired)
+                    if len(ep_data.get("chapters", [])) >= 4:
+                        print(f"[SCRIPT OK] Generated beat-synced script via {model}", flush=True)
+                        return ep_data
+                    last_err = f"{model}: fewer than 4 chapters returned"
                     print(f"[SCRIPT WARN] {last_err}", flush=True)
-                    continue
-                raw_text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-                ep_data = _parse_json_response(raw_text)
-                if len(ep_data.get("chapters", [])) >= 4:
-                    print(f"[SCRIPT OK] Generated beat-synced script via {model}", flush=True)
-                    return ep_data
-            except Exception as e:
-                last_err = f"{model}: {e}"
-                print(f"[SCRIPT WARN] {last_err}", flush=True)
+                except Exception as e:
+                    snippet = ""
+                    if hasattr(e, "pos") and raw_text:
+                        snippet = f" | near: {raw_text[max(0, e.pos-40):e.pos+40]!r}"
+                    last_err = f"{model}: {e}{snippet}"
+                    print(f"[SCRIPT WARN] {last_err}", flush=True)
+                    if _gen_try == 0:
+                        print(f"[SCRIPT] Retrying {model} once after parse/runtime error...", flush=True)
+                        time.sleep(2)
 
         if pass_num == 0:
             discovered = _discover_gemini_models()
