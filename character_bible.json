@@ -1,0 +1,1889 @@
+{
+  "mcu": {
+    "aliases": [
+      "mcu",
+      "marvel",
+      "avengers",
+      "doomsday",
+      "secret wars",
+      "battleworld",
+      "x-men",
+      "xmen",
+      "deadpool",
+      "wolverine",
+      "guardians",
+      "fantastic four",
+      "fantastic 4",
+      "black panther",
+      "wakanda",
+      "iron man",
+      "thor",
+      "hulk",
+      "daredevil",
+      "loki",
+      "scarlet witch",
+      "doctor strange",
+      "thunderbolts",
+      "sentry",
+      "blade",
+      "moon knight",
+      "brand new day"
+    ],
+    "style_lock": "IMAX 16:9 theatrical live-action superhero cinema still, realistic textured fabric and battle-worn metal armor, 35mm film grain, dramatic volumetric lighting",
+    "guardrails": "authentic live-action Marvel cinema costumes and silhouettes, never generic sci-fi Halo armor, never Batman horns on Doom, never capes on Spider-Man",
+    "characters": {
+      "god emperor doom": {
+        "triggers": [
+          "god emperor doom",
+          "emperor doom"
+        ],
+        "visual": "tall armored sovereign in weathered brushed-steel medieval plate armor, expressionless riveted iron mask with dark narrow eyeholes, pure white royal hooded cloak, golden-emerald arcane glow, never Batman horns",
+        "group": "doom"
+      },
+      "doctor doom": {
+        "triggers": [
+          "doctor doom",
+          "dr doom",
+          "dr. doom",
+          "victor von doom",
+          "doom"
+        ],
+        "visual": "tall armored sovereign in weathered brushed-steel medieval plate armor, expressionless riveted iron mask with dark narrow eyeholes, heavy forest-green hooded cloak, emerald arcane energy, never Batman horns",
+        "group": "doom"
+      },
+      "iron man": {
+        "triggers": [
+          "iron man",
+          "tony stark",
+          "stark"
+        ],
+        "visual": "mid-40s man with neat dark hair and trimmed goatee in sleek crimson-and-gold articulated nanotech exo-armor with glowing cyan chest arc reactor and eye slits"
+      },
+      "captain america": {
+        "triggers": [
+          "captain america",
+          "steve rogers"
+        ],
+        "visual": "athletic blond super-soldier in navy-blue woven scale tactical suit with red-and-white torso stripes, silver chest star, circular red-white-blue concentric vibranium shield"
+      },
+      "sam wilson": {
+        "triggers": [
+          "sam wilson",
+          "falcon"
+        ],
+        "visual": "athletic Black hero with short hair and goatee in white, navy-blue, and crimson flight suit with articulated silver-red mechanical wings and circular vibranium shield"
+      },
+      "thor": {
+        "triggers": [
+          "thor",
+          "thor corps",
+          "odinson"
+        ],
+        "visual": "tall broad-shouldered Norse warrior with weathered blond hair and beard, gunmetal-and-silver Asgardian scale armor, crimson cape, wielding square-headed hammer Mjolnir or axe Stormbreaker crackling with blue lightning"
+      },
+      "red hulk": {
+        "triggers": [
+          "red hulk",
+          "red hulks",
+          "thaddeus ross",
+          "red king"
+        ],
+        "visual": "colossal hyper-muscular 8-foot scorching crimson-red gamma giant with short dark-grey hair, glowing yellow eyes, torn dark trousers, heat haze rising off red skin",
+        "group": "red_hulk"
+      },
+      "hulk": {
+        "triggers": [
+          "hulk",
+          "bruce banner",
+          "smart hulk"
+        ],
+        "visual": "colossal 8-foot hyper-muscular emerald-green gamma giant with wild dark hair and tattered purple trousers",
+        "group": "hulk"
+      },
+      "black widow": {
+        "triggers": [
+          "black widow",
+          "natasha romanoff"
+        ],
+        "visual": "agile red-haired spy in form-fitting matte-black tactical bodysuit, silver belt, glowing blue wrist gauntlets, dual electrified batons"
+      },
+      "hawkeye": {
+        "triggers": [
+          "hawkeye",
+          "clint barton",
+          "ronin"
+        ],
+        "visual": "lean dark-haired archer in dark navy-and-purple sleeveless leather tactical vest wielding a black recurve bow and quiver"
+      },
+      "war machine": {
+        "triggers": [
+          "war machine",
+          "james rhodes",
+          "rhodey"
+        ],
+        "visual": "heavy gunmetal-grey-and-silver military exo-armor with glowing red visor, chest core, and bulky shoulder-mounted rotary gatling cannon"
+      },
+      "ant-man": {
+        "triggers": [
+          "ant-man",
+          "ant man",
+          "scott lang"
+        ],
+        "visual": "retro-tech crimson-and-black leather quantum suit with silver regulator belt and silver domed helmet with glowing red eyes and chrome antennae"
+      },
+      "wasp": {
+        "triggers": [
+          "wasp",
+          "hope van dyne"
+        ],
+        "visual": "fitted dark-navy, charcoal, and gold tactical suit with translucent iridescent insect wings and golden helmet visor"
+      },
+      "captain marvel": {
+        "triggers": [
+          "captain marvel",
+          "carol danvers"
+        ],
+        "visual": "athletic blonde heroine in navy-blue, crimson, and gold Kree armored flight suit with eight-pointed golden chest star, fists blazing with golden photon plasma"
+      },
+      "black panther": {
+        "triggers": [
+          "black panther",
+          "t'challa",
+          "tchalla",
+          "shuri",
+          "okoye"
+        ],
+        "visual": "sleek pitch-black woven Vibranium panther bodysuit with sharp feline helmet ears, silver clawed gauntlets, glowing purple kinetic runes, silver-or-gold Wakandan necklace trim"
+      },
+      "doctor strange": {
+        "triggers": [
+          "doctor strange",
+          "dr strange",
+          "dr. strange",
+          "stephen strange"
+        ],
+        "visual": "tall man with dark hair greying at temples and neat goatee, navy Sorcerer Supreme tunic, glowing Eye of Agamotto, floating high-collared crimson Cloak of Levitation, spinning orange mandala shields"
+      },
+      "wong": {
+        "triggers": [
+          "wong"
+        ],
+        "visual": "stocky bald East-Asian Sorcerer Supreme in layered maroon-and-charcoal Kamar-Taj robes conjuring orange Eldritch whips"
+      },
+      "scarlet witch": {
+        "triggers": [
+          "scarlet witch",
+          "wanda maximoff",
+          "wanda"
+        ],
+        "visual": "woman with wavy auburn hair, weathered crimson-burgundy embossed leather corset armor, jagged crimson forehead tiara, swirling dark-red chaos magic"
+      },
+      "white vision": {
+        "triggers": [
+          "white vision"
+        ],
+        "visual": "stark alabaster-white-and-silver skeletal synthezoid humanoid with glowing icy-cyan forehead beam and white cape",
+        "group": "vision"
+      },
+      "vision": {
+        "triggers": [
+          "vision"
+        ],
+        "visual": "synthezoid humanoid with deep crimson metallic face, glowing yellow Mind Stone in forehead, teal-and-burgundy biomechanical body, golden-yellow cape",
+        "group": "vision"
+      },
+      "spider-man mcu": {
+        "triggers": [
+          "peter parker",
+          "spider-man",
+          "spiderman",
+          "iron spider"
+        ],
+        "visual": "lean young man in form-fitting bright crimson-and-royal-blue webbed suit with expressive black-rimmed white lenses and crisp black chest spider, strictly no cape"
+      },
+      "winter soldier": {
+        "triggers": [
+          "winter soldier",
+          "bucky barnes",
+          "bucky"
+        ],
+        "visual": "intense dark-haired super-soldier in dark navy-black tactical jacket with matte-black Vibranium left bionic arm inlaid with thin gold seams"
+      },
+      "nick fury": {
+        "triggers": [
+          "nick fury"
+        ],
+        "visual": "bald Black spymaster with grey goatee, black leather eye-patch over left eye, long matte-black leather trench coat"
+      },
+      "valkyrie": {
+        "triggers": [
+          "valkyrie"
+        ],
+        "visual": "fierce Black Asgardian warrior woman with braided dark hair in gleaming white-and-silver royal armor, blue cloak, sword Dragonfang"
+      },
+      "shang-chi": {
+        "triggers": [
+          "shang-chi",
+          "shang chi"
+        ],
+        "visual": "athletic young East-Asian martial artist in crimson-and-black dragon-scale combat tunic with ten glowing mystical blue-gold iron rings orbiting forearms"
+      },
+      "ms marvel": {
+        "triggers": [
+          "ms marvel",
+          "ms. marvel",
+          "kamala khan"
+        ],
+        "visual": "South-Asian teenage heroine in royal-blue, crimson, and gold suit with golden lightning chest emblem, red scarf, glowing purple crystalline hard-light constructs"
+      },
+      "yelena belova": {
+        "triggers": [
+          "yelena belova",
+          "yelena",
+          "kate bishop"
+        ],
+        "visual": "blonde tactical assassin in multi-pocket charcoal-or-white utility vest wielding dual electrified batons"
+      },
+      "red guardian": {
+        "triggers": [
+          "red guardian",
+          "alexei shostakov"
+        ],
+        "visual": "burly bearded Russian super-soldier in weathered crimson padded tactical suit with large white chest star and open-face red helmet"
+      },
+      "sentry": {
+        "triggers": [
+          "sentry",
+          "the void",
+          "robert reynolds"
+        ],
+        "visual": "towering blond powerhouse in metallic gold-and-navy suit with golden cape, or terrifying pitch-black shadow Void silhouette with two stark-white glowing eyes"
+      },
+      "deadpool": {
+        "triggers": [
+          "deadpool",
+          "wade wilson"
+        ],
+        "visual": "lean mercenary in textured crimson-red and matte-black tactical suit, full red mask with large black almond eye patches and white eyes, twin silver katanas crossed in an X on back"
+      },
+      "wolverine": {
+        "triggers": [
+          "wolverine",
+          "logan"
+        ],
+        "visual": "compact muscular man with wild swept-back black hair and mutton-chop sideburns, weathered bright yellow-and-navy X-Men tactical suit with black stripes, three silver adamantium claws per fist"
+      },
+      "x-23": {
+        "triggers": [
+          "x-23",
+          "x23",
+          "laura kinney"
+        ],
+        "visual": "fierce young Hispanic warrior woman with straight dark hair and weathered dark jacket extending two silver adamantium claws per hand"
+      },
+      "gambit": {
+        "triggers": [
+          "gambit",
+          "remy lebeau"
+        ],
+        "visual": "lean Cajun mutant with messy brown hair, glowing red eyes, silver-magenta armor under worn brown leather trench coat, steel head-sock, silver bo staff, glowing pink kinetic playing cards"
+      },
+      "blade": {
+        "triggers": [
+          "blade",
+          "eric brooks"
+        ],
+        "visual": "imposing Black vampire hunter with flat-top haircut, black wrap-around sunglasses, black tactical leather armor under long black leather trench coat, engraved silver katana"
+      },
+      "cassandra nova": {
+        "triggers": [
+          "cassandra nova"
+        ],
+        "visual": "slender bald pale woman in flowing weathered beige-tan draped wasteland tunic and dark overcoat, eerie calm smile, faint telekinetic aura"
+      },
+      "professor x": {
+        "triggers": [
+          "professor x",
+          "charles xavier",
+          "professor xavier"
+        ],
+        "visual": "distinguished bald older man in tailored tweed-charcoal suit seated in a sleek futuristic metallic hover-chair, fingers at temple with psychic ripples"
+      },
+      "magneto": {
+        "triggers": [
+          "magneto",
+          "erik lehnsherr"
+        ],
+        "visual": "imposing silver-haired mutant master in crimson-and-plum armored royal tunic, crimson cape, curved burgundy-and-silver open-face helmet, levitating twisted steel beams"
+      },
+      "cyclops": {
+        "triggers": [
+          "cyclops",
+          "scott summers"
+        ],
+        "visual": "tall brown-haired X-Men leader in navy-blue-and-yellow tactical suit wearing a narrow gleaming ruby-quartz visor blasting a crimson optic laser beam"
+      },
+      "jean grey": {
+        "triggers": [
+          "jean grey",
+          "dark phoenix",
+          "phoenix"
+        ],
+        "visual": "woman with flowing fiery red hair in dark-green-and-gold or crimson X-Men suit, eyes blazing gold, wreathed in colossal translucent cosmic phoenix flames"
+      },
+      "storm": {
+        "triggers": [
+          "storm",
+          "ororo munroe"
+        ],
+        "visual": "regal Black mutant goddess with flowing pure-white hair, glowing pupil-less white eyes, sleek black-and-silver armored suit with wrist-attached black cape, summoning white lightning"
+      },
+      "nightcrawler": {
+        "triggers": [
+          "nightcrawler",
+          "kurt wagner"
+        ],
+        "visual": "agile mutant with velvety deep indigo-blue skin, glowing golden eyes, pointed ears, spade-tipped blue tail, black-and-crimson X-suit, vanishing in purple brimstone smoke"
+      },
+      "beast": {
+        "triggers": [
+          "hank mccoy",
+          "beast"
+        ],
+        "visual": "broad-shouldered muscular scholar covered in thick cobalt-blue fur with wild blue mane, round reading glasses, navy-and-yellow X-Men tactical vest"
+      },
+      "rogue": {
+        "triggers": [
+          "rogue"
+        ],
+        "visual": "Southern mutant woman with wavy auburn hair featuring a bold pure-white front streak, cropped brown leather jacket over forest-green-and-yellow X-Men suit"
+      },
+      "mystique": {
+        "triggers": [
+          "mystique",
+          "raven darkholme"
+        ],
+        "visual": "slender shapeshifter with smooth electric-blue textured scaly skin, slicked-back crimson-red hair, piercing yellow reptilian eyes"
+      },
+      "colossus": {
+        "triggers": [
+          "colossus"
+        ],
+        "visual": "towering 7-foot muscular mutant whose entire body is mirror-polished segmented chrome steel in a red-and-yellow sleeveless X-Men vest"
+      },
+      "cable": {
+        "triggers": [
+          "cable",
+          "juggernaut"
+        ],
+        "visual": "grizzled white-haired cybernetic soldier with glowing golden eye, gleaming silver bionic left arm, weathered poncho over tactical armor, oversized plasma rifle"
+      },
+      "apocalypse": {
+        "triggers": [
+          "apocalypse",
+          "en sabah nur"
+        ],
+        "visual": "colossal ancient mutant tyrant with dark slate-blue ribbed skin, metallic blue-and-black celestial exoskeletal armor with raised collar, glowing white eyes"
+      },
+      "star-lord": {
+        "triggers": [
+          "star-lord",
+          "star lord",
+          "peter quill"
+        ],
+        "visual": "rugged brown-haired space outlaw in navy-blue-and-red Guardians uniform or maroon leather coat, retractable silver helmet with glowing red eyes, dual Quad Blasters"
+      },
+      "rocket raccoon": {
+        "triggers": [
+          "rocket raccoon",
+          "rocket"
+        ],
+        "visual": "photorealistic 3-foot anthropomorphic brown-and-grey raccoon with fierce eyes, whiskers, fitted navy-blue-and-red Guardians tactical suit, oversized heavy laser cannon"
+      },
+      "groot": {
+        "triggers": [
+          "groot",
+          "baby groot"
+        ],
+        "visual": "sentient humanoid tree creature sculpted from gnarled textured brown bark with soulful dark eyes, sparse green moss sprouts, bulky wooden shoulders"
+      },
+      "gamora": {
+        "triggers": [
+          "gamora"
+        ],
+        "visual": "fierce athletic alien warrior woman with vivid emerald-green skin, dark hair fading to magenta tips, silver cheekbone lines, dark leather armor, silver sword"
+      },
+      "drax": {
+        "triggers": [
+          "drax",
+          "drax the destroyer"
+        ],
+        "visual": "towering muscular bald alien warrior with slate-grey skin covered in raised crimson-red scarification tattoos across chest, shoulders, and skull, twin curved daggers"
+      },
+      "nebula": {
+        "triggers": [
+          "nebula"
+        ],
+        "visual": "bald cybernetic alien assassin with cobalt-blue skin, dark-violet-and-silver metal plates bolted across left side of face, pitch-black eyes, silver mechanical left arm, navy-red Guardians suit"
+      },
+      "mantis": {
+        "triggers": [
+          "mantis"
+        ],
+        "visual": "slender pale alien woman with long straight jet-black hair, glossy pitch-black eyes, two delicate curved pale-green antennae rising from forehead"
+      },
+      "adam warlock": {
+        "triggers": [
+          "adam warlock"
+        ],
+        "visual": "towering metallic golden-skinned cosmic powerhouse with sculpted golden hair, amber forehead jewel, ornate crimson-and-gold armor, crimson cape"
+      },
+      "high evolutionary": {
+        "triggers": [
+          "high evolutionary"
+        ],
+        "visual": "imposing cybernetic geneticist with synthetically stretched metallic-stapled facial mask attached to sculpted purple-and-silver armored collar and deep-violet robes"
+      },
+      "yondu": {
+        "triggers": [
+          "yondu",
+          "kraglin",
+          "cosmo"
+        ],
+        "visual": "rugged blue-skinned Ravager captain with tall glowing crimson cybernetic head fin, worn brown leather trench coat, guiding a glowing red flying arrow"
+      },
+      "reed richards": {
+        "triggers": [
+          "reed richards",
+          "mr fantastic",
+          "mr. fantastic",
+          "fantastic four"
+        ],
+        "visual": "lean dark-haired scientist with silver streaks at temples in retro-futuristic sky-blue and white ribbed uniform with circular 4 chest emblem"
+      },
+      "sue storm": {
+        "triggers": [
+          "sue storm",
+          "invisible woman"
+        ],
+        "visual": "graceful blonde woman in retro-futuristic sky-blue and white ribbed uniform projecting translucent shimmering cyan-white force fields"
+      },
+      "johnny storm": {
+        "triggers": [
+          "johnny storm",
+          "human torch"
+        ],
+        "visual": "athletic young blond man in sky-blue-and-white uniform completely engulfed in roaring orange-white flames soaring through the sky"
+      },
+      "ben grimm": {
+        "triggers": [
+          "ben grimm",
+          "the thing"
+        ],
+        "visual": "towering muscular craggy orange-terracotta rock giant with thick jutting stone brow, bright blue eyes, textured interlocking rocky hide"
+      },
+      "silver surfer": {
+        "triggers": [
+          "silver surfer",
+          "norrin radd",
+          "shalla-bal"
+        ],
+        "visual": "sleek completely smooth mirror-polished liquid-chrome silver humanoid gliding through deep space atop a razor-thin glowing chrome surfboard"
+      },
+      "galactus": {
+        "triggers": [
+          "galactus"
+        ],
+        "visual": "colossal planet-sized cosmic giant looming over Earth's horizon in metallic violet-purple and cobalt celestial armor with gigantic twin curved vertical horned helmet"
+      },
+      "loki": {
+        "triggers": [
+          "loki",
+          "god of stories"
+        ],
+        "visual": "slender pale man with slicked-back wavy black hair, dark forest-green royal robes and cloak, delicate curved golden two-horned crown, gripping glowing emerald-gold timeline threads"
+      },
+      "mobius": {
+        "triggers": [
+          "mobius"
+        ],
+        "visual": "friendly silver-haired TVA agent with neat mustache in retro 1970s beige tweed suit, blue tie, holding glowing orange TVA TemPad"
+      },
+      "thanos": {
+        "triggers": [
+          "thanos"
+        ],
+        "visual": "towering 8-foot muscular deep-lavender-purple alien warlord, bald with distinctively ribbed grooved chin, gold-and-navy armor, golden Infinity Gauntlet with six colored stones"
+      },
+      "ultron": {
+        "triggers": [
+          "ultron"
+        ],
+        "visual": "towering 8-foot jagged gunmetal-and-titanium robotic AI overlord with shifting mechanical jaw plates and glowing crimson-red eyes and chest vents"
+      },
+      "hela": {
+        "triggers": [
+          "hela"
+        ],
+        "visual": "tall pale raven-haired Asgardian Goddess of Death in emerald-and-black scaled armor and sprawling multi-pronged black antler crown conjuring obsidian swords"
+      },
+      "kang": {
+        "triggers": [
+          "kang",
+          "kang the conqueror"
+        ],
+        "visual": "imposing armored time-traveler in metallic emerald-green and royal-purple futuristic armor with a glowing translucent electric-blue holographic faceplate visor"
+      },
+      "daredevil": {
+        "triggers": [
+          "daredevil",
+          "matt murdock"
+        ],
+        "visual": "lean vigilante in deep crimson-red and charcoal tactical armor, contoured red helmet with two small devil horns and crimson lenses, twin billy clubs"
+      },
+      "punisher": {
+        "triggers": [
+          "punisher",
+          "frank castle"
+        ],
+        "visual": "grizzled dark-haired ex-marine with stubble in heavy matte-black bulletproof vest painted with stark distressed white skull across chest under black trench coat"
+      },
+      "kingpin": {
+        "triggers": [
+          "kingpin",
+          "wilson fisk"
+        ],
+        "visual": "enormously broad towering bald crime lord in an immaculate tailored pure-white double-breasted suit with walking cane"
+      },
+      "moon knight": {
+        "triggers": [
+          "moon knight",
+          "marc spector",
+          "mr knight"
+        ],
+        "visual": "hooded vigilante wrapped in layered stark-white ancient Egyptian linen bandages over armor, glowing pupil-less white eyes, silver crescent chest emblem, flowing white cape"
+      },
+      "ghost rider": {
+        "triggers": [
+          "ghost rider",
+          "johnny blaze"
+        ],
+        "visual": "black leather-jacketed motorcyclist whose head is a naked human skull completely engulfed in roaring orange-yellow hellfire wielding a flaming chain"
+      },
+      "namor": {
+        "triggers": [
+          "namor"
+        ],
+        "visual": "lean muscular Mesoamerican ocean king with pointed ears, ornate green-jade-and-gold feathered collar, tiny feathered ankle wings, gold-and-vibranium spear"
+      },
+      "devil dinosaur": {
+        "triggers": [
+          "devil dinosaur"
+        ],
+        "visual": "towering crimson-red Tyrannosaurus-like apex dinosaur with glowing fiery eyes and rugged scarlet scales"
+      }
+    }
+  },
+  "spider_verse": {
+    "aliases": [
+      "spider-verse",
+      "spiderverse",
+      "beyond the spider-verse",
+      "across the spider-verse",
+      "miles morales",
+      "prowler miles",
+      "miguel o'hara",
+      "earth 42",
+      "earth-42",
+      "spider-society"
+    ],
+    "style_lock": "Sony Spider-Verse stylized 3D comic-book animation frame, Ben-Day halftone dots, hand-drawn ink outlines, chromatic aberration, vibrant neon cyberpunk graffiti palette, strictly animated graphic-novel style NOT photorealistic live-action",
+    "guardrails": "strictly animated Spider-Verse comic aesthetic, Afro-Latino Miles Morales with dark brown skin, strictly NO capes on Spider-Man, never horned devil monsters for Spider-Society",
+    "characters": {
+      "prowler miles": {
+        "triggers": [
+          "prowler miles",
+          "earth 42 miles",
+          "earth-42 miles",
+          "evil miles"
+        ],
+        "visual": "hardened Afro-Latino teenage boy with dark brown skin and long neat black box-braids past his shoulders, dark-purple and charcoal tactical stealth jacket with spiked high collar, glowing magenta clawed gauntlets, metallic Prowler mask"
+      },
+      "miles morales": {
+        "triggers": [
+          "miles morales",
+          "miles"
+        ],
+        "visual": "slender Afro-Latino teenage boy with dark brown skin and short tight curly Afro hair in sleek matte-black webbed Spider-Man suit with neon spray-painted red chest spider emblem, red shoulder stripes, large expressive white-rimmed lenses, blue-orange venom sparks, strictly NO cape"
+      },
+      "gwen stacy": {
+        "triggers": [
+          "gwen stacy",
+          "spider-gwen",
+          "spider-woman"
+        ],
+        "visual": "athletic blonde teenage girl with side-shaved asymmetrical bob in crisp white-and-black hooded Spider-Woman suit with hot-pink interior hood webbing and teal sneaker accents"
+      },
+      "miguel o'hara": {
+        "triggers": [
+          "miguel o'hara",
+          "miguel ohara",
+          "spider-man 2099",
+          "miguel"
+        ],
+        "visual": "towering broad-shouldered Hispanic man with sharp jawline, swept-back dark brown hair, glowing red eyes, midnight-blue futuristic Spider-Man 2099 suit with jagged glowing red skull-spider chest emblem, forearm talons, translucent glowing red hard-light holographic web cape"
+      },
+      "peter b parker": {
+        "triggers": [
+          "peter b. parker",
+          "peter b parker"
+        ],
+        "visual": "scruffy late-30s brown-haired Spider-Man with stubble in classic red-and-blue webbed suit layered with grey sweatpants or faded trench coat"
+      },
+      "spider-punk": {
+        "triggers": [
+          "hobie brown",
+          "spider-punk",
+          "spider punk"
+        ],
+        "visual": "tall Black British punk teenager with towering spiked wicks/dreadlocks, studded denim vest over collage red-blue-black spider suit, electric guitar, cut-out punk zine animation"
+      },
+      "pavitr prabhakar": {
+        "triggers": [
+          "pavitr",
+          "spider-man india",
+          "spider-man noir"
+        ],
+        "visual": "energetic Indian teenage Spider-Man with dark flowing hair in vibrant red, white, turquoise, and gold spider suit with golden bangles"
+      },
+      "the spot": {
+        "triggers": [
+          "the spot",
+          "jonathan ohnn"
+        ],
+        "visual": "faceless pure-white sketchy pencil-ink humanoid body covered in shifting pitch-black circular interdimensional portal spots"
+      },
+      "spider-society": {
+        "triggers": [
+          "spider-society",
+          "spider society"
+        ],
+        "visual": "hundreds of colorful diverse animated Spider-Man variants in distinct red, blue, black, and white webbed spider-suits inside a futuristic orange-lit holographic multiversal headquarters, never horned demons"
+      }
+    }
+  },
+  "harry_potter": {
+    "aliases": [
+      "harry potter",
+      "hogwarts",
+      "wizarding world",
+      "voldemort",
+      "dumbledore",
+      "grindelwald",
+      "slytherin",
+      "chamber of secrets",
+      "gaunt",
+      "peeves"
+    ],
+    "style_lock": "moody British Gothic fantasy cinema photography, candlelit ancient stone castle corridors, 35mm film grain, period-accurate woven wool wizarding robes",
+    "guardrails": "strictly 1990s or Victorian British wizarding wool robes and period attire, strictly never modern t-shirts, jeans, or streetwear",
+    "characters": {
+      "harry potter": {
+        "triggers": [
+          "harry potter"
+        ],
+        "visual": "slender British boy with messy jet-black hair, green eyes behind thin round black glasses, faint forehead lightning scar, black Hogwarts wool robe over crimson-gold tie, wooden wand"
+      },
+      "hermione granger": {
+        "triggers": [
+          "hermione granger",
+          "hermione"
+        ],
+        "visual": "British girl with thick bushy chestnut-brown curls in black Hogwarts wool robe and crimson-gold tie holding leather spellbooks and wand"
+      },
+      "ron weasley": {
+        "triggers": [
+          "ron weasley"
+        ],
+        "visual": "tall freckled British boy with bright ginger-red hair in worn black Hogwarts wool robe and crimson-gold tie"
+      },
+      "young dumbledore": {
+        "triggers": [
+          "young dumbledore",
+          "teenage dumbledore"
+        ],
+        "visual": "young 1899 British wizard with neat auburn hair wearing a tailored Victorian dark wool frock coat, waistcoat, and cravat, strictly never modern t-shirts",
+        "group": "dumbledore"
+      },
+      "albus dumbledore": {
+        "triggers": [
+          "albus dumbledore",
+          "dumbledore"
+        ],
+        "visual": "elderly wise wizard with waist-length silver-white hair and beard, half-moon spectacles, ornate embroidered midnight-blue velvet robes, dark knotted Elder Wand",
+        "group": "dumbledore"
+      },
+      "gellert grindelwald": {
+        "triggers": [
+          "gellert grindelwald",
+          "grindelwald"
+        ],
+        "visual": "sharp-featured European dark wizard with slicked platinum-blond hair, mismatched pale and dark eyes, tailored Victorian black wool greatcoat"
+      },
+      "voldemort": {
+        "triggers": [
+          "lord voldemort",
+          "voldemort",
+          "tom riddle"
+        ],
+        "visual": "tall skeletal dark wizard with chalk-white smooth skin, hairless skull, slit snake nostrils, cold pale eyes, billowing tattered black robes, bone-white wand"
+      },
+      "severus snape": {
+        "triggers": [
+          "severus snape",
+          "snape"
+        ],
+        "visual": "pale sharp-nosed man with shoulder-length greasy black hair in high-collared buttoned black wool frock coat and sweeping cloak"
+      },
+      "peeves": {
+        "triggers": [
+          "peeves",
+          "poltergeist"
+        ],
+        "visual": "mischievous floating diminutive poltergeist prankster wearing garish mismatched patchwork jester clothes and crooked bell-tipped cap with wicked grin, never a naked marble statue"
+      },
+      "bloody baron": {
+        "triggers": [
+          "bloody baron"
+        ],
+        "visual": "gaunt translucent pearlescent-silver ghost of a medieval nobleman draped in heavy rattling iron chains and shimmering silver stains"
+      },
+      "gaunt family": {
+        "triggers": [
+          "marvolo gaunt",
+          "morfin gaunt",
+          "merope gaunt",
+          "gaunt"
+        ],
+        "visual": "gaunt wild-eyed pure-blood outcasts in tattered filthy Victorian wool rags inside a moss-choked stone shack clutching a crude heavy gold ring with cracked black stone"
+      },
+      "salazar slytherin": {
+        "triggers": [
+          "salazar slytherin",
+          "hogwarts founders",
+          "basilisk"
+        ],
+        "visual": "gaunt ancient medieval sorcerer in dark emerald-and-black robes beside colossal moss-covered serpent stone statues in a flooded subterranean chamber"
+      },
+      "hagrid": {
+        "triggers": [
+          "hagrid",
+          "sirius black",
+          "draco malfoy",
+          "bellatrix"
+        ],
+        "visual": "towering shaggy-bearded half-giant gamekeeper in heavy moleskin overcoat holding a glowing brass lantern outside Hogwarts"
+      }
+    }
+  },
+  "dcu": {
+    "aliases": [
+      "dcu",
+      "dc universe",
+      "dc elseworlds",
+      "superman",
+      "man of tomorrow",
+      "batman",
+      "gotham",
+      "supergirl",
+      "lex luthor",
+      "wonder woman",
+      "green lantern",
+      "justice league",
+      "joker",
+      "riddler",
+      "brainiac",
+      "darkseid",
+      "aquaman",
+      "the flash"
+    ],
+    "style_lock": "high-contrast theatrical live-action DC cinema still, bold practical lighting, realistic textured tactical costumes, 35mm film grain",
+    "guardrails": "authentic DC cinema silhouettes and colors, gritty rain-soaked neo-noir for Gotham and bright hopeful daylight for Metropolis",
+    "characters": {
+      "superman": {
+        "triggers": [
+          "superman",
+          "clark kent",
+          "man of tomorrow"
+        ],
+        "visual": "tall broad-shouldered dark-haired man with classic forehead curl in structured royal-blue Kryptonian suit with high collar, red trunks and boots, yellow-bordered red pentagon S chest shield, bright red cape"
+      },
+      "batman": {
+        "triggers": [
+          "batman",
+          "bruce wayne",
+          "the batman"
+        ],
+        "visual": "grim masked vigilante in matte gunmetal-and-charcoal segmented tactical ballistic armor, angular black bat-eared cowl with dark eye-makeup, jagged black bat chest emblem, utility belt, rain-drenched dark cape"
+      },
+      "lex luthor": {
+        "triggers": [
+          "lex luthor",
+          "luthor"
+        ],
+        "visual": "clean-shaven bald billionaire in razor-sharp tailored charcoal or deep-purple business suit with cold calculating stare near glowing green kryptonite"
+      },
+      "supergirl": {
+        "triggers": [
+          "supergirl",
+          "kara zor-el"
+        ],
+        "visual": "young blonde woman in weathered flowing crimson cape over blue-and-red Kryptonian tunic with golden-outlined chest crest"
+      },
+      "wonder woman": {
+        "triggers": [
+          "wonder woman",
+          "diana prince"
+        ],
+        "visual": "tall Amazon warrior woman with long dark wavy hair, bronze-and-crimson metallic breastplate, golden star tiara, silver bracers, glowing golden Lasso of Truth"
+      },
+      "green lantern": {
+        "triggers": [
+          "green lantern",
+          "john stewart",
+          "hal jordan",
+          "guy gardner"
+        ],
+        "visual": "sleek black-and-emerald-green glowing energy-armored suit with circular green lantern chest emblem and radiant emerald power ring projecting solid green hard-light constructs"
+      },
+      "the flash": {
+        "triggers": [
+          "the flash",
+          "barry allen"
+        ],
+        "visual": "lean athletic speedster in textured crimson armored suit with golden lightning chest emblem, ear wings, and crackling golden-orange Speed Force lightning"
+      },
+      "aquaman": {
+        "triggers": [
+          "aquaman",
+          "arthur curry"
+        ],
+        "visual": "towering rugged long-haired Atlantean king in gleaming metallic gold-and-emerald scale armor wielding the ornate five-pronged golden Trident of Atlan"
+      },
+      "brainiac": {
+        "triggers": [
+          "brainiac"
+        ],
+        "visual": "imposing pale-green cybernetic alien collector with glowing metallic cranial nodes, dark biomechanical armor, hovering amid bottled miniature alien cities"
+      },
+      "darkseid": {
+        "triggers": [
+          "darkseid"
+        ],
+        "visual": "colossal craggy grey-stone cosmic tyrant in dark cobalt armor with glowing molten crimson Omega eyes"
+      },
+      "joker": {
+        "triggers": [
+          "joker",
+          "catwoman",
+          "penguin"
+        ],
+        "visual": "pale scarred chaotic villain with messy faded-green hair and rumpled vintage dark suit in dimly lit Gotham shadows"
+      },
+      "riddler": {
+        "triggers": [
+          "riddler",
+          "edward nashton"
+        ],
+        "visual": "unsettling figure in olive-green military rain parka, clear round glasses over stitched dark combat hood, eerie hand-painted question mark"
+      }
+    }
+  },
+  "star_wars": {
+    "aliases": [
+      "star wars",
+      "jedi",
+      "sith",
+      "mandalorian",
+      "grogu",
+      "ahsoka",
+      "starfighter",
+      "skywalker",
+      "darth vader",
+      "lightsaber",
+      "new republic",
+      "thrawn",
+      "darth maul"
+    ],
+    "style_lock": "used-future lived-in Star Wars cinema still, dusty worn spacecraft metal, practical lighting, vivid glowing plasma lightsaber blades, anamorphic lens flare",
+    "guardrails": "authentic worn Star Wars galactic aesthetic, realistic lightsaber glow, strictly never modern Earth clothing",
+    "characters": {
+      "darth vader": {
+        "triggers": [
+          "darth vader",
+          "vader"
+        ],
+        "visual": "towering black-armored cyborg in glossy obsidian samurai-inspired helmet with triangular breathing grille, glowing red-blue chest control box, heavy matte-black cape, crimson lightsaber"
+      },
+      "luke skywalker": {
+        "triggers": [
+          "luke skywalker"
+        ],
+        "visual": "lean Jedi knight with windswept sandy-blond hair in fitted all-black tunic and single black glove (or weathered beige Jedi robes), bright emerald-green lightsaber"
+      },
+      "anakin skywalker": {
+        "triggers": [
+          "anakin skywalker",
+          "anakin"
+        ],
+        "visual": "intense young Jedi with wavy dark-blond hair, vertical scar over right eye, dark brown leather-trimmed Jedi tunic, black-gloved cybernetic right hand, glowing blue lightsaber"
+      },
+      "ahsoka tano": {
+        "triggers": [
+          "ahsoka tano",
+          "ahsoka"
+        ],
+        "visual": "orange-skinned Togruta warrior woman with white facial markings and long blue-and-white striped head-tails (lekku), grey-and-dark-blue samurai cloak, dual pure-white lightsabers in reverse grip"
+      },
+      "mandalorian": {
+        "triggers": [
+          "din djarin",
+          "mandalorian",
+          "mando",
+          "grogu"
+        ],
+        "visual": "head-to-toe mirror-polished silver Beskar armored bounty hunter with T-shaped black helmet visor, brown cape, jetpack, beside tiny wide-eyed green big-eared alien child Grogu in coarse beige robe"
+      },
+      "obi-wan kenobi": {
+        "triggers": [
+          "obi-wan kenobi",
+          "obi-wan",
+          "kenobi"
+        ],
+        "visual": "bearded Jedi Master with auburn-or-grey hair in layered sand-beige linen robes and brown hooded cloak wielding glowing blue lightsaber"
+      },
+      "palpatine": {
+        "triggers": [
+          "palpatine",
+          "darth sidious",
+          "emperor palpatine"
+        ],
+        "visual": "hunched deeply wrinkled pale Sith Lord with glowing yellow eyes under pitch-black hood firing jagged blue Force lightning"
+      },
+      "grand admiral thrawn": {
+        "triggers": [
+          "grand admiral thrawn",
+          "thrawn"
+        ],
+        "visual": "calculating blue-skinned Chiss imperial strategist with slicked-back jet-black hair, piercing glowing red eyes, immaculate crisp white Grand Admiral uniform with gold epaulets"
+      },
+      "darth maul": {
+        "triggers": [
+          "darth maul",
+          "maul"
+        ],
+        "visual": "fierce red-and-black tattooed Zabrak Sith with crown of sharp horns, glowing yellow eyes, black robes, double-bladed crimson lightsaber"
+      },
+      "yoda": {
+        "triggers": [
+          "yoda",
+          "han solo",
+          "leia",
+          "kylo ren",
+          "boba fett"
+        ],
+        "visual": "small ancient green-skinned wrinkled Jedi Master with long pointed ears, wispy white hair, weathered beige linen robes, short glowing emerald lightsaber"
+      }
+    }
+  },
+  "dune": {
+    "aliases": [
+      "dune",
+      "arrakis",
+      "paul atreides",
+      "atreides",
+      "fremen",
+      "sandworm",
+      "shai-hulud",
+      "golden path",
+      "leto ii",
+      "chani",
+      "harkonnen",
+      "bene gesserit",
+      "messiah"
+    ],
+    "style_lock": "Denis Villeneuve brutalist monumental sci-fi cinema still, colossal monolithic architecture, ochre sunlit Arrakis desert dust, gritty matte dark-charcoal Fremen stillsuits, IMAX 70mm scale",
+    "guardrails": "strictly weathered matte Fremen stillsuits and austere desert cloaks, strictly NEVER modern shirts, knit sweaters, or crocodile-jawed small worms",
+    "characters": {
+      "paul atreides": {
+        "triggers": [
+          "paul atreides",
+          "muad'dib",
+          "muaddib",
+          "emperor paul"
+        ],
+        "visual": "lean intense dark wavy-haired man (or gaunt weathered 35-year-old Emperor) with piercing deep glowing Spice-blue eyes in matte dark-charcoal Fremen stillsuit with nose-tube breather, sand-dusted desert cloak, curved milky-white Crysknife, strictly never modern sweater or collared shirt"
+      },
+      "chani": {
+        "triggers": [
+          "chani"
+        ],
+        "visual": "fierce athletic young brown-skinned Fremen warrior woman with curly dark hair tucked under desert headscarf, deep glowing Spice-blue eyes, weathered dark tactical stillsuit and desert blades"
+      },
+      "leto ii": {
+        "triggers": [
+          "leto ii",
+          "leto 2",
+          "god emperor leto",
+          "ghanima",
+          "sandtrout"
+        ],
+        "visual": "intense dark-haired Atreides heir with ancient Spice-blue eyes in austere desert robes with iridescent translucent pale-sand organic sandtrout membrane fusing seamlessly across his arms, never a shiny gold vest"
+      },
+      "bene gesserit": {
+        "triggers": [
+          "lady jessica",
+          "bene gesserit",
+          "reverend mother",
+          "irulan"
+        ],
+        "visual": "regal woman in severe flowing pitch-black hooded ceremonial robes with ornate beaded metallic face-veil and desert-blue facial script markings"
+      },
+      "stilgar": {
+        "triggers": [
+          "stilgar",
+          "fremen",
+          "duncan idaho",
+          "gurney halleck"
+        ],
+        "visual": "rugged bearded weathered Fremen desert warrior with deep Spice-blue eyes in dusty dark-charcoal stillsuit with nose-plug breather and hooded tan desert cloak"
+      },
+      "harkonnen": {
+        "triggers": [
+          "baron harkonnen",
+          "feyd-rautha",
+          "harkonnen"
+        ],
+        "visual": "chalk-white hairless sadistic Harkonnen noble in matte-black segmented combat armor or massive floating black oil-slick robes"
+      },
+      "sandworm": {
+        "triggers": [
+          "sandworm",
+          "sandworms",
+          "shai-hulud"
+        ],
+        "visual": "truly colossal 1300-foot blind segmented earthen desert titan bursting out of giant dunes with a perfect circular maw ringed with thousands of inward-curving translucent white crystalline baleen teeth, never a crocodile jaw"
+      }
+    }
+  },
+  "monsterverse": {
+    "aliases": [
+      "monsterverse",
+      "godzilla",
+      "spacegodzilla",
+      "kong",
+      "ghidorah",
+      "mothra",
+      "hollow earth",
+      "monarch",
+      "titan",
+      "shimo",
+      "toho",
+      "mechagodzilla",
+      "destoroyah",
+      "rodan"
+    ],
+    "style_lock": "colossal photorealistic kaiju disaster cinema still, extreme low-angle human-scale perspective, towering storm clouds, atmospheric dust and volumetric lightning",
+    "guardrails": "strictly massive reptilian kaiju or giant ape Titan anatomy at skyscraper scale, strictly NEVER humanoid bodybuilders, NEVER Power-Ranger armored mechs, NEVER smooth T-Rexes without dorsal plates",
+    "characters": {
+      "spacegodzilla": {
+        "triggers": [
+          "spacegodzilla",
+          "space godzilla"
+        ],
+        "visual": "colossal heavily armored Godzilla-class reptilian kaiju with two massive jagged translucent white-and-amethyst crystal towers erupting straight up from his shoulders, crystalline white dorsal spires, glowing golden crown crest on forehead, crackling purple cosmic energy, strictly reptilian kaiju anatomy never humanoid or mech"
+      },
+      "godzilla": {
+        "triggers": [
+          "godzilla"
+        ],
+        "visual": "towering 393-foot heavily armored bipedal prehistoric reptilian Titan with rough charcoal-grey crocodile hide, thick tail, fierce ridged reptilian head, and rows of jagged maple-leaf dorsal plates glowing neon electric-blue or evolved magenta down his spine, firing atomic breath from his jaws"
+      },
+      "kong": {
+        "triggers": [
+          "king kong",
+          "kong",
+          "skar king"
+        ],
+        "visual": "towering 337-foot silver-backed battle-scarred giant ape with thick dark brown fur, weathered bearded face, massive muscular arms, wielding a glowing blue dorsal-plate battle axe and yellow mechanical B.E.A.S.T. Glove"
+      },
+      "king ghidorah": {
+        "triggers": [
+          "king ghidorah",
+          "ghidorah"
+        ],
+        "visual": "colossal golden-scaled three-headed wyvern dragon with twin enormous tattered leathery wings, twin spiked tails, crackling golden gravity-lightning storms around all three horned serpentine heads"
+      },
+      "mothra": {
+        "triggers": [
+          "mothra",
+          "rodan"
+        ],
+        "visual": "radiant bioluminescent giant celestial moth with glowing golden-amber and cyan eye-spot patterned wings emitting divine golden light rays"
+      },
+      "shimo": {
+        "triggers": [
+          "shimo"
+        ],
+        "visual": "colossal quadrupedal pale-white icy-blue armored reptilian ice Titan with jagged translucent frost-blue back crystals unleashing a freezing frostbite blast"
+      },
+      "mechagodzilla": {
+        "triggers": [
+          "mechagodzilla",
+          "destoroyah"
+        ],
+        "visual": "towering dark-gunmetal mechanical titanium Godzilla-shaped war machine with glowing crimson visor optics, articulated metal jaws, and red proton beam core"
+      }
+    }
+  },
+  "westeros": {
+    "aliases": [
+      "game of thrones",
+      "westeros",
+      "targaryen",
+      "knight of the seven kingdoms",
+      "dunk and egg",
+      "ser duncan",
+      "house of the dragon",
+      "winterfell",
+      "night king",
+      "summerhall",
+      "valyrian"
+    ],
+    "style_lock": "gritty medieval historical-drama cinema still, overcast muddy realism, hand-forged weathered steel, heavy fur cloaks, firelit stone castles, 35mm film grain",
+    "guardrails": "authentic grounded medieval Westeros armor and wool tunics, strictly no modern clothing or glossy high-fantasy glow",
+    "characters": {
+      "dunk": {
+        "triggers": [
+          "ser duncan",
+          "duncan the tall",
+          "dunk"
+        ],
+        "visual": "towering nearly 7-foot broad-shouldered young hedge knight in weathered dented chainmail and plain brown wool tunic with a battered wooden shield painted with a falling star and elm tree"
+      },
+      "egg": {
+        "triggers": [
+          "egg",
+          "aegon targaryen",
+          "prince aegon"
+        ],
+        "visual": "small sharp-eyed completely bald 9-year-old squire boy with faint violet eyes wearing an oversized tattered peasant tunic and floppy straw hat"
+      },
+      "jon snow": {
+        "triggers": [
+          "jon snow",
+          "arya stark"
+        ],
+        "visual": "brooding dark-curled northern warrior in thick black-fur-trimmed Night's Watch leather armor gripping Valyrian steel bastard sword Longclaw with white direwolf pommel in falling snow"
+      },
+      "daenerys": {
+        "triggers": [
+          "daenerys",
+          "khaleesi"
+        ],
+        "visual": "pale-skinned silver-white braided-haired queen in structured charcoal-and-crimson dragon-scale riding coat flanked by dark-scaled fire-breathing dragons"
+      },
+      "daemon targaryen": {
+        "triggers": [
+          "daemon targaryen",
+          "rhaenyra",
+          "aemond",
+          "targaryen"
+        ],
+        "visual": "silver-platinum haired Targaryen royal in ornate black-and-crimson dragon-scale armor or velvet gown beside a colossal long-necked serpentine dragon"
+      },
+      "night king": {
+        "triggers": [
+          "night king",
+          "white walker"
+        ],
+        "visual": "pale frost-cracked blue-skinned ice commander with jagged frozen crown horns, glowing electric-blue eyes, dark frost armor, holding a crystalline ice spear"
+      },
+      "tyrion": {
+        "triggers": [
+          "tyrion",
+          "jaime lannister"
+        ],
+        "visual": "witty scarred Lannister nobleman with sandy-blond beard in rich crimson-and-gold embroidered velvet doublet in firelit stone hall"
+      }
+    }
+  },
+  "stranger_things": {
+    "aliases": [
+      "stranger things",
+      "hawkins",
+      "upside down",
+      "vecna",
+      "demogorgon",
+      "mind flayer",
+      "eleven",
+      "other worlds"
+    ],
+    "style_lock": "moody 1980s Spielberg/Stephen King 35mm cinema photography, heavy film grain, warm tungsten interiors contrasting with stormy crimson-and-cold-blue Upside Down fog and floating ash spores",
+    "guardrails": "authentic 1980s small-town American clothing and props, strictly never modern smartphones or futuristic armor",
+    "characters": {
+      "eleven": {
+        "triggers": [
+          "eleven",
+          "jane hopper"
+        ],
+        "visual": "slender teenage girl with buzzed or wavy brown hair in 1980s retro flannel or vintage jacket, intense glare with thin trickle of blood under one nostril, hand outstretched using telekinesis"
+      },
+      "vecna": {
+        "triggers": [
+          "vecna",
+          "henry creel"
+        ],
+        "visual": "towering grotesque hairless humanoid monster covered in tangled wet sinewy crimson-grey Upside Down vines, exposed pulsing ribs, pale lifeless eyes, massively elongated clawed left hand"
+      },
+      "demogorgon": {
+        "triggers": [
+          "demogorgon"
+        ],
+        "visual": "tall lanky pale grey-brown faceless bipedal predator whose head splits open into a five-petaled fleshy flower lined with concentric rows of razor-sharp teeth"
+      },
+      "mind flayer": {
+        "triggers": [
+          "mind flayer"
+        ],
+        "visual": "colossal skyscraper-sized shadowy storm entity shaped like a multi-legged cosmic spider towering through red lightning clouds over 1980s Hawkins"
+      },
+      "hawkins crew": {
+        "triggers": [
+          "steve harrington",
+          "dustin",
+          "mike wheeler",
+          "max mayfield",
+          "will byers",
+          "hopper"
+        ],
+        "visual": "1980s American teenagers in retro corduroy jackets, striped ringer tees, flashlights, Walkman headphones, and nail-studded baseball bat in misty woods"
+      }
+    }
+  },
+  "avatar_pandora": {
+    "aliases": [
+      "pandora",
+      "eywa",
+      "na'vi",
+      "navi",
+      "fire and ash",
+      "way of water",
+      "jake sully",
+      "neytiri",
+      "james cameron"
+    ],
+    "style_lock": "photorealistic James Cameron Pandora sci-fi cinema still, lush bioluminescent alien rainforest and volcanic coastlines, glowing cyan-blue flora, IMAX depth",
+    "guardrails": "authentic 9-foot cobalt-blue striped Na'vi alien anatomy with feline golden eyes, pointed ears, and long tails",
+    "characters": {
+      "jake sully": {
+        "triggers": [
+          "jake sully"
+        ],
+        "visual": "tall slender 9-foot cobalt-blue Na'vi alien warrior with cat-like golden eyes, darker blue skin stripes with faint bioluminescent freckles, long braided dark dreadlocks with neural queue, pointed ears, tail, woven leather harness"
+      },
+      "neytiri": {
+        "triggers": [
+          "neytiri"
+        ],
+        "visual": "sleek 9-foot cobalt-blue Na'vi warrior woman with fierce golden eyes, intricate braided black hair with bone beads and feathers, ceremonial woven collar, towering carved wooden longbow"
+      },
+      "ash clan": {
+        "triggers": [
+          "varang",
+          "ash clan",
+          "ash people",
+          "mangkwan"
+        ],
+        "visual": "fierce ash-grey and crimson-black painted blue Na'vi warriors adorned with jagged bone headdresses and volcanic obsidian blades amid glowing lava and drifting embers"
+      },
+      "quaritch": {
+        "triggers": [
+          "quaritch",
+          "miles quaritch"
+        ],
+        "visual": "heavily muscled cobalt-blue Na'vi recombinant soldier with buzz-cut grey-black hair, military camouflage tactical vest, dog tags, oversized futuristic rifle"
+      },
+      "kiri": {
+        "triggers": [
+          "kiri",
+          "lo'ak",
+          "eywa",
+          "tonowari"
+        ],
+        "visual": "slender teenage cobalt-blue Na'vi with glowing golden eyes, dark wavy hair, and faint white bioluminescent freckles communing with radiant floating Pandora woodsprites"
+      }
+    }
+  },
+  "lotr": {
+    "aliases": [
+      "lord of the rings",
+      "middle-earth",
+      "middle earth",
+      "gollum",
+      "hunt for gollum",
+      "aragorn",
+      "gandalf",
+      "sauron",
+      "mordor",
+      "frodo",
+      "hobbit",
+      "rings of power"
+    ],
+    "style_lock": "epic New Zealand medieval high-fantasy cinema photography, misty craggy mountains, hand-forged weathered steel, woven cloaks, practical firelight, 35mm film grain",
+    "guardrails": "authentic medieval Middle-earth craftsmanship, worn wool and chainmail, strictly no modern clothing or glossy video-game armor",
+    "characters": {
+      "aragorn": {
+        "triggers": [
+          "aragorn",
+          "strider"
+        ],
+        "visual": "rugged dark-haired ranger in his 40s with weathered stubble, forest-green cloak and worn dark leather ranger coat, gleaming silver broadsword Anduril"
+      },
+      "gandalf": {
+        "triggers": [
+          "gandalf"
+        ],
+        "visual": "tall elderly wizard with long flowing grey-or-white hair and beard, pointed weathered grey hat, heavy woolen cloak, gnarled wooden staff topped with glowing crystal"
+      },
+      "gollum": {
+        "triggers": [
+          "gollum",
+          "smeagol",
+          "sméagol"
+        ],
+        "visual": "emaciated pale grey-skinned subterranean creature crouched low on all fours with oversized sunken pale-blue eyes, sparse wispy hair, tattered loincloth, cradling a gleaming gold ring"
+      },
+      "frodo": {
+        "triggers": [
+          "frodo",
+          "frodo baggins",
+          "bilbo",
+          "samwise"
+        ],
+        "visual": "small youthful curly-brown-haired Hobbit with bare furry feet, earthy green cloak with silver leaf clasp over rustic waistcoat, short glowing blue blade Sting"
+      },
+      "sauron": {
+        "triggers": [
+          "sauron",
+          "dark lord",
+          "witch-king",
+          "nazgul"
+        ],
+        "visual": "towering 9-foot jagged blackened-iron armored dark lord with spiked crown helmet, fiery slit eyes, heavy black cloak, massive flanged black mace"
+      },
+      "galadriel": {
+        "triggers": [
+          "galadriel",
+          "legolas",
+          "gimli",
+          "saruman"
+        ],
+        "visual": "ethereal pale-skinned Elf with pointed ears and long straight golden hair in luminous silver-white gown or forest-green embroidered Elven tunic"
+      },
+      "balrog": {
+        "triggers": [
+          "balrog"
+        ],
+        "visual": "colossal shadowy fire-and-smoke demon with curling ram horns, blazing lava cracks, wielding a burning whip and sword of flame in dark cavern depths"
+      }
+    }
+  },
+  "minecraft": {
+    "aliases": [
+      "minecraft",
+      "creeper",
+      "enderman",
+      "ender dragon",
+      "nether",
+      "warden",
+      "overworld",
+      "herobrine",
+      "piglin"
+    ],
+    "style_lock": "iconic blocky voxel cubic Minecraft 3D aesthetic, sharp square block geometry on characters, tools, creatures, and terrain, vibrant atmospheric lighting",
+    "guardrails": "strictly preserve cubic voxel square-block geometry on Minecraft creatures, weapons, and blocks, never smooth generic cartoons",
+    "characters": {
+      "steve": {
+        "triggers": [
+          "steve",
+          "alex",
+          "herobrine"
+        ],
+        "visual": "stocky bearded blocky Minecraft adventurer in bright cyan-turquoise t-shirt and dark blue trousers carrying a glowing translucent cyan cubic Diamond Pickaxe or Sword"
+      },
+      "creeper": {
+        "triggers": [
+          "creeper"
+        ],
+        "visual": "tall armless four-legged pixelated mottled-green cubic creature with hollow black frowning square face sizzling with white sparks"
+      },
+      "enderman": {
+        "triggers": [
+          "enderman"
+        ],
+        "visual": "extra-tall pitch-black spindly voxel figure with glowing magenta-purple square eyes and long blocky arms carrying a grass block amid violet particles"
+      },
+      "ender dragon": {
+        "triggers": [
+          "ender dragon"
+        ],
+        "visual": "massive obsidian-black blocky voxel dragon with jagged grey spine ridges, glowing purple eyes, and wide ribbed cubic wings soaring over floating pale End Stone islands"
+      },
+      "warden": {
+        "triggers": [
+          "warden",
+          "wither",
+          "piglin"
+        ],
+        "visual": "towering teal-and-bone cubic subterranean monster with blind sculk head, vibrating turquoise sensory horns, and glowing blue ribbed soul-core in its chest"
+      }
+    }
+  },
+  "nintendo": {
+    "aliases": [
+      "nintendo",
+      "zelda",
+      "hyrule",
+      "triforce",
+      "ganondorf",
+      "mario",
+      "bowser",
+      "luigi",
+      "princess peach",
+      "donkey kong",
+      "yoshi"
+    ],
+    "style_lock": "vibrant theatrical Nintendo high-fantasy / stylized 3D cinema still, rich painterly colors, crisp studio lighting, iconic expressive silhouettes",
+    "guardrails": "faithful iconic Nintendo character colors and emblems, crisp fantasy craftsmanship for Hyrule and vibrant theatrical 3D animation for Mushroom Kingdom",
+    "characters": {
+      "link": {
+        "triggers": [
+          "link",
+          "hero of time",
+          "hero of the wild"
+        ],
+        "visual": "youthful slender Hylian hero with pointed ears and windswept golden-blond hair in champion-blue or forest-green tunic wielding the blue-hilted glowing Master Sword and blue-silver-gold Hylian Shield"
+      },
+      "zelda": {
+        "triggers": [
+          "princess zelda",
+          "zelda"
+        ],
+        "visual": "graceful blond Hylian princess with pointed ears in royal white-and-gold trimmed blue gown with golden Triforce light glowing on the back of her hand"
+      },
+      "ganondorf": {
+        "triggers": [
+          "ganondorf",
+          "ganon"
+        ],
+        "visual": "towering dark-olive-skinned Gerudo warlord with fiery crimson hair, amber eyes, ornate dark gold-and-black jagged armor, forehead jewel, curved dark-energy greatsword"
+      },
+      "mario": {
+        "triggers": [
+          "mario",
+          "super mario"
+        ],
+        "visual": "cheerful mustachioed plumber in bright red cap with white M emblem, red shirt, blue denim overalls with yellow buttons, white gloves, brown boots"
+      },
+      "luigi": {
+        "triggers": [
+          "luigi"
+        ],
+        "visual": "tall thin mustachioed brother in bright emerald-green cap with L emblem, green shirt, dark-blue overalls, white gloves"
+      },
+      "bowser": {
+        "triggers": [
+          "bowser"
+        ],
+        "visual": "massive spiky-shelled fire-breathing dragon-turtle king with bright red spiky hair, golden horns, spiked black arm bands and collar roaring flames"
+      },
+      "peach": {
+        "triggers": [
+          "princess peach",
+          "peach",
+          "rosalina",
+          "yoshi",
+          "donkey kong"
+        ],
+        "visual": "blonde royal princess in flowing pastel-pink gown with gem-studded gold crown carrying a pink parasol"
+      }
+    }
+  },
+  "one_piece": {
+    "aliases": [
+      "one piece",
+      "luffy",
+      "zoro",
+      "void century",
+      "joy boy",
+      "grand line",
+      "straw hat",
+      "imu",
+      "blackbeard",
+      "shanks",
+      "devil fruit",
+      "kaido"
+    ],
+    "style_lock": "high-energy Japanese anime cel-shaded illustration, bold expressive ink outlines, vibrant ocean adventure lighting, dramatic anime sakuga composition, strictly NOT photorealistic cosplay",
+    "guardrails": "authentic vibrant Japanese anime aesthetic, strictly never awkward photorealistic live-action cosplay",
+    "characters": {
+      "gear 5 luffy": {
+        "triggers": [
+          "gear 5",
+          "joy boy",
+          "sun god nika"
+        ],
+        "visual": "joyful anime pirate transformed with pure cloud-white flame-like hair, glowing crimson eyes, white tunic, swirling white cloud scarf floating around shoulders, laughing amidst white lightning",
+        "group": "luffy"
+      },
+      "luffy": {
+        "triggers": [
+          "monkey d. luffy",
+          "monkey d luffy",
+          "luffy"
+        ],
+        "visual": "wiry joyful dark-haired anime pirate teen with crescent scar under left eye, iconic yellow straw hat with red ribbon band, open red sleeveless vest showing X-shaped chest scar, blue shorts",
+        "group": "luffy"
+      },
+      "zoro": {
+        "triggers": [
+          "roronoa zoro",
+          "zoro"
+        ],
+        "visual": "muscular anime swordsman with short spiky moss-green hair, vertical scar over shut left eye, three gold drop earrings, dark green samurai coat, wielding three katana swords"
+      },
+      "nami": {
+        "triggers": [
+          "nami",
+          "nico robin",
+          "chopper",
+          "usopp"
+        ],
+        "visual": "agile orange-haired anime navigator with blue-and-gold climate baton summoning storm clouds"
+      },
+      "sanji": {
+        "triggers": [
+          "sanji"
+        ],
+        "visual": "sleek blonde-haired anime chef with bangs covering one eye in tailored black suit and tie with blazing orange-blue fire trailing off his kicking leg"
+      },
+      "shanks": {
+        "triggers": [
+          "shanks"
+        ],
+        "visual": "tall red-haired Yonko anime pirate captain with three parallel diagonal scars across left eye, missing left arm, flowing black cloak over open white shirt, hand on saber hilt"
+      },
+      "blackbeard": {
+        "triggers": [
+          "blackbeard",
+          "marshall d. teach",
+          "teach"
+        ],
+        "visual": "massive barrel-chested dark-bearded anime pirate in tricorn hat and captain coat, swirling pitch-black dark smoke in one hand and cracked white earthquake shockwave sphere in the other"
+      },
+      "imu": {
+        "triggers": [
+          "imu"
+        ],
+        "visual": "tall shadowy pitch-black silhouetted anime sovereign wearing an impossibly tall narrow jagged crown with only sharp glowing ringed crimson eyes visible in darkness"
+      },
+      "gol d roger": {
+        "triggers": [
+          "gol d. roger",
+          "gol d roger",
+          "kaido",
+          "mihawk",
+          "ace",
+          "trafalgar law"
+        ],
+        "visual": "legendary mustachioed anime Pirate King in crimson captain coat with golden epaulets wielding supreme cutlass infused with black-red Conqueror haki lightning"
+      }
+    }
+  },
+  "demon_slayer": {
+    "aliases": [
+      "demon slayer",
+      "kimetsu no yaiba",
+      "infinity castle",
+      "tanjiro",
+      "nezuko",
+      "muzan",
+      "kokushibo",
+      "akaza",
+      "hashira",
+      "zenitsu",
+      "inosuke",
+      "doma",
+      "rengoku"
+    ],
+    "style_lock": "Ufotable-style hyper-detailed Japanese anime art, crisp dark ink outlines, glowing ukiyo-e woodblock elemental water/flame/lightning sword trails, dramatic nocturnal lighting, strictly NOT photorealistic cosplay",
+    "guardrails": "authentic Ufotable anime illustration with sharp ink linework and glowing elemental sword trails, never photorealistic cosplay",
+    "characters": {
+      "tanjiro": {
+        "triggers": [
+          "tanjiro",
+          "tanjiro kamado"
+        ],
+        "visual": "kind-faced teenage anime Demon Slayer with dark burgundy spiky hair, flame-shaped upper-left forehead scar, rectangular hanafuda earrings, green-and-black checkered haori over dark corps uniform, black Nichirin katana wreathed in crimson-gold flames"
+      },
+      "nezuko": {
+        "triggers": [
+          "nezuko",
+          "nezuko kamado"
+        ],
+        "visual": "petite dark-haired anime girl with orange-tipped hair, glowing pink demon eyes, green bamboo muzzle held by red ribbon, pink geometric kimono under dark brown haori"
+      },
+      "zenitsu": {
+        "triggers": [
+          "zenitsu"
+        ],
+        "visual": "blonde-orange short-haired anime boy in yellow-to-orange gradient haori patterned with white triangles, crackling golden thunder-lightning surging off his katana"
+      },
+      "inosuke": {
+        "triggers": [
+          "inosuke"
+        ],
+        "visual": "lean shirtless muscular anime boy wearing a hollow grey-brown wild boar head mask with blue eyes, fur-lined dark trousers, dual chipped jagged katanas"
+      },
+      "muzan": {
+        "triggers": [
+          "muzan",
+          "muzan kibutsuji"
+        ],
+        "visual": "cold pale-skinned anime Demon King with curly jet-black hair, piercing glowing plum-red cat-slit eyes, tailored black-and-white 1920s suit and white fedora or terrifying white-haired combat form"
+      },
+      "kokushibo": {
+        "triggers": [
+          "kokushibo",
+          "upper moon one"
+        ],
+        "visual": "towering six-eyed anime demon samurai in purple-and-black checkered kimono, long spiky dark ponytail, crimson forehead marks, wielding a grotesque crimson katana projecting crescent moon blades"
+      },
+      "akaza": {
+        "triggers": [
+          "akaza",
+          "upper moon three"
+        ],
+        "visual": "pale-skinned martial-arts anime demon covered in dark-blue parallel stripe tattoos, short bright pink hair, glowing blue snowflake compass beneath his feet"
+      },
+      "doma": {
+        "triggers": [
+          "doma",
+          "douma",
+          "upper moon two"
+        ],
+        "visual": "smiling pale-blond anime demon with rainbow eyes in crimson-and-black robes wielding twin razor-sharp golden war fans summoning freezing crystalline ice mist"
+      },
+      "hashira": {
+        "triggers": [
+          "rengoku",
+          "giyu",
+          "shinobu",
+          "gyomei",
+          "sanemi",
+          "mitsuri",
+          "tengen"
+        ],
+        "visual": "elite anime Demon Slayer Hashira swordsman in distinct patterned haori over dark corps uniform unleashing vivid elemental ukiyo-e sword energy inside the shifting wooden Infinity Castle"
+      }
+    }
+  },
+  "sonic": {
+    "aliases": [
+      "sonic",
+      "shadow the hedgehog",
+      "tails",
+      "knuckles",
+      "robotnik",
+      "eggman",
+      "metal sonic",
+      "amy rose",
+      "chaos emerald",
+      "super sonic"
+    ],
+    "style_lock": "high-budget Paramount Sonic CGI-live-action hybrid cinema still, hyper-detailed individual fur strands, glowing kinetic energy quills, expressive oversized stylized eyes",
+    "guardrails": "faithful CGI anthropomorphic animal proportions with realistic fur textures, never creepy human proportions",
+    "characters": {
+      "super sonic": {
+        "triggers": [
+          "super sonic"
+        ],
+        "visual": "glowing golden-yellow anthropomorphic hedgehog with upturned radiant gold quills, blazing crimson eyes, floating in golden Chaos Emerald aura",
+        "group": "sonic"
+      },
+      "sonic": {
+        "triggers": [
+          "sonic",
+          "sonic the hedgehog"
+        ],
+        "visual": "sleek 3-foot cobalt-blue anthropomorphic hedgehog with swept-back spiky quills, peach muzzle and belly, emerald-green eyes, white gloves, bright red sneakers with white strap and gold buckle, crackling electric-blue speed lightning",
+        "group": "sonic"
+      },
+      "shadow": {
+        "triggers": [
+          "shadow the hedgehog",
+          "shadow"
+        ],
+        "visual": "brooding jet-black anthropomorphic hedgehog with jagged crimson-red stripes along upturned quills, glowing red eyes, gold inhibitor rings on wrists and ankles, rocket hover-skates emitting orange-gold chaos energy"
+      },
+      "tails": {
+        "triggers": [
+          "tails",
+          "miles prower"
+        ],
+        "visual": "friendly golden-amber anthropomorphic two-tailed fox with fluffy white chest tuft, bright blue eyes, white gloves, red-and-white sneakers, spinning twin tails"
+      },
+      "knuckles": {
+        "triggers": [
+          "knuckles"
+        ],
+        "visual": "broad-shouldered crimson-red anthropomorphic echidna with dreadlock-like spikes, white crescent chest mark, oversized spiked white boxing-glove mittens glowing with fiery impact energy"
+      },
+      "robotnik": {
+        "triggers": [
+          "robotnik",
+          "eggman"
+        ],
+        "visual": "eccentric bald villain with gigantic flamboyant upturned brown mustache, round tinted red-black goggles, sleek black-and-crimson padded flight coat surrounded by hovering white egg-shaped drones"
+      },
+      "metal sonic": {
+        "triggers": [
+          "metal sonic"
+        ],
+        "visual": "gleaming cobalt-blue robotic hedgehog with glowing red visor eyes and yellow chest turbine trailing blue plasma"
+      },
+      "amy rose": {
+        "triggers": [
+          "amy rose",
+          "silver the hedgehog"
+        ],
+        "visual": "bright pink anthropomorphic hedgehog with red headband, red dress, boots, wielding an oversized red-and-yellow Piko Piko Hammer"
+      }
+    }
+  },
+  "atla": {
+    "aliases": [
+      "avatar: the last airbender",
+      "last airbender",
+      "seven havens",
+      "aang",
+      "katara",
+      "zuko",
+      "toph",
+      "azula",
+      "korra",
+      "iroh",
+      "fire nation",
+      "earthbending",
+      "waterbending",
+      "airbender"
+    ],
+    "style_lock": "crisp hand-drawn East-Asian martial-arts fantasy anime animation, rich watercolor painted backgrounds, dynamic flowing elemental bending swirls, strictly animated style",
+    "guardrails": "authentic hand-drawn Avatar animated aesthetic with expressive elemental fire, water, earth, and air arcs",
+    "characters": {
+      "aang": {
+        "triggers": [
+          "aang"
+        ],
+        "visual": "joyful 12-year-old bald Air Nomad monk with bright sky-blue arrow tattoo running down forehead and limbs, flowing saffron-yellow and orange monk robes, wooden glider staff"
+      },
+      "katara": {
+        "triggers": [
+          "katara",
+          "sokka"
+        ],
+        "visual": "Water Tribe girl with warm brown skin, deep blue eyes, brown hair with two front hair-loopies, navy-blue fur-trimmed tunic, whipping shimmering ribbons of liquid water"
+      },
+      "zuko": {
+        "triggers": [
+          "zuko",
+          "iroh",
+          "ozai"
+        ],
+        "visual": "lean pale Fire Nation prince with sharp black hair, distinct reddish-pink burn scar over left eye, dark crimson-and-black armored robes casting fierce arcs of golden-orange fire"
+      },
+      "toph": {
+        "triggers": [
+          "toph",
+          "toph beifong"
+        ],
+        "visual": "small fierce pale-eyed blind Earthbender girl with black hair in high bun and green headband, sage-green and yellow Earth Kingdom tunic, barefoot lifting massive boulders"
+      },
+      "azula": {
+        "triggers": [
+          "azula"
+        ],
+        "visual": "sharp-featured pale Fire Nation princess with neat black topknot and gold hairpiece, crimson-and-gold royal armor blasting electric-blue flames and crackling lightning"
+      },
+      "korra": {
+        "triggers": [
+          "korra",
+          "seven havens"
+        ],
+        "visual": "athletic tan-skinned Southern Water Tribe Avatar woman with dark hair and blue eyes in sleeveless blue-fur tunic (or young Earth Kingdom Avatar in green-and-ochre wraps) bending all four elements"
+      }
+    }
+  },
+  "wednesday": {
+    "aliases": [
+      "wednesday",
+      "addams family",
+      "nevermore",
+      "enid sinclair",
+      "morticia",
+      "gomez addams",
+      "hyde"
+    ],
+    "style_lock": "Tim Burton Gothic academy mystery cinema still, cold slate-blue shadows, high-contrast black-and-white costumes, moody rainy Gothic stone architecture",
+    "guardrails": "authentic Gothic boarding-school aesthetic and stark monochrome contrast for Wednesday",
+    "characters": {
+      "wednesday addams": {
+        "triggers": [
+          "wednesday addams",
+          "wednesday"
+        ],
+        "visual": "pale deadpan teenage girl with sharp dark eyes, thick jet-black hair parted down the middle in two long neat braids with wispy bangs, crisp black-and-grey vertical-striped Nevermore blazer over sharp white collar and black tie"
+      },
+      "enid sinclair": {
+        "triggers": [
+          "enid sinclair",
+          "enid",
+          "bianca"
+        ],
+        "visual": "cheerful blonde teenage roommate with pink-and-blue dyed hair tips wearing bright pastel sweaters over purple-and-black striped Nevermore uniform"
+      },
+      "thing": {
+        "triggers": [
+          "thing"
+        ],
+        "visual": "disembodied pale stitched-together human right hand walking nimbly on its fingertips across an antique Gothic wooden desk"
+      },
+      "morticia": {
+        "triggers": [
+          "morticia",
+          "gomez",
+          "uncle fester"
+        ],
+        "visual": "tall pale Gothic matriarch with waist-length jet-black hair in form-fitting floor-length black velvet gown beside dark-haired charismatic man in black-and-white pinstriped suit"
+      },
+      "hyde": {
+        "triggers": [
+          "the hyde",
+          "hyde"
+        ],
+        "visual": "towering grotesque bug-eyed bald gaunt nocturnal monster with bulging veined grey skin, protruding eyes, and long jagged claws in misty woods"
+      }
+    }
+  }
+}

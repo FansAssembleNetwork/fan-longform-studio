@@ -945,23 +945,122 @@ def _sanitize_flagged_prompt(prompt):
     return cleaned
 
 
-# === FLUX_NO_TEXT_SANITIZER ===
+# === FLUX_NO_TEXT_SANITIZER & CHARACTER_BIBLE_V1 ===
+_CHAR_BIBLE_CACHE = None
+_ACTIVE_EPISODE_CONTEXT = ""
+_PUBLISH_AT_ET = os.getenv("PUBLISH_AT_ET", "").strip()
+
+_UNIVERSE_SCAN_ORDER = [
+    "spider_verse", "atla", "avatar_pandora", "harry_potter", "monsterverse",
+    "dune", "dcu", "star_wars", "lotr", "minecraft", "nintendo",
+    "one_piece", "demon_slayer", "sonic", "stranger_things", "westeros",
+    "wednesday", "mcu",
+]
+
+
+def _load_character_bible():
+    global _CHAR_BIBLE_CACHE
+    if _CHAR_BIBLE_CACHE is None:
+        bible_path = Path(__file__).resolve().parent / "character_bible.json"
+        if bible_path.exists():
+            try:
+                _CHAR_BIBLE_CACHE = json.loads(bible_path.read_text(encoding="utf-8"))
+            except Exception as e:
+                print(f"[BIBLE WARN] Failed to load character_bible.json: {e}", flush=True)
+                _CHAR_BIBLE_CACHE = {}
+        else:
+            _CHAR_BIBLE_CACHE = {}
+    return _CHAR_BIBLE_CACHE
+
+
+def _detect_bible_universe(context_text: str):
+    bible = _load_character_bible()
+    low = (context_text or "").lower().replace("_", " ").replace("-", " ")
+    for key in _UNIVERSE_SCAN_ORDER:
+        udata = bible.get(key)
+        if not udata:
+            continue
+        for alias in udata.get("aliases", []):
+            norm_alias = alias.lower().replace("_", " ").replace("-", " ")
+            if re.search(r"\b" + re.escape(norm_alias) + r"\b", low):
+                return key
+    return None
+
+
+def _compute_next_publish_at_utc(hhmm_et: str, min_lead_minutes: int = 3) -> str:
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+
+    hh, mm = [int(x) for x in hhmm_et.strip().split(":")[:2]]
+    ny = ZoneInfo("America/New_York")
+    now_et = datetime.now(timezone.utc).astimezone(ny)
+    cand = now_et.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if cand < now_et + timedelta(minutes=min_lead_minutes):
+        cand += timedelta(days=1)
+    return cand.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def enrich_flux_prompt_with_bible(raw_prompt: str, out_jpg="") -> tuple:
+    bible = _load_character_bible()
+    ctx = f"{_ACTIVE_EPISODE_CONTEXT} {out_jpg} {raw_prompt}"
+    ukey = _detect_bible_universe(ctx)
+    udata = bible.get(ukey, {}) if ukey else {}
+
+    matched_visuals = []
+    used_chars = set()
+    used_groups = set()
+    used_spans = []
+    low_p = (raw_prompt or "").lower()
+
+    def _scan_pool(pool):
+        items = []
+        for ck, cdata in pool.items():
+            grp = cdata.get("group") or ck
+            for trig in cdata.get("triggers", []):
+                items.append((trig, ck, grp, cdata["visual"]))
+        items.sort(key=lambda x: len(x[0]), reverse=True)
+        for trig, ck, grp, vis in items:
+            if ck in used_chars or grp in used_groups or len(matched_visuals) >= 2:
+                continue
+            m = re.search(r"\b" + re.escape(trig.lower()) + r"\b", low_p)
+            if m:
+                span = m.span()
+                if any(not (span[1] <= s[0] or span[0] >= s[1]) for s in used_spans):
+                    continue
+                used_chars.add(ck)
+                used_groups.add(grp)
+                used_spans.append(span)
+                matched_visuals.append(f"{ck.title()} ({vis})")
+
+    if udata:
+        _scan_pool(udata.get("characters", {}))
+    if not matched_visuals:
+        for k in _UNIVERSE_SCAN_ORDER:
+            if k != ukey and k in bible:
+                _scan_pool(bible[k].get("characters", {}))
+
+    style_lock = udata.get("style_lock") or (
+        "IMAX 16:9 theatrical live-action cinema still, 35mm film grain, dramatic volumetric lighting, ultra-detailed textures"
+    )
+    guardrails = udata.get("guardrails") or ""
+    return ukey, style_lock, guardrails, matched_visuals
+
+
 def sanitize_flux_visual_prompt(prompt: str) -> str:
     if not prompt:
-        return "Cinematic IMAX live-action wide shot, dramatic lighting, photorealistic, no text, no letters, no watermark"
+        return "Dramatic widescreen cinematic scene, atmospheric volumetric lighting"
     p = enforce_fan_vault_branding(prompt)
-    # Remove any brand/channel/series names or text-rendering nouns from image prompts
     p = re.sub(
         r"\b(?:f\.?a\.?n\.?\s*vault|fans\s+assemble\s+network|the\s+tva\s+files?|tva\s+files?|title\s+card|text\s+overlay|golden\s+emblem|metallic\s+plaque|glowing\s+letters?|logo|wordmark|typography|watermark|signage|banner\s+text|inscription|credits)\b",
         "",
         p,
         flags=re.IGNORECASE,
     )
-    p = re.sub(r"['\"][^'\"](1, 40)['\"]", "", p)  # strip quoted words FLUX tries to spell
-    p = re.sub(r"\s(2,)", " ", p).strip(" ,.-;:")
+    p = re.sub(r"['\"][^'\"]{1,40}['\"]", "", p)
+    p = re.sub(r"\s{2,}", " ", p).strip(" ,.-;:")
     if len(p) < 20:
-        p = "Dramatic IMAX widescreen cinematic vista matching the story mood, atmospheric volumetric lighting, photorealistic"
-    return f"{p}, pure visual cinematic photography, strictly zero text, no letters, no words, no numbers, no logos, no signage, no watermarks"
+        p = "Dramatic widescreen cinematic vista matching the story mood, atmospheric volumetric lighting"
+    return p
 
 
 def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
@@ -970,19 +1069,32 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
 
     steps = max(4, min(int(steps), 8))
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
-    prompt = sanitize_flux_visual_prompt(prompt)
-    prompt_no_text = re.sub(
+    clean_scene = sanitize_flux_visual_prompt(prompt)
+    clean_scene = re.sub(
         r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing)\b",
-        "cinematic glowing horizon",
-        prompt,
+        "dramatic atmospheric detail",
+        clean_scene,
         flags=re.IGNORECASE,
     )
-    clean_orig = prompt_no_text.strip().rstrip(".") + STYLE_SUFFIX
-    clean_safe = _sanitize_flagged_prompt(prompt).strip().rstrip(".") + STYLE_SUFFIX
-    emergency_prompt = (
-        "Wide atmospheric sci-fi citadel beneath fractured golden cosmic energy streams and twilight clouds"
-        + STYLE_SUFFIX
-    )
+    ukey, style_lock, guardrails, char_locks = enrich_flux_prompt_with_bible(clean_scene, str(out_jpg))
+    no_text_tail = "pure wordless visual frame, blank unlabelled surfaces, strictly zero text, no letters, no words, no numbers, no logos, no signage, no watermarks"
+
+    orig_parts = [style_lock, clean_scene.strip().rstrip(".")]
+    if char_locks:
+        orig_parts.append("Accurate character appearances: " + "; ".join(char_locks))
+    if guardrails:
+        orig_parts.append(guardrails)
+    orig_parts.append(no_text_tail)
+    clean_orig = ". ".join(orig_parts)
+
+    safe_scene = _sanitize_flagged_prompt(clean_scene).strip().rstrip(".")
+    safe_parts = [style_lock, safe_scene]
+    if guardrails:
+        safe_parts.append(guardrails)
+    safe_parts.append(no_text_tail)
+    clean_safe = ". ".join(safe_parts)
+
+    emergency_prompt = f"{style_lock}. Wide atmospheric cinematic vista matching the universe mood, dramatic volumetric lighting. {no_text_tail}"
 
     def _save_response(r):
         ctype = (r.headers.get("content-type") or "").lower()
@@ -1937,6 +2049,11 @@ def upload_to_youtube(mp4_path, thumb_jpg, title, description, tags, privacy="un
         "snippet": {"title": title[:100], "description": description[:5000], "tags": tags[:15], "categoryId": "24"},
         "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
     }
+    if privacy == "public" and _PUBLISH_AT_ET and _PUBLISH_AT_ET.lower() not in ("now", "none", "immediate", "off"):
+        publish_at_utc = _compute_next_publish_at_utc(_PUBLISH_AT_ET)
+        body["status"]["privacyStatus"] = "private"
+        body["status"]["publishAt"] = publish_at_utc
+        print(f"  [YOUTUBE SCHEDULE] Holding as private until {publish_at_utc} ({_PUBLISH_AT_ET} America/New_York)", flush=True)
     media = MediaFileUpload(str(mp4_path), mimetype="video/mp4", resumable=True, chunksize=8 * 1024 * 1024)
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
     resp = None
@@ -1966,7 +2083,10 @@ def main():
     parser.add_argument("--privacy", default="unlisted", choices=["unlisted", "public", "private"])
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--init-sheet-only", action="store_true")
+    parser.add_argument("--publish-at-et", default=os.getenv("PUBLISH_AT_ET", "").strip())
     args = parser.parse_args()
+    global _PUBLISH_AT_ET, _ACTIVE_EPISODE_CONTEXT
+    _PUBLISH_AT_ET = (args.publish_at_et or "").strip()
 
     queue_path = Path(args.queue)
     sheets_svc = None
@@ -2008,6 +2128,7 @@ def main():
     uni_slug, uni_prof = resolve_universe_profile(target.get("franchise", ""), target.get("title", ""))
     wiki_base = uni_prof.get("wiki") or resolve_wiki_base(target.get("franchise", ""))
     print(f"[UNIVERSE] Matched '{uni_slug}' ({uni_prof['display']}) | Font: {uni_prof['font']} | Theme: {uni_prof['tag']}", flush=True)
+    _ACTIVE_EPISODE_CONTEXT = f"{target.get('id','')} {target.get('franchise','')} {target.get('title','')}"
     print(f"\n=== STARTING {SERIES_NAME}: {ep_id} | {target['title']} (privacy={effective_privacy}) ===", flush=True)
 
     work_dir = Path("build") / ep_id

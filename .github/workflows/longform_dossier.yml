@@ -58,6 +58,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           TTS_VOICE_NAME: "en-US-Chirp3-HD-Charon"
           TTS_SPEAKING_RATE: "0.97"
+          PUBLISH_AT_ET: "12:28"
         run: |
           PRIVACY="${{ github.event.inputs.privacy || 'public' }}"
           EP_ARG=""
