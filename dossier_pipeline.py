@@ -461,7 +461,9 @@ RULES (STRICT):
    - Chapters 1-4 (10-12 beats per chapter, 26-36 words per beat so visuals cut every 6-9 seconds, total ~1,350-1,500 words so video exceeds 8:30):
      * Every chapter closes the previous chapter's question while immediately opening a deeper mystery.
 3. NATURAL SPOKEN ENGLISH:
-   - Write fluid documentary sentences. ALWAYS write universe numbers with a SPACE ("Earth 616", never "Earth-616").
+   - Write fluid, natural spoken documentary English suited for voiceover narration. NEVER invent clumsy compound or made-up words (e.g. never "out-psychological-ing"); use crisp, real English verbs and phrasing.
+   - STRICT FRANCHISE PURITY: Stay 100% inside the episode's franchise canon—never leak terminology from other universes (e.g. never mention "Earth 616" in a non-Marvel episode). When Marvel universes are mentioned, write them with a SPACE ("Earth 616", never "Earth-616").
+   - MATCH NATIVE VISUAL MEDIUM: Write AI prompts in each franchise's native look (never write "live-action" for animated worlds like Spider-Verse, One Piece, Demon Slayer, Avatar: The Last Airbender, Minecraft, or Nintendo).
    - Refer to the series as "F.A.N. Vault" (never say "TVA Files" or "Dossier").
    - STRICT ZERO-TEXT VISUAL RULE: NEVER put signs, movie posters, title cards, screens, subscribe buttons, newspapers, books, runes, or readable words inside any AI `prompt`—especially in Chapter 4 closing beats! Describe pure characters, silhouettes, and landscapes only.
 {visual_rule}
@@ -483,7 +485,7 @@ Return STRICT JSON:
       "beats": [
         {{
           "narration": "One punchy hook sentence matching the exact image.",
-          "visual": {{"mode": "ai", "prompt": "Detailed live-action scene matching this exact sentence"}}
+          "visual": {{"mode": "ai", "prompt": "Detailed visual scene matching this exact sentence and franchise native style"}}
         }}
       ]
     }}
@@ -775,17 +777,75 @@ def _fetch_from_comicvine(query, used_urls):
                 "api_key": COMICVINE_API_KEY,
                 "format": "json",
                 "query": query,
-                "resources": "issue,story_arc,volume,character",
-                "limit": 8,
+                "resources": "character,issue,story_arc,volume",
+                "limit": 12,
             },
             timeout=20,
         )
         if r.status_code != 200:
             return None, ""
-        for item in (r.json().get("results") or []):
+
+        q_low = query.strip().lower()
+        noise = {
+            "comic", "comics", "panel", "art", "artwork", "cover", "image",
+            "marvel", "dc", "issue", "the", "of", "and", "in", "a", "an",
+            "reboot", "origin", "origins", "explained", "mcu", "dcu",
+        }
+        raw_tokens = re.findall(r"[a-z0-9'-]+", q_low)
+        core_tokens = [t.strip("-'") for t in raw_tokens if len(t.strip("-'")) >= 2 and t.strip("-'") not in noise]
+        if not core_tokens:
+            core_tokens = [t.strip("-'") for t in raw_tokens if t.strip("-'")]
+        clean_q = " ".join(core_tokens)
+        wants_issue = bool(
+            re.search(
+                r"#\d+|\b(?:issue|vol|volume|event|saga|wars|crisis|house of|age of|days of|secret|incursion|battleworld|genesis|protocol)\b",
+                q_low,
+            )
+        )
+
+        scored = []
+        for idx, item in enumerate(r.json().get("results") or []):
+            res_type = (item.get("resource_type") or "").strip().lower()
+            name = (item.get("name") or "").strip().lower()
+            vol_name = ((item.get("volume") or {}).get("name") or "").strip().lower()
+            aliases_raw = item.get("aliases") or ""
+            alias_lines = [a.strip().lower() for a in str(aliases_raw).splitlines() if a.strip()]
+            title_blob = f"{name} {vol_name}".strip()
+            title_tokens = set(re.findall(r"[a-z0-9'-]+", title_blob))
+
+            score = 0
+            if clean_q and (name == clean_q or vol_name == clean_q):
+                score += 110
+            elif clean_q and clean_q in alias_lines:
+                score += 95
+            elif name and len(name) >= 4 and re.search(r"\b" + re.escape(name) + r"\b", q_low):
+                score += 90 if res_type == "character" else 60
+            elif any(len(a) >= 4 and re.search(r"\b" + re.escape(a) + r"\b", q_low) for a in alias_lines):
+                score += 80
+            elif clean_q and (clean_q in name or clean_q in vol_name):
+                score += 65
+
+            matched = sum(1 for t in core_tokens if t in title_tokens)
+            if core_tokens and matched == len(core_tokens):
+                score += 45
+            elif matched > 0:
+                score += 18 * matched
+
+            if matched > 0 or score >= 60:
+                if not wants_issue and res_type == "character":
+                    score += 25
+                elif wants_issue and res_type in ("story_arc", "issue", "volume"):
+                    score += 20
+
+            if score >= 36:
+                scored.append((score, 1 if res_type == "character" else 0, -idx, item))
+
+        scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        bad_img_tokens = ("question_mark", "blank", "default", "no_image")
+        for _, _, _, item in scored:
             img_obj = item.get("image") or {}
             img_url = img_obj.get("super_url") or img_obj.get("original_url") or img_obj.get("medium_url") or ""
-            if not img_url or "question_mark" in img_url or "blank" in img_url or img_url in used_urls:
+            if not img_url or any(b in img_url.lower() for b in bad_img_tokens) or img_url in used_urls:
                 continue
             img = _download_valid_image(img_url)
             if img is not None:
