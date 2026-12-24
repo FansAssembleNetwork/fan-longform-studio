@@ -2262,7 +2262,7 @@ def main():
     full_desc = (
         f"{ep_data['description']}\n\n"
         f"CHAPTERS:\n{chapters_txt}\n\n"
-        f"Subscribe to {CHANNEL_NAME} for weekly '{SERIES_NAME}' deep dives "
+        f"Subscribe to {CHANNEL_NAME} for daily '{SERIES_NAME}' deep dives (12:28 PM ET) "
         f"and daily 60-second multiverse breakdowns.\n"
         f"Comic artwork is used for commentary, lore education, and analysis under Fair Use, "
         f"alongside original AI concept illustrations.\n\n"

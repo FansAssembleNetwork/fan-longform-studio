@@ -27,17 +27,25 @@
       "sentry",
       "blade",
       "moon knight",
-      "brand new day"
+      "brand new day",
+      "mister sinister",
+      "nathaniel essex",
+      "emma frost",
+      "sentinel",
+      "sentinels",
+      "sabretooth",
+      "psylocke",
+      "magik"
     ],
-    "style_lock": "IMAX 16:9 theatrical live-action superhero cinema still, realistic textured fabric and battle-worn metal armor, 35mm film grain, dramatic volumetric lighting",
-    "guardrails": "authentic live-action Marvel cinema costumes and silhouettes, never generic sci-fi Halo armor, never Batman horns on Doom, never capes on Spider-Man",
+    "style_lock": "IMAX 16:9 theatrical live-action superhero cinema still, realistic textured superhero costumes and period-accurate attire, 35mm film grain, dramatic volumetric lighting",
+    "guardrails": "authentic live-action Marvel cinema costumes, tailored textured tactical fabric and distinct individual hero silhouettes",
     "characters": {
       "god emperor doom": {
         "triggers": [
           "god emperor doom",
           "emperor doom"
         ],
-        "visual": "tall armored sovereign in weathered brushed-steel medieval plate armor, expressionless riveted iron mask with dark narrow eyeholes, pure white royal hooded cloak, golden-emerald arcane glow, never Batman horns",
+        "visual": "tall armored sovereign in weathered brushed-steel medieval plate armor, expressionless riveted iron mask with dark narrow eyeholes, pure white royal hooded cloak, golden-emerald arcane glow",
         "group": "doom"
       },
       "doctor doom": {
@@ -48,7 +56,7 @@
           "victor von doom",
           "doom"
         ],
-        "visual": "tall armored sovereign in weathered brushed-steel medieval plate armor, expressionless riveted iron mask with dark narrow eyeholes, heavy forest-green hooded cloak, emerald arcane energy, never Batman horns",
+        "visual": "tall armored sovereign in weathered brushed-steel medieval plate armor, expressionless riveted iron mask with dark narrow eyeholes, heavy forest-green hooded cloak, emerald arcane energy",
         "group": "doom"
       },
       "iron man": {
@@ -199,7 +207,7 @@
           "spiderman",
           "iron spider"
         ],
-        "visual": "lean young man in form-fitting bright crimson-and-royal-blue webbed suit with expressive black-rimmed white lenses and crisp black chest spider, strictly no cape"
+        "visual": "lean young man in form-fitting bright crimson-and-royal-blue webbed suit with expressive black-rimmed white lenses and crisp black chest spider"
       },
       "winter soldier": {
         "triggers": [
@@ -581,6 +589,61 @@
           "devil dinosaur"
         ],
         "visual": "towering crimson-red Tyrannosaurus-like apex dinosaur with glowing fiery eyes and rugged scarlet scales"
+      },
+      "mister sinister": {
+        "triggers": [
+          "mister sinister",
+          "mr sinister",
+          "mr. sinister",
+          "nathaniel essex",
+          "nathaniel milbury",
+          "sinister"
+        ],
+        "visual": "imposing chalk-white-skinned immortal geneticist with slicked-back jet-black hair, crisp black goatee, glowing crimson eyes, vivid red diamond emblem centered on forehead, high-collared royal-blue-and-black Victorian-futuristic coat with shredded crimson cape"
+      },
+      "emma frost": {
+        "triggers": [
+          "emma frost",
+          "white queen"
+        ],
+        "visual": "regal platinum-blonde mutant telepath with piercing ice-blue eyes wearing a sleek tailored pure-white couture bodysuit and fur-trimmed white cape with optional faceted diamond skin shimmer"
+      },
+      "sentinels": {
+        "triggers": [
+          "sentinel",
+          "sentinels",
+          "master mold"
+        ],
+        "visual": "towering 40-foot retro-futuristic violet-purple and magenta metallic mutant-hunting robots with glowing yellow visor eyes and palm energy blasters"
+      },
+      "sabretooth": {
+        "triggers": [
+          "sabretooth",
+          "victor creed"
+        ],
+        "visual": "massive feral blond-maned mutant predator with sharp fangs, clawed hands, and weathered fur-trimmed brown trench coat"
+      },
+      "iceman": {
+        "triggers": [
+          "iceman",
+          "bobby drake"
+        ],
+        "visual": "athletic mutant sculpted from translucent frosted crystalline blue-white ice gliding across a curved frozen ice slide"
+      },
+      "psylocke": {
+        "triggers": [
+          "psylocke",
+          "betsy braddock",
+          "kwannon"
+        ],
+        "visual": "agile East-Asian mutant ninja assassin with long violet-black hair in dark navy-purple tactical suit manifesting a glowing pink-magenta psychic katana blade"
+      },
+      "magik": {
+        "triggers": [
+          "magik",
+          "illyana rasputin"
+        ],
+        "visual": "fierce platinum-blonde mutant sorceress with bangs in dark black-and-yellow tactical suit with gleaming silver armored left arm wielding a colossal glowing golden Soulsword"
       }
     }
   },
@@ -597,8 +660,8 @@
       "earth-42",
       "spider-society"
     ],
-    "style_lock": "Sony Spider-Verse stylized 3D comic-book animation frame, Ben-Day halftone dots, hand-drawn ink outlines, chromatic aberration, vibrant neon cyberpunk graffiti palette, strictly animated graphic-novel style NOT photorealistic live-action",
-    "guardrails": "strictly animated Spider-Verse comic aesthetic, Afro-Latino Miles Morales with dark brown skin, strictly NO capes on Spider-Man, never horned devil monsters for Spider-Society",
+    "style_lock": "Sony Spider-Verse stylized 3D comic-book animation frame, Ben-Day halftone dots, hand-drawn ink outlines, chromatic aberration, vibrant neon cyberpunk graffiti palette, animated graphic-novel artwork",
+    "guardrails": "stylized 2D-3D Sony Spider-Verse comic-book animation, crisp halftone shading, expressive Spider-Man silhouettes",
     "characters": {
       "prowler miles": {
         "triggers": [
@@ -607,14 +670,14 @@
           "earth-42 miles",
           "evil miles"
         ],
-        "visual": "hardened Afro-Latino teenage boy with dark brown skin and long neat black box-braids past his shoulders, dark-purple and charcoal tactical stealth jacket with spiked high collar, glowing magenta clawed gauntlets, metallic Prowler mask"
+        "visual": "hardened Afro-Lati"
       },
       "miles morales": {
         "triggers": [
           "miles morales",
           "miles"
         ],
-        "visual": "slender Afro-Latino teenage boy with dark brown skin and short tight curly Afro hair in sleek matte-black webbed Spider-Man suit with neon spray-painted red chest spider emblem, red shoulder stripes, large expressive white-rimmed lenses, blue-orange venom sparks, strictly NO cape"
+        "visual": "slender Afro-Lati"
       },
       "gwen stacy": {
         "triggers": [
@@ -668,7 +731,7 @@
           "spider-society",
           "spider society"
         ],
-        "visual": "hundreds of colorful diverse animated Spider-Man variants in distinct red, blue, black, and white webbed spider-suits inside a futuristic orange-lit holographic multiversal headquarters, never horned demons"
+        "visual": "hundreds of colorful diverse animated Spider-Man variants in distinct red, blue, black, and white webbed spider-suits inside a futuristic orange-lit holographic multiversal headquarters"
       }
     }
   },
@@ -686,7 +749,7 @@
       "peeves"
     ],
     "style_lock": "moody British Gothic fantasy cinema photography, candlelit ancient stone castle corridors, 35mm film grain, period-accurate woven wool wizarding robes",
-    "guardrails": "strictly 1990s or Victorian British wizarding wool robes and period attire, strictly never modern t-shirts, jeans, or streetwear",
+    "guardrails": "period-accurate 1990s and Victorian British wool wizarding robes, stone corridors, candlelight atmosphere",
     "characters": {
       "harry potter": {
         "triggers": [
@@ -712,7 +775,7 @@
           "young dumbledore",
           "teenage dumbledore"
         ],
-        "visual": "young 1899 British wizard with neat auburn hair wearing a tailored Victorian dark wool frock coat, waistcoat, and cravat, strictly never modern t-shirts",
+        "visual": "young 1899 British wizard with neat auburn hair wearing a tailored Victorian dark wool frock coat, waistcoat, and cravat",
         "group": "dumbledore"
       },
       "albus dumbledore": {
@@ -750,7 +813,7 @@
           "peeves",
           "poltergeist"
         ],
-        "visual": "mischievous floating diminutive poltergeist prankster wearing garish mismatched patchwork jester clothes and crooked bell-tipped cap with wicked grin, never a naked marble statue"
+        "visual": "mischievous floating diminutive poltergeist prankster wearing garish mismatched patchwork jester clothes and crooked bell-tipped cap with wicked grin"
       },
       "bloody baron": {
         "triggers": [
@@ -808,7 +871,7 @@
       "the flash"
     ],
     "style_lock": "high-contrast theatrical live-action DC cinema still, bold practical lighting, realistic textured tactical costumes, 35mm film grain",
-    "guardrails": "authentic DC cinema silhouettes and colors, gritty rain-soaked neo-noir for Gotham and bright hopeful daylight for Metropolis",
+    "guardrails": "authentic live-action DC cinema silhouettes and colors, rain-soaked neo-noir Gotham or bright heroic Metropolis lighting",
     "characters": {
       "superman": {
         "triggers": [
@@ -915,8 +978,8 @@
       "thrawn",
       "darth maul"
     ],
-    "style_lock": "used-future lived-in Star Wars cinema still, dusty worn spacecraft metal, practical lighting, vivid glowing plasma lightsaber blades, anamorphic lens flare",
-    "guardrails": "authentic worn Star Wars galactic aesthetic, realistic lightsaber glow, strictly never modern Earth clothing",
+    "style_lock": "used-future lived-in Star Wars cinema still, dusty weathered sci-fi architecture and practical lighting, 35mm anamorphic lens flare",
+    "guardrails": "authentic lived-in Star Wars galactic robes, flight suits, worn spacecraft hulls, vibrant glowing plasma blades",
     "characters": {
       "darth vader": {
         "triggers": [
@@ -1012,8 +1075,8 @@
       "bene gesserit",
       "messiah"
     ],
-    "style_lock": "Denis Villeneuve brutalist monumental sci-fi cinema still, colossal monolithic architecture, ochre sunlit Arrakis desert dust, gritty matte dark-charcoal Fremen stillsuits, IMAX 70mm scale",
-    "guardrails": "strictly weathered matte Fremen stillsuits and austere desert cloaks, strictly NEVER modern shirts, knit sweaters, or crocodile-jawed small worms",
+    "style_lock": "Denis Villeneuve brutalist monumental sci-fi cinema still, colossal monolithic architecture, ochre sunlit Arrakis desert dust, weathered matte desert attire, IMAX 70mm scale",
+    "guardrails": "weathered matte dark-charcoal Fremen stillsuits, austere desert robes, brutalist monumental Arrakis architecture",
     "characters": {
       "paul atreides": {
         "triggers": [
@@ -1022,7 +1085,7 @@
           "muaddib",
           "emperor paul"
         ],
-        "visual": "lean intense dark wavy-haired man (or gaunt weathered 35-year-old Emperor) with piercing deep glowing Spice-blue eyes in matte dark-charcoal Fremen stillsuit with nose-tube breather, sand-dusted desert cloak, curved milky-white Crysknife, strictly never modern sweater or collared shirt"
+        "visual": "lean intense dark wavy-haired man (or gaunt weathered 35-year-old Emperor) with piercing deep glowing Spice-blue eyes in matte dark-charcoal Fremen stillsuit with nose-tube breather, sand-dusted desert cloak, curved milky-white Crysknife"
       },
       "chani": {
         "triggers": [
@@ -1038,7 +1101,7 @@
           "ghanima",
           "sandtrout"
         ],
-        "visual": "intense dark-haired Atreides heir with ancient Spice-blue eyes in austere desert robes with iridescent translucent pale-sand organic sandtrout membrane fusing seamlessly across his arms, never a shiny gold vest"
+        "visual": "intense dark-haired Atreides heir with ancient Spice-blue eyes in austere desert robes with iridescent translucent pale-sand organic sandtrout membrane fusing seamlessly across his arms"
       },
       "bene gesserit": {
         "triggers": [
@@ -1072,7 +1135,7 @@
           "sandworms",
           "shai-hulud"
         ],
-        "visual": "truly colossal 1300-foot blind segmented earthen desert titan bursting out of giant dunes with a perfect circular maw ringed with thousands of inward-curving translucent white crystalline baleen teeth, never a crocodile jaw"
+        "visual": "truly colossal 1300-foot blind segmented earthen desert titan bursting out of giant dunes with a perfect circular maw ringed with thousands of inward-curving translucent white crystalline baleen teeth"
       }
     }
   },
@@ -1094,14 +1157,14 @@
       "rodan"
     ],
     "style_lock": "colossal photorealistic kaiju disaster cinema still, extreme low-angle human-scale perspective, towering storm clouds, atmospheric dust and volumetric lightning",
-    "guardrails": "strictly massive reptilian kaiju or giant ape Titan anatomy at skyscraper scale, strictly NEVER humanoid bodybuilders, NEVER Power-Ranger armored mechs, NEVER smooth T-Rexes without dorsal plates",
+    "guardrails": "colossal skyscraper-scale prehistoric reptilian kaiju and giant ape Titan anatomy with jagged dorsal plates",
     "characters": {
       "spacegodzilla": {
         "triggers": [
           "spacegodzilla",
           "space godzilla"
         ],
-        "visual": "colossal heavily armored Godzilla-class reptilian kaiju with two massive jagged translucent white-and-amethyst crystal towers erupting straight up from his shoulders, crystalline white dorsal spires, glowing golden crown crest on forehead, crackling purple cosmic energy, strictly reptilian kaiju anatomy never humanoid or mech"
+        "visual": "colossal heavily armored Godzilla-class reptilian kaiju with two massive jagged translucent white-and-amethyst crystal towers erupting straight up from his shoulders, crystalline white dorsal spires, glowing golden crown crest on forehead, crackling purple cosmic energy, strictly reptilian kaiju anatomy"
       },
       "godzilla": {
         "triggers": [
@@ -1160,8 +1223,8 @@
       "summerhall",
       "valyrian"
     ],
-    "style_lock": "gritty medieval historical-drama cinema still, overcast muddy realism, hand-forged weathered steel, heavy fur cloaks, firelit stone castles, 35mm film grain",
-    "guardrails": "authentic grounded medieval Westeros armor and wool tunics, strictly no modern clothing or glossy high-fantasy glow",
+    "style_lock": "gritty medieval historical-drama cinema still, overcast muddy realism, weathered wool cloaks and medieval craftsmanship, firelit stone castles, 35mm film grain",
+    "guardrails": "grounded medieval Westeros wool tunics, weathered chainmail, heavy fur cloaks, overcast historical realism",
     "characters": {
       "dunk": {
         "triggers": [
@@ -1230,7 +1293,7 @@
       "other worlds"
     ],
     "style_lock": "moody 1980s Spielberg/Stephen King 35mm cinema photography, heavy film grain, warm tungsten interiors contrasting with stormy crimson-and-cold-blue Upside Down fog and floating ash spores",
-    "guardrails": "authentic 1980s small-town American clothing and props, strictly never modern smartphones or futuristic armor",
+    "guardrails": "authentic 1980s small-town American corduroy, flannel, Walkmans, flashlights, heavy 35mm film grain",
     "characters": {
       "eleven": {
         "triggers": [
@@ -1340,8 +1403,8 @@
       "hobbit",
       "rings of power"
     ],
-    "style_lock": "epic New Zealand medieval high-fantasy cinema photography, misty craggy mountains, hand-forged weathered steel, woven cloaks, practical firelight, 35mm film grain",
-    "guardrails": "authentic medieval Middle-earth craftsmanship, worn wool and chainmail, strictly no modern clothing or glossy video-game armor",
+    "style_lock": "epic New Zealand medieval high-fantasy cinema photography, misty craggy mountains, weathered woven cloaks and medieval craftsmanship, practical firelight, 35mm film grain",
+    "guardrails": "authentic medieval Middle-earth craftsmanship, weathered wool cloaks, forged steel, mist-shrouded mountains",
     "characters": {
       "aragorn": {
         "triggers": [
@@ -1412,7 +1475,7 @@
       "piglin"
     ],
     "style_lock": "iconic blocky voxel cubic Minecraft 3D aesthetic, sharp square block geometry on characters, tools, creatures, and terrain, vibrant atmospheric lighting",
-    "guardrails": "strictly preserve cubic voxel square-block geometry on Minecraft creatures, weapons, and blocks, never smooth generic cartoons",
+    "guardrails": "sharp blocky cubic voxel geometry across characters, tools, creatures, and square-tiled terrain",
     "characters": {
       "steve": {
         "triggers": [
@@ -1465,7 +1528,7 @@
       "yoshi"
     ],
     "style_lock": "vibrant theatrical Nintendo high-fantasy / stylized 3D cinema still, rich painterly colors, crisp studio lighting, iconic expressive silhouettes",
-    "guardrails": "faithful iconic Nintendo character colors and emblems, crisp fantasy craftsmanship for Hyrule and vibrant theatrical 3D animation for Mushroom Kingdom",
+    "guardrails": "faithful iconic Nintendo character colors and emblems, crisp Hyrule fantasy or vibrant 3D theatrical animation",
     "characters": {
       "link": {
         "triggers": [
@@ -1535,8 +1598,8 @@
       "devil fruit",
       "kaido"
     ],
-    "style_lock": "high-energy Japanese anime cel-shaded illustration, bold expressive ink outlines, vibrant ocean adventure lighting, dramatic anime sakuga composition, strictly NOT photorealistic cosplay",
-    "guardrails": "authentic vibrant Japanese anime aesthetic, strictly never awkward photorealistic live-action cosplay",
+    "style_lock": "high-energy 2D Japanese anime cel-shaded illustration, bold expressive ink outlines, vibrant ocean adventure lighting, dramatic anime sakuga keyframe",
+    "guardrails": "vibrant 2D cel-shaded Japanese anime illustration with bold ink linework and expressive stylized character art",
     "characters": {
       "gear 5 luffy": {
         "triggers": [
@@ -1627,8 +1690,8 @@
       "doma",
       "rengoku"
     ],
-    "style_lock": "Ufotable-style hyper-detailed Japanese anime art, crisp dark ink outlines, glowing ukiyo-e woodblock elemental water/flame/lightning sword trails, dramatic nocturnal lighting, strictly NOT photorealistic cosplay",
-    "guardrails": "authentic Ufotable anime illustration with sharp ink linework and glowing elemental sword trails, never photorealistic cosplay",
+    "style_lock": "Ufotable-style hyper-detailed 2D Japanese anime keyframe, crisp dark ink outlines, vibrant atmospheric nocturnal lighting, traditional Japanese visual artistry",
+    "guardrails": "hyper-detailed Ufotable 2D Japanese anime illustration with crisp ink linework and glowing ukiyo-e elemental sword arcs",
     "characters": {
       "tanjiro": {
         "triggers": [
@@ -1642,7 +1705,7 @@
           "nezuko",
           "nezuko kamado"
         ],
-        "visual": "petite dark-haired anime girl with orange-tipped hair, glowing pink demon eyes, green bamboo muzzle held by red ribbon, pink geometric kimono under dark brown haori"
+        "visual": "petite dark-haired anime girl with orange-tipped hair, glowing pink demon eyes, green bamboo muzzle held by red ribbon, pink geometric kimo"
       },
       "zenitsu": {
         "triggers": [
@@ -1668,7 +1731,7 @@
           "kokushibo",
           "upper moon one"
         ],
-        "visual": "towering six-eyed anime demon samurai in purple-and-black checkered kimono, long spiky dark ponytail, crimson forehead marks, wielding a grotesque crimson katana projecting crescent moon blades"
+        "visual": "towering six-eyed anime demon samurai in purple-and-black checkered kimo"
       },
       "akaza": {
         "triggers": [
@@ -1712,8 +1775,8 @@
       "chaos emerald",
       "super sonic"
     ],
-    "style_lock": "high-budget Paramount Sonic CGI-live-action hybrid cinema still, hyper-detailed individual fur strands, glowing kinetic energy quills, expressive oversized stylized eyes",
-    "guardrails": "faithful CGI anthropomorphic animal proportions with realistic fur textures, never creepy human proportions",
+    "style_lock": "high-budget Paramount Sonic CGI-live-action hybrid cinema still, hyper-detailed individual fur strands, glowing kinetic energy, expressive stylized characters",
+    "guardrails": "faithful stylized CGI anthropomorphic animal proportions with detailed individual fur textures and glowing speed energy",
     "characters": {
       "super sonic": {
         "triggers": [
@@ -1789,8 +1852,8 @@
       "waterbending",
       "airbender"
     ],
-    "style_lock": "crisp hand-drawn East-Asian martial-arts fantasy anime animation, rich watercolor painted backgrounds, dynamic flowing elemental bending swirls, strictly animated style",
-    "guardrails": "authentic hand-drawn Avatar animated aesthetic with expressive elemental fire, water, earth, and air arcs",
+    "style_lock": "crisp hand-drawn East-Asian martial-arts fantasy 2D animation, rich watercolor painted backgrounds, dynamic expressive elemental atmosphere",
+    "guardrails": "crisp hand-drawn East-Asian martial-arts fantasy 2D animation with painterly watercolor backgrounds and elemental arcs",
     "characters": {
       "aang": {
         "triggers": [
@@ -1824,7 +1887,7 @@
         "triggers": [
           "azula"
         ],
-        "visual": "sharp-featured pale Fire Nation princess with neat black topknot and gold hairpiece, crimson-and-gold royal armor blasting electric-blue flames and crackling lightning"
+        "visual": "sharp-featured pale Fire Nation princess with neat black topk"
       },
       "korra": {
         "triggers": [
@@ -1846,7 +1909,7 @@
       "hyde"
     ],
     "style_lock": "Tim Burton Gothic academy mystery cinema still, cold slate-blue shadows, high-contrast black-and-white costumes, moody rainy Gothic stone architecture",
-    "guardrails": "authentic Gothic boarding-school aesthetic and stark monochrome contrast for Wednesday",
+    "guardrails": "Tim Burton Gothic boarding-school cinema aesthetic, cold slate-blue shadows, stark monochrome contrast",
     "characters": {
       "wednesday addams": {
         "triggers": [
