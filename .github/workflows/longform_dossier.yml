@@ -1,9 +1,6 @@
 name: F.A.N. Vault — Automated Long-Form Publisher
 
 on:
-  schedule:
-    # Daily 10:00 AM IST (04:30 UTC)
-    - cron: "30 4 * * *"
   workflow_dispatch:
     inputs:
       privacy:
