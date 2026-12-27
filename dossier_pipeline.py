@@ -128,8 +128,13 @@ def sanitize_tts_text(text):
         (r"\bTechnopolis\b", "Tek-nop-oh-lis"),
         (r"\bDossier\b", "File"),
     ]
+    pronunciations.extend([
+        (r"\bFAN\s+Vault\b", "F A N Vault"),
+        (r"\bDestin\s+Daniel\s+Cretton\b", "Destin Daniel Cretten"),
+        (r"\bOscorp\b", "Oz-corp"),
+    ])
     for pat, rep in pronunciations:
-        t = re.sub(pat, rep, t)
+        t = re.sub(pat, rep, t, flags=re.IGNORECASE)
     t = re.sub(r"\[PAUSE\]", " ", t, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", t).strip()
 
@@ -1092,6 +1097,24 @@ def _sanitize_flagged_prompt(prompt):
         (r"\bblood\w*\b", "crimson dust"),
         (r"\bkill\w*\b", "defeat"),
         (r"\bdead\b", "ancient"),
+        (r"\bPeter Parker\b", "lean young man in casual jacket"),
+        (r"\bPunisher\b|\bFrank Castle\b", "grim vigilante in dark trench coat and armored vest"),
+        (r"\bHulk\b|\bBruce Banner\b", "colossal green-skinned giant"),
+        (r"\bDoctor Strange\b", "mystic sorcerer in crimson cloak and navy tunic"),
+        (r"\bWong\b", "sorcerer in burgundy-and-navy temple robes"),
+        (r"\bCaptain Marvel\b|\bCarol Danvers\b", "luminous cosmic warrior in red-blue-and-gold flight suit"),
+        (r"\bJean Grey\b", "red-haired telepath surrounded by fiery golden aura"),
+        (r"\bScorpion\b|\bMac Gargan\b", "emerald-armored mercenary with mechanical tail"),
+        (r"\bBatman\b|\bBruce Wayne\b", "caped dark-armored detective in shadowed alley"),
+        (r"\bSuperman\b|\bClark Kent\b", "heroic figure in bright royal-blue suit and crimson cape"),
+        (r"\bGodzilla\b", "colossal prehistoric reptilian titan with glowing dorsal spines"),
+        (r"\bSpaceGodzilla\b", "colossal cosmic crystalline reptilian titan with jagged purple shoulder crystals"),
+        (r"\bKing Kong\b|\bKong\b", "colossal scarred giant ape titan"),
+        (r"\bHarry Potter\b", "young wizard with round glasses and dark cloak holding glowing wand"),
+        (r"\bVoldemort\b", "pale dark-robed sorcerer gripping an ivory wand"),
+        (r"\bDarth Vader\b", "tall black-armored sci-fi commander in flowing obsidian cape"),
+        (r"\bMarvel\b|\bMCU\b|\bAvengers\b|\bOscorp\b|\bStark\b", "cinematic"),
+        (r"\bshot\b|\bshooting\b|\bshoot\b|\bgun\w*\b|\brifle\w*\b|\bweapon\w*\b", "dramatic action"),
     ]
     cleaned = prompt
     for pat, rep in replacements:
@@ -1226,8 +1249,8 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
     clean_scene = sanitize_flux_visual_prompt(prompt)
     clean_scene = re.sub(
-        r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing)\b",
-        "dramatic atmospheric detail",
+        r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing|tablet|monitor|screen|display|terminal|laptop|computer|smartphone|phone|hud|interface|dossier|clipboard|document|blueprint|readout|console|dashboard|radar|chart)\b",
+        "dramatic atmospheric energy glow",
         clean_scene,
         flags=re.IGNORECASE,
     )
@@ -1252,7 +1275,8 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
     safe_parts.append(no_text_tail)
     clean_safe = ". ".join(safe_parts)
 
-    emergency_prompt = f"{style_lock}. Wide atmospheric cinematic vista matching the universe mood, dramatic volumetric lighting. {no_text_tail}"
+    _scene_mood = re.sub(r"[^a-zA-Z0-9,\s-]", "", safe_scene)[:180].strip()
+    emergency_prompt = f"{style_lock}. Atmospheric environmental establishing shot evoking {_scene_mood or 'dramatic twilight skyline'}, dramatic volumetric lighting. {no_text_tail}"
 
     def _save_response(r):
         ctype = (r.headers.get("content-type") or "").lower()
@@ -1281,10 +1305,12 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
 
     cf_base = "https" + f"://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run"
     flux2_url = f"{cf_base}/{CF_FLUX2_MODEL}"
+    flux1_url = f"{cf_base}/{CF_FLUX1_MODEL}"
+
+    # Pass 1-2: FLUX.2 with real scene (NO emergency_prompt here so FLUX.1 runs BEFORE any fallback!)
     flux2_prompts = [clean_orig]
     if clean_safe != clean_orig:
         flux2_prompts.append(clean_safe)
-    flux2_prompts.append(emergency_prompt)
 
     for p_idx, p_text in enumerate(flux2_prompts):
         try:
@@ -1304,26 +1330,74 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
             print(f"  [FLUX WARN] {CF_FLUX2_MODEL} pass {p_idx+1} error: {e}", flush=True)
             time.sleep(2)
 
-    flux1_url = f"{cf_base}/{CF_FLUX1_MODEL}"
-    for payload in (
+    # Pass 3-5: FLUX.1 Schnell renders real scene when FLUX.2 flags IP; scene-anchored fallback is last resort
+    for f1_idx, payload in enumerate((
+        {"prompt": clean_orig, "steps": min(steps, 8)},
         {"prompt": clean_safe, "steps": min(steps, 8)},
-        {"prompt": clean_safe},
-        {"prompt": emergency_prompt},
-    ):
+        {"prompt": emergency_prompt, "steps": min(steps, 8)},
+    )):
         try:
             r = requests.post(flux1_url, headers=headers, json=payload, timeout=90)
             if r.status_code == 200 and _save_response(r):
-                return CF_FLUX1_MODEL
-            print(f"  [FLUX WARN] {CF_FLUX1_MODEL} HTTP {r.status_code}: {r.text[:160]}", flush=True)
+                return CF_FLUX1_MODEL if f1_idx < 2 else f"{CF_FLUX1_MODEL}-fallback"
+            print(f"  [FLUX WARN] {CF_FLUX1_MODEL} pass {f1_idx+1} HTTP {r.status_code}: {r.text[:160]}", flush=True)
             if r.status_code == 429:
                 time.sleep(5)
         except Exception as e:
-            print(f"  [FLUX WARN] {CF_FLUX1_MODEL} error: {e}", flush=True)
+            print(f"  [FLUX WARN] {CF_FLUX1_MODEL} pass {f1_idx+1} error: {e}", flush=True)
             time.sleep(2)
 
     raise RuntimeError(f"All Cloudflare FLUX models failed for prompt: {prompt[:60]}")
 
 
+
+
+def _fetch_from_tmdb_still(query, used_urls):
+    # Fetch high-res 16:9 movie/TV backdrop from TMDB when TMDB_API_KEY is configured
+    if not TMDB_API_KEY or not query:
+        return None, ""
+    try:
+        q_clean = re.sub(r"\b(movie still|comic|comics|panel|cover|marvel|dc|mcu|dcu|explained|ending)\b", "", query, flags=re.IGNORECASE)
+        q_clean = re.sub(r"\s{2,}", " ", q_clean).strip()
+        if len(q_clean) < 3:
+            return None, ""
+        r = requests.get(
+            "https://api.themoviedb.org/3/search/multi",
+            headers=HTTP_HEADERS,
+            params={"api_key": TMDB_API_KEY, "query": q_clean, "include_adult": "false", "language": "en-US"},
+            timeout=12,
+        )
+        if r.status_code != 200:
+            return None, ""
+        for item in (r.json().get("results") or [])[:4]:
+            mtype = item.get("media_type")
+            mid = item.get("id")
+            mname = item.get("title") or item.get("name") or q_clean
+            if mtype not in ("movie", "tv") or not mid:
+                continue
+            ri = requests.get(
+                f"https://api.themoviedb.org/3/{mtype}/{mid}/images",
+                headers=HTTP_HEADERS,
+                params={"api_key": TMDB_API_KEY},
+                timeout=12,
+            )
+            if ri.status_code != 200:
+                continue
+            bds = [b for b in (ri.json().get("backdrops") or []) if not b.get("iso_639_1") and int(b.get("width") or 0) >= 1200]
+            for bd in bds[:6]:
+                fp = bd.get("file_path")
+                if not fp:
+                    continue
+                img_url = f"https://image.tmdb.org/t/p/w1280{fp}"
+                if img_url in used_urls:
+                    continue
+                img = _download_valid_image(img_url)
+                if img is not None:
+                    used_urls.add(img_url)
+                    return img, f"TMDB • {mname}"
+    except Exception as e:
+        print(f"  [TMDB WARN] {query}: {e}", flush=True)
+    return None, ""
 
 def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_comics_dir, width=1024, height=576, steps=4):
     if isinstance(scene_spec, str):
@@ -1345,6 +1419,9 @@ def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_co
         if img is None:
             img, credit = _fetch_from_fandom_wiki(wiki_base, q, wp, used_comic_urls)
             source_tag = "fandom_wiki"
+        if img is None:
+            img, credit = _fetch_from_tmdb_still(q or wp, used_comic_urls)
+            source_tag = "tmdb"
 
         if img is not None:
             compose_comic_showcase_frame(img, label or credit, out_jpg)

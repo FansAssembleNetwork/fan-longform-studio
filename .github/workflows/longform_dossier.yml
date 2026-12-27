@@ -17,6 +17,11 @@ on:
         required: false
         default: ""
         type: string
+      regen:
+        description: "Regenerate fresh script (ignore cached episode.json)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -50,6 +55,8 @@ jobs:
           CF_LONGFORM_ACCOUNT_ID: ${{ secrets.CF_LONGFORM_ACCOUNT_ID }}
           CF_LONGFORM_API_TOKEN: ${{ secrets.CF_LONGFORM_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COMICVINE_API_KEY: ${{ secrets.COMICVINE_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SHEET_TAB: "Longform_Queue"
@@ -65,7 +72,11 @@ jobs:
           if [ -n "${{ github.event.inputs.episode_id }}" ]; then
             EP_ARG="--episode-id ${{ github.event.inputs.episode_id }}"
           fi
-          python dossier_pipeline.py --privacy "$PRIVACY" $EP_ARG
+          REGEN_ARG=""
+          if [ "${{ github.event.inputs.regen }}" = "true" ]; then
+            REGEN_ARG="--regen"
+          fi
+          python dossier_pipeline.py --privacy "$PRIVACY" $EP_ARG $REGEN_ARG
 
       - name: Commit auto-generated episode script cache
         continue-on-error: true
