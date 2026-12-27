@@ -425,6 +425,50 @@ def normalize_chapter_beats(chapter):
     return beats
 
 
+def _fetch_live_grounding_notes(title: str, franchise: str) -> str:
+    """Zero-cost Google News RSS lookup so Gemini anchors recent releases in verified facts & real dates."""
+    import urllib.parse
+    import xml.etree.ElementTree as ET
+    today_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
+    notes = [f"TODAY'S DATE (UTC): {today_str}."]
+    try:
+        q_clean = re.sub(r"[:|&\u2014\u2013-]+", " ", f"{title} {franchise}").strip()
+        q_words = " ".join(q_clean.split()[:9])
+        rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q_words)}&hl=en-US&gl=US&ceid=US:en"
+        r = requests.get(rss_url, headers=HTTP_HEADERS, timeout=10)
+        if r.status_code == 200 and r.text:
+            root = ET.fromstring(r.text)
+            headlines = []
+            for item in root.findall(".//item")[:6]:
+                ht = (item.findtext("title") or "").strip()
+                hp = (item.findtext("pubDate") or "").strip()[:16]
+                if ht:
+                    headlines.append(f"- [{hp}] {ht}")
+            if headlines:
+                notes.append("RECENT VERIFIED HEADLINES (ground dates/facts here; never contradict or invent fake scenes):")
+                notes.extend(headlines)
+    except Exception as e:
+        print(f"  [GROUNDING WARN] Live RSS skipped: {e}", flush=True)
+    return "\n".join(notes)
+
+
+def _sanitize_chapter_title(raw_title: str, ch_idx: int) -> str:
+    """Strip leaked prompt template words (Call to Action, CTA, Cold Hook, Outro) from chapter cards & YT chapters."""
+    t = str(raw_title or "").strip()
+    t = re.sub(
+        r"\s*(?:and|&|\+|\||:|-)\s*(?:channel\s+)?(?:call\s+to\s+action|cta|outro|subscribe(?:\s+cta)?)\b.*",
+        "",
+        t,
+        flags=re.IGNORECASE,
+    )
+    t = re.sub(r"\b(?:channel\s+)?(?:call\s+to\s+action|cta)\b", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s{2,}", " ", t).strip(" -|:,&+")
+    if not t or t.lower() in ("cold hook", "hook", "intro", "outro", "ending", "call to action"):
+        defaults = {0: "The Opening Mystery", 4: "The Final Theory Payoff"}
+        return defaults.get(ch_idx, f"Archive File 0{ch_idx + 1}")
+    return t
+
+
 def generate_episode_script(queue_item):
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is required to auto-script pending queue items.")
@@ -449,11 +493,14 @@ def generate_episode_script(queue_item):
 "{queue_item['title']}"
 Franchise / Universe: {queue_item.get('franchise', 'Cinema & Sci-Fi')}
 Core Angle & Canon Notes: {queue_item.get('angle', 'Explore the deepest canon lore and build a sharp theory payoff.')}
+{_fetch_live_grounding_notes(queue_item.get('title', ''), queue_item.get('franchise', ''))}
 
 RULES (STRICT):
 1. 70/30 LORE-TO-THEORY FORMULA:
    - Chapters 0-3 (70%): Deep, searchable comic/book/film canon lore answering what fans are actively searching for.
-   - Chapter 4 (30%): A sharp theory payoff + topic-specific comment-bait question + tight subscribe CTA to '{SERIES_NAME}' on {CHANNEL_NAME}.
+   - Chapter 4 (30%): A sharp theory payoff + topic-specific comment-bait question + tight subscribe CTA to '{SERIES_NAME}' on {CHANNEL_NAME} (say 'daily deep dives', NEVER 'every single week').
+   - STRICT FACTUAL ACCURACY & REAL-DATE TENSE: Check TODAY'S DATE above! Refer to upcoming dates in future tense and past releases in present/past tense. NEVER fabricate fake dollar amounts, fake extra runtimes (e.g. '72 minutes of post-credits'), fake interactive features, fake post-credits scenes, or fake comic issue plots. Cite ONLY real verified movie/comic facts and explicitly frame unconfirmed ideas as theories.
+   - CLEAN DOCUMENTARY CHAPTER TITLES: Every chapter `title` MUST be an atmospheric in-universe heading (3-6 words, e.g. 'The Sanctum Warning'). NEVER put 'Cold Hook', 'Call to Action', 'CTA', 'Outro', or 'Subscribe' in any chapter title.
 2. HIGH-RETENTION OPENING HOOK + FAST VISUAL PACING (42-48 TOTAL BEATS):
    - Chapter 0 (Cold Hook, 8-9 SHORT punchy beats, 14-20 words per beat so visuals cut every 4-5 seconds!):
      * Beat 1 MUST deliver an unforgettable visual + jaw-dropping claim in the very first 3 seconds.
@@ -467,6 +514,7 @@ RULES (STRICT):
    - MATCH NATIVE VISUAL MEDIUM: Write AI prompts in each franchise's native look (never write "live-action" for animated worlds like Spider-Verse, One Piece, Demon Slayer, Avatar: The Last Airbender, Minecraft, or Nintendo).
    - Refer to the series as "F.A.N. Vault" (never say "TVA Files" or "Dossier").
    - STRICT ZERO-TEXT VISUAL RULE: NEVER put signs, movie posters, title cards, screens, subscribe buttons, newspapers, books, runes, or readable words inside any AI `prompt`—especially in Chapter 4 closing beats! Describe pure characters, silhouettes, and landscapes only.
+   - STRICT CHARACTER & SINGLE-FRAME VISUAL RULE: On every AI beat featuring a hero/villain, ALWAYS name the exact canonical character and signature costume (e.g. 'Spider-Man in his crimson-and-blue webbed suit', 'Doctor Doom in his silver mask and emerald cloak')—NEVER write vague terms like 'armored figure', 'masked vigilante', 'video editing room', or 'split-screen'. Every prompt MUST describe ONE single unified full-bleed 16:9 shot.
 {visual_rule}
 5. Output a punchy 2-to-4 word ALL-CAPS `thumbnail_text` and one ultra-dramatic `thumbnail_prompt` (main subject on the right, moody negative space on the left for bold display typography).
 
@@ -532,6 +580,8 @@ Return STRICT JSON:
                     if len(ep_data.get("chapters", [])) >= 4:
                         global _ACTIVE_PINNED_COMMENT
                         _ACTIVE_PINNED_COMMENT = str(ep_data.get("pinned_comment", "")).strip()
+                        for _ci, _ch in enumerate(ep_data.get("chapters") or []):
+                            _ch["title"] = _sanitize_chapter_title(_ch.get("title", ""), _ci)
                         print(f"[SCRIPT OK] Generated beat-synced script via {model}", flush=True)
                         return ep_data
                     last_err = f"{model}: fewer than 4 chapters returned"
@@ -841,11 +891,20 @@ def _fetch_from_comicvine(query, used_urls):
                 elif wants_issue and res_type in ("story_arc", "issue", "volume"):
                     score += 20
 
+            req_iss_m = re.search(r"(?:#|issue\s+)(\d{1,4})\b", q_low)
+            item_iss = str(item.get("issue_number") or "").strip()
+            if req_iss_m and res_type == "issue":
+                if item_iss == req_iss_m.group(1):
+                    score += 85
+                elif item_iss:
+                    score -= 45
+            if any(k in title_blob for k in ("action figure", "toy", "funko", "lego", "mattel", "statue", "merchandise")):
+                score -= 200
             if score >= 36:
                 scored.append((score, 1 if res_type == "character" else 0, -idx, item))
 
         scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
-        bad_img_tokens = ("question_mark", "blank", "default", "no_image")
+        bad_img_tokens = ("question_mark", "blank", "default", "no_image", "action_figure", "action-figure", "toy", "mattel", "hasbro", "funko", "lego", "statue", "bust", "blister", "figurine", "merch", "cosplay", "replica")
         for _, _, _, item in scored:
             img_obj = item.get("image") or {}
             img_url = img_obj.get("super_url") or img_obj.get("original_url") or img_obj.get("medium_url") or ""
@@ -901,7 +960,8 @@ def _fetch_from_fandom_wiki(wiki_base, query, wiki_page, used_urls):
                 continue
             for pg in (r_p.json().get("query", {}).get("pages") or {}).values():
                 img_url = (pg.get("original") or {}).get("source") or (pg.get("thumbnail") or {}).get("source") or ""
-                if not img_url or img_url.lower().endswith((".svg", ".gif")) or img_url in used_urls:
+                _wiki_bad = ("toy", "figure", "mattel", "hasbro", "funko", "lego", "statue", "merch", "blister", "packaging", "cosplay", "logo", "wordmark")
+                if not img_url or img_url.lower().endswith((".svg", ".gif")) or img_url in used_urls or any(b in f"{title} {img_url}".lower() for b in _wiki_bad):
                     continue
                 img = _download_valid_image(img_url)
                 if img is not None:
@@ -1142,7 +1202,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
         flags=re.IGNORECASE,
     )
     ukey, style_lock, guardrails, char_locks = enrich_flux_prompt_with_bible(clean_scene, str(out_jpg))
-    no_text_tail = "pure wordless visual frame, blank unlabelled surfaces, strictly zero text, no letters, no words, no numbers, no logos, no signage, no watermarks"
+    no_text_tail = "single unified full-bleed 16:9 widescreen cinema frame, one continuous camera perspective, pure wordless visual frame, blank unlabelled surfaces"
 
     orig_parts = [style_lock, clean_scene.strip().rstrip(".")]
     if char_locks:
@@ -1154,6 +1214,9 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
 
     safe_scene = _sanitize_flagged_prompt(clean_scene).strip().rstrip(".")
     safe_parts = [style_lock, safe_scene]
+    if char_locks:
+        _pure_vis = [re.sub(r"^[^(]+\((.*)\)$", r"\1", c).strip() for c in char_locks]
+        safe_parts.append("Character costume details: " + "; ".join(_pure_vis))
     if guardrails:
         safe_parts.append(guardrails)
     safe_parts.append(no_text_tail)
@@ -2058,11 +2121,9 @@ def finalize_master_with_subs_and_ctas(
     master_v, master_voice, bgm_path, bgm_vol, ass_path, cta_movs, total_sec, final_mp4
 ):
     side_mov, end_mov = cta_movs
-    t1 = max(20.0, total_sec * 0.18)
-    t2 = max(t1 + 30.0, total_sec * 0.46)
-    t3 = max(t2 + 30.0, total_sec * 0.74)
-    t_end = max(t3 + 12.0, total_sec - 11.5)
-    print(f"[CTA SCHEDULE] Side pop-ups @ {t1:.1f}s, {t2:.1f}s, {t3:.1f}s | Center end card @ {t_end:.1f}s", flush=True)
+    t_mid = max(45.0, total_sec * 0.48)
+    t_end = max(t_mid + 30.0, total_sec - 8.5)
+    print(f"[CTA SCHEDULE] Single side pop-up @ {t_mid:.1f}s | Center end card @ {t_end:.1f}s", flush=True)
 
     ass_esc = ass_path.resolve().as_posix().replace(":", r"\:").replace("'", r"\'")
     sub_filter = f"subtitles='{ass_esc}'"
@@ -2070,9 +2131,7 @@ def finalize_master_with_subs_and_ctas(
     v_filter = (
         f"[0:v]{sub_filter}[vsub];"
         f"[vsub][3:v]overlay=x=W-w-26:y=(H-h)/2:eof_action=pass[vc1];"
-        f"[vc1][4:v]overlay=x=W-w-26:y=(H-h)/2:eof_action=pass[vc2];"
-        f"[vc2][5:v]overlay=x=W-w-26:y=(H-h)/2:eof_action=pass[vc3];"
-        f"[vc3][6:v]overlay=x=(W-w)/2:y=(H-h)/2-45:eof_action=pass[vout];"
+        f"[vc1][4:v]overlay=x=(W-w)/2:y=(H-h)/2-45:eof_action=pass[vout];"
         f"[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[vox_out][vox_sc];"
         f"[2:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11,"
         f"aloop=loop=-1:size=2e+09,atrim=0:{total_sec:.2f},"
@@ -2086,9 +2145,7 @@ def finalize_master_with_subs_and_ctas(
         "-i", str(master_v),
         "-i", str(master_voice),
         "-i", str(bgm_path),
-        "-itsoffset", f"{t1:.2f}", "-i", str(side_mov),
-        "-itsoffset", f"{t2:.2f}", "-i", str(side_mov),
-        "-itsoffset", f"{t3:.2f}", "-i", str(side_mov),
+        "-itsoffset", f"{t_mid:.2f}", "-i", str(side_mov),
         "-itsoffset", f"{t_end:.2f}", "-i", str(end_mov),
         "-filter_complex", v_filter,
         "-map", "[vout]", "-map", "[aout]",

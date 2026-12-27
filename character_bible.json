@@ -54,7 +54,8 @@
           "dr doom",
           "dr. doom",
           "victor von doom",
-          "doom"
+          "doom",
+          "god emperor doom"
         ],
         "visual": "tall armored sovereign in weathered brushed-steel medieval plate armor, expressionless riveted iron mask with dark narrow eyeholes, heavy forest-green hooded cloak, emerald arcane energy",
         "group": "doom"
@@ -174,7 +175,8 @@
       },
       "wong": {
         "triggers": [
-          "wong"
+          "wong",
+          "sorcerer supreme"
         ],
         "visual": "stocky bald East-Asian Sorcerer Supreme in layered maroon-and-charcoal Kamar-Taj robes conjuring orange Eldritch whips"
       },
@@ -205,7 +207,14 @@
           "peter parker",
           "spider-man",
           "spiderman",
-          "iron spider"
+          "iron spider",
+          "peter",
+          "spidey",
+          "web-slinger",
+          "friendly neighborhood",
+          "brand new day",
+          "black suit",
+          "symbiote spider-man"
         ],
         "visual": "lean young man in form-fitting bright crimson-and-royal-blue webbed suit with expressive black-rimmed white lenses and crisp black chest spider"
       },
@@ -232,7 +241,8 @@
       "shang-chi": {
         "triggers": [
           "shang-chi",
-          "shang chi"
+          "shang chi",
+          "ten rings"
         ],
         "visual": "athletic young East-Asian martial artist in crimson-and-black dragon-scale combat tunic with ten glowing mystical blue-gold iron rings orbiting forearms"
       },
@@ -240,7 +250,9 @@
         "triggers": [
           "ms marvel",
           "ms. marvel",
-          "kamala khan"
+          "kamala khan",
+          "kamala",
+          "quantum bands"
         ],
         "visual": "South-Asian teenage heroine in royal-blue, crimson, and gold suit with golden lightning chest emblem, red scarf, glowing purple crystalline hard-light constructs"
       },
