@@ -1,0 +1,408 @@
+{
+  "id": "ep09_brand_new_day_ending",
+  "title": "Spider-Man: Brand New Day Ending, Hidden Details & Doomsday Connection",
+  "thumbnail_text": "PETER NEVER LEFT",
+  "thumbnail_prompt": "Ultra-dramatic close-up of Spider-Man in his crimson-and-blue webbed suit looking up toward a fractured sky on the right side of the frame with deep moody negative space on the left",
+  "description": "Uncover the hidden details in Spider-Man: Brand New Day and how its explosive post-credits scenes connect straight into Avengers: Doomsday. We break down Peter Parker's evolving powers, the telepathic threat, and what the December streaming wave means for Phase 6. Dive deep into the ultimate Marvel cinematic puzzle right here on F.A.N. Vault.",
+  "pinned_comment": "Do you think Peter Parker's newly evolved powers came from the telepathic villain or the incursions tearing apart the multiverse?",
+  "tags": [
+    "Spider-Man Brand New Day",
+    "Avengers Doomsday",
+    "MCU Phase 6",
+    "Spider-Man Ending Explained",
+    "Doctor Doom Post Credits",
+    "Tom Holland Spider-Man",
+    "Secret Wars Connection",
+    "FAN Vault"
+  ],
+  "hashtags": [
+    "#SpiderManBrandNewDay",
+    "#AvengersDoomsday",
+    "#MCU",
+    "#FANVault"
+  ],
+  "chapters": [
+    {
+      "id": "ch00_hook",
+      "title": "The Shattered Web",
+      "beats": [
+        {
+          "narration": "Spider-Man stands alone atop a rain-soaked Manhattan skyscraper as his red-and-blue webbed suit hums with a strange, glowing energy.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit standing alone on a rain-soaked Manhattan skyscraper rooftop at night, glowing blue energy pulsing across his gloves"
+          }
+        },
+        {
+          "narration": "Destin Daniel Cretton's blockbuster has shattered box office records, racing past five hundred million dollars faster than almost any film in history.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A cinematic wide shot of Spider-Man swinging past illuminated neon billboards in Times Square during a heavy downpour"
+          }
+        },
+        {
+          "narration": "Yet tucked away in its explosive final minutes lie hidden narrative clues that rewrite the entire trajectory of the Marvel Cinematic Universe.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit crouching on a dark gargoyle while gazing intently at a glowing temporal rift in the clouds"
+          }
+        },
+        {
+          "narration": "From cut Zendaya sequences to newly added post-credits scenes, this movie is hiding a massive Secret Wars tie-in in plain sight.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Close-up of Spider-Man removing his mask to reveal a determined expression on Peter Parker's face under dramatic amber street lighting"
+          }
+        },
+        {
+          "narration": "Peter Parker thought he was protecting New York City on his own, but a far greater cosmic predator was already watching him.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask and emerald cloak standing in deep shadow with a faint green metallic glow reflecting off his armor"
+          }
+        },
+        {
+          "narration": "As fans gear up for the Netflix streaming wave arriving this December twenty-ninth, every hidden detail demands a closer examination.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit firing a double web-line straight toward the camera lens in a dynamic motion shot"
+          }
+        },
+        {
+          "narration": "Today, we crack open the vault to reveal the exact comic origins and cinematic threads connecting Brand New Day to Avengers: Doomsday.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "An intricate cinematic view of Spider-Man swinging through a narrow urban alleyway with motion blur on the brick walls"
+          }
+        },
+        {
+          "narration": "Let's decode the ending that changes everything for Peter Parker.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit landing in a classic three-point superhero pose on asphalt with glowing streetlights behind him"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch01_evolution",
+      "title": "Evolution of the Spider",
+      "beats": [
+        {
+          "narration": "For the thirty-eighth installment in the Marvel Cinematic Universe, Peter Parker begins his journey entirely cut off from Stark tech and magical helpers.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Peter Parker wearing a plain hoodie and backpack walking down a crowded New York City sidewalk during daytime"
+          }
+        },
+        {
+          "narration": "Operating out of a modest apartment, Tom Holland portrays a hero weighed down by constant overworking and raw, grounded neighborhood battles.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Peter Parker sitting at a small wooden desk by a window in a modest apartment reviewing handwritten notes under a single desk lamp"
+          }
+        },
+        {
+          "narration": "Screenwriters Chris McKenna and Erik Sommers ground the narrative in personal struggle, forcing Peter to rely purely on his intrinsic abilities.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit nursing a bruised shoulder while leaning against a brick chimney at sunset"
+          }
+        },
+        {
+          "narration": "However, facing an intense new telepathic threat pushes Peter's biology past its absolute breaking point, triggering a massive physical evolution.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Close-up of Spider-Man in his crimson-and-blue webbed suit clutching his masked head as psychic ripples distort the air around him"
+          }
+        },
+        {
+          "narration": "In the comics, sudden power spikes of this magnitude often signal an external cosmic catalyst rather than a purely biological mutation.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Amazing Spider-Man Peter Parker power evolution glowing",
+            "wiki_page": "The Amazing Spider-Man",
+            "label": "MARVEL COMICS • THE AMAZING SPIDER-MAN",
+            "fallback_prompt": "Classic comic book panel of Spider-Man experiencing a glowing psychic power surge with dynamic ink lines"
+          }
+        },
+        {
+          "narration": "The telepathic adversary introduced in the film is not just probing Peter's mind, but testing the fragile dimensional walls holding reality together.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A menacing telepathic villain with glowing purple eyes standing amidst floating debris and crackling psychic energy"
+          }
+        },
+        {
+          "narration": "Fans online have debated the cut Zendaya sequences that would have further explored MJ's lingering subconscious connection to Peter.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Zendaya as MJ looking thoughtfully out a coffee shop window into a bustling New York City street"
+          }
+        },
+        {
+          "narration": "Leaving that emotional subplot on the cutting room floor emphasizes Peter's complete isolation as the climax approaches.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit sitting alone on the edge of a steel beam high above the Manhattan skyline at dusk"
+          }
+        },
+        {
+          "narration": "Jon Bernthal's intense guest appearances as the Punisher add an extra layer of gritty realism to Peter's brutal street-level reality.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "The Punisher wearing his tactical vest with the skull insignia standing in a dimly lit industrial warehouse"
+          }
+        },
+        {
+          "narration": "Alongside Florence Pugh's sharp tactical maneuvers and Mark Ruffalo's scientific oversight, Peter is fighting a war on multiple fronts.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Mark Ruffalo in a smart tweed jacket examining digital holographic schematics in a high-tech laboratory"
+          }
+        },
+        {
+          "narration": "Every punch thrown and every web shot fired leads directly into the catastrophic final confrontation.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit launching himself through the air with arms outstretched toward a glowing threat"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch02_credits",
+      "title": "History in the Credits",
+      "beats": [
+        {
+          "narration": "When Spider-Man: Brand New Day received its special re-release, Marvel Studios added two monumental post-credits scenes that made MCU history.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A cinematic dark movie theater interior with the silver screen glowing brightly at the front of the auditorium"
+          }
+        },
+        {
+          "narration": "The first sequence shifts focus away from the streets of New York, transporting viewers to a fractured dimensional void.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A swirling vortex of purple and blue cosmic energy tearing open across a star-filled expanse of deep space"
+          }
+        },
+        {
+          "narration": "There, Doctor Doom emerges in his iconic silver mask and emerald cloak, observing the multiverse's decay with chilling composure.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask and emerald cloak standing majestically on a floating metallic platform overlooking a ruined landscape"
+          }
+        },
+        {
+          "narration": "By directly integrating Doctor Doom into a solo Spider-Man project, Marvel bridges the gap between street-level heroism and cosmic annihilation.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask pointing a gauntleted hand forward as glowing energy sparks from his fingertips"
+          }
+        },
+        {
+          "narration": "The second re-release scene introduces a major X-Men villain lurking in the shadows, hinting at the massive crossover event waiting in Phase 6.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A powerful mutant villain standing inside a glowing containment chamber with crackling electrical arcs surrounding them"
+          }
+        },
+        {
+          "narration": "Comic historians immediately recognized the parallel to classic Secret Wars build-ups where disparate universes begin bleeding into one another.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Secret Wars Doctor Doom overlooking fractured universe Marvel Comics",
+            "wiki_page": "Secret Wars (2015)",
+            "label": "MARVEL COMICS • SECRET WARS",
+            "fallback_prompt": "Classic comic book panel of Doctor Doom standing before a shattered multi-colored dimensional mirror"
+          }
+        },
+        {
+          "narration": "Andrew Garfield recently offered high praise for the film in his official review, fueling fan speculation about future multiversal reunions.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Andrew Garfield smiling warmly during a professional interview sitting in a comfortable armchair"
+          }
+        },
+        {
+          "narration": "Garfield's endorsement highlights how deeply connected the modern Spider-Man legacy is across different cinematic generations.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in a classic red-and-blue suit swinging gracefully past the tip of the Chrysler Building under a golden morning sky"
+          }
+        },
+        {
+          "narration": "These post-credits additions prove that Peter Parker's solitary struggle in Brand New Day is merely the spark before a global wildfire.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit standing on a rooftop watching distant red warning sirens flash across the city"
+          }
+        },
+        {
+          "narration": "The villains aren't just targeting Spider-Man; they are weaponizing his unique psychic footprint to breach the entire multiverse.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A giant translucent holographic map of New York City displaying glowing red anomaly zones across Manhattan"
+          }
+        },
+        {
+          "narration": "As the December twenty-ninth Netflix streaming wave approaches, millions of viewers will dissect these scenes frame by frame.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A glowing television screen casting warm cinematic light across a dark modern living room interior"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch03_doomsday",
+      "title": "Road to Doomsday",
+      "beats": [
+        {
+          "narration": "The timeline connecting Spider-Man: Brand New Day to Avengers: Doomsday is tightly wound, with both films tying for box office milestones.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A cinematic calendar graphic showing overlapping futuristic dates with glowing gold numbers against a dark backdrop"
+          }
+        },
+        {
+          "narration": "Reaching five hundred million dollars at the U.S. box office at lightning speed proves that audiences are fully invested in Phase 6.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A bustling movie theater ticket lobby filled with excited fans waiting by large promotional movie posters"
+          }
+        },
+        {
+          "narration": "When Peter Parker's streaming wave hits Netflix, viewers will notice subtle background easter eggs pointing toward the incursions.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Close-up of a digital news tablet displaying breaking headlines about mysterious atmospheric anomalies over the Atlantic Ocean"
+          }
+        },
+        {
+          "narration": "In the comics, Brand New Day was an era defined by altered memories, hidden magic, and a world forgetting who Peter Parker truly is.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Spider-Man Brand New Day Peter Parker comic cover art",
+            "wiki_page": "Spider-Man: Brand New Day",
+            "label": "MARVEL COMICS • BRAND NEW DAY",
+            "fallback_prompt": "Classic comic book cover featuring Spider-Man surrounded by floating memories and magical runes"
+          }
+        },
+        {
+          "narration": "The MCU adaptation takes that thematic amnesia and scales it up to a universal level, where reality itself is being rewritten.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit looking at his hands as they temporarily flicker with translucent energy"
+          }
+        },
+        {
+          "narration": "Doctor Doom's presence in the post-credits scenes confirms he is harvesting the residual energy left behind by Peter's psychic battles.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask and emerald cloak manipulating glowing green data streams with his armored hands"
+          }
+        },
+        {
+          "narration": "Every time Spider-Man pushes his evolving powers to the limit, he inadvertently acts as a beacon across the multiverse.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit launching a powerful web blast straight up into the night sky toward a shimmering tear"
+          }
+        },
+        {
+          "narration": "ScreenRant and Comic Book Resources rankings place Phase 6 projects at the absolute forefront of modern superhero storytelling.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A cinematic wide shot of the New York City skyline at twilight with dramatic purple clouds rolling overhead"
+          }
+        },
+        {
+          "narration": "With Destin Daniel Cretton steering the narrative ship, the transition from street-level grit to cosmic warfare feels seamless.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit standing resolute on a high ledge overlooking a panoramic view of Manhattan"
+          }
+        },
+        {
+          "narration": "The pieces are all on the board, and Peter Parker remains the vital linchpin holding the MCU together.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Close-up of Spider-Man's masked face with white eye lenses reflecting the glowing skyline of New York City"
+          }
+        },
+        {
+          "narration": "Avengers: Doomsday is coming, and it all traces back to a web-slinger fighting alone in New York.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit swinging boldly away from the camera into a brilliant golden sunrise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch04_theory",
+      "title": "The Ultimate Incursion",
+      "beats": [
+        {
+          "narration": "Here is our core theory on how Spider-Man: Brand New Day sets up the ultimate climax for Avengers: Doomsday.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit crouching on a high spire while examining a glowing temporal anomaly in the distance"
+          }
+        },
+        {
+          "narration": "We propose that Peter Parker's evolved telepathic resistance wasn't just a random mutation, but an immune response to Doctor Doom's incursions.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Close-up of Spider-Man in his crimson-and-blue webbed suit with psychic ripples glowing softly around his temples"
+          }
+        },
+        {
+          "narration": "As Doctor Doom collapses alternate timelines together, New York City serves as the anchor point where the multiverse begins to bleed.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask and emerald cloak standing before a massive glowing portal showing fractured alternate realities"
+          }
+        },
+        {
+          "narration": "When the December twenty-ninth Netflix streaming wave brings millions of new viewers into the fold, these hidden clues will spark global theories.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit swinging through a deep urban canyon under a dramatic violet sky"
+          }
+        },
+        {
+          "narration": "Do you believe Peter Parker's new powers will be enough to stop Doctor Doom, or is the web-slinger walking straight into a trap?",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit standing firmly on a rooftop with fists clenched and ready for battle"
+          }
+        },
+        {
+          "narration": "Drop your absolute boldest predictions in the comments below and let's debate the future of the Marvel Cinematic Universe.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit looking directly toward the camera with determined white eye lenses"
+          }
+        },
+        {
+          "narration": "For more daily deep dives into the biggest cinematic secrets, make sure to hit that subscribe button right here on F.A.N. Vault.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit launching a dramatic web-line straight across a gorgeous golden sunset"
+          }
+        },
+        {
+          "narration": "Thanks for watching, stay vigilant, and we will see you in the next vault briefing.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Spider-Man in his crimson-and-blue webbed suit soaring gracefully through the open air above the Manhattan skyline"
+          }
+        }
+      ]
+    }
+  ]
+}
