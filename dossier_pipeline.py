@@ -456,7 +456,8 @@ RULES (STRICT):
    - Chapter 4 (30%): A sharp theory payoff + topic-specific comment-bait question + tight subscribe CTA to '{SERIES_NAME}' on {CHANNEL_NAME}.
 2. HIGH-RETENTION OPENING HOOK + FAST VISUAL PACING (42-48 TOTAL BEATS):
    - Chapter 0 (Cold Hook, 8-9 SHORT punchy beats, 14-20 words per beat so visuals cut every 4-5 seconds!):
-     * Beat 1 MUST deliver an unforgettable visual + jaw-dropping claim in the very first 3 seconds (ZERO greeting or intro).
+     * Beat 1 MUST deliver an unforgettable visual + jaw-dropping claim in the very first 3 seconds.
+     * ZERO CHANNEL INTRO IN CHAPTER 0: NEVER say 'Welcome back to F.A.N. Vault', 'Welcome to Fans Assemble Network', or any greeting anywhere in the first 45 seconds (all of Chapter 0). Stay 100% inside the story hook and save channel branding for Chapter 4.
      * Stack 4 hook layers: Bold Claim + Specific Number + Verifiable Canon Proof + Clear Mystery Payoff promise.
    - Chapters 1-4 (10-12 beats per chapter, 26-36 words per beat so visuals cut every 6-9 seconds, total ~1,350-1,500 words so video exceeds 8:30):
      * Every chapter closes the previous chapter's question while immediately opening a deeper mystery.
@@ -476,6 +477,7 @@ Return STRICT JSON:
   "thumbnail_text": "{queue_item.get('thumbnail_text') or '2-4 ALL-CAPS WORDS'}",
   "thumbnail_prompt": "Ultra-dramatic wide hero shot with subject on right and dark moody space on left",
   "description": "3-sentence SEO curiosity summary",
+    "pinned_comment": "1-sentence A-vs-B debate question to spark early comments",
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7", "tag8"],
   "hashtags": ["#Tag1", "#Tag2", "#Tag3", "#Tag4"],
   "chapters": [
@@ -528,6 +530,8 @@ Return STRICT JSON:
                         repaired = _re.sub(r",(\s*[}\]])", r"\1", raw_text)
                         ep_data = _parse_json_response(repaired)
                     if len(ep_data.get("chapters", [])) >= 4:
+                        global _ACTIVE_PINNED_COMMENT
+                        _ACTIVE_PINNED_COMMENT = str(ep_data.get("pinned_comment", "")).strip()
                         print(f"[SCRIPT OK] Generated beat-synced script via {model}", flush=True)
                         return ep_data
                     last_err = f"{model}: fewer than 4 chapters returned"
@@ -1008,6 +1012,7 @@ def _sanitize_flagged_prompt(prompt):
 # === FLUX_NO_TEXT_SANITIZER & CHARACTER_BIBLE_V1 ===
 _CHAR_BIBLE_CACHE = None
 _ACTIVE_EPISODE_CONTEXT = ""
+_ACTIVE_PINNED_COMMENT = ""
 _PUBLISH_AT_ET = os.getenv("PUBLISH_AT_ET", "").strip()
 
 _UNIVERSE_SCAN_ORDER = [
@@ -2133,6 +2138,15 @@ def upload_to_youtube(mp4_path, thumb_jpg, title, description, tags, privacy="un
         except Exception as te:
             print(f"[YOUTUBE WARN] Thumbnail upload skipped: {te}", flush=True)
 
+    if _ACTIVE_PINNED_COMMENT:
+        try:
+            yt.commentThreads().insert(
+                part="snippet",
+                body={"snippet": {"videoId": vid, "topLevelComment": {"snippet": {"textOriginal": _ACTIVE_PINNED_COMMENT}}}},
+            ).execute()
+            print(f"  [YOUTUBE COMMENT POSTED] Pin in Studio: {_ACTIVE_PINNED_COMMENT}", flush=True)
+        except Exception as ce:
+            print(f"  [PIN THIS COMMENT IN STUDIO] {_ACTIVE_PINNED_COMMENT} (auto-post skipped: {ce})", flush=True)
     return vid
 
 
