@@ -429,7 +429,8 @@ def _fetch_live_grounding_notes(title: str, franchise: str) -> str:
     # Zero-cost Wikipedia + Google News RSS grounding so Gemini anchors every episode in real verified facts & dates
     import urllib.parse
     import xml.etree.ElementTree as ET
-    today_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
+    from datetime import datetime as _dt, timezone as _tz
+    today_str = _dt.now(_tz.utc).strftime("%B %d, %Y")
     notes = [f"TODAY'S DATE (UTC): {today_str}."]
 
     core_subject = re.split(r"\b(?:Ending|Explained|Hidden|Book Lore|Complete Lore|Lore|Canon|Breakdown|Deep Dive|vs\.?|&)\b", title, maxsplit=1, flags=re.IGNORECASE)[0]
