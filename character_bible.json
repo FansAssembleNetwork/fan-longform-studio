@@ -37,8 +37,8 @@
       "psylocke",
       "magik"
     ],
-    "style_lock": "IMAX 16:9 theatrical live-action superhero cinema still, realistic textured superhero costumes and period-accurate attire, 35mm film grain, dramatic volumetric lighting",
-    "guardrails": "authentic live-action Marvel cinema costumes, tailored textured tactical fabric and distinct individual hero silhouettes",
+    "style_lock": "IMAX 16:9 theatrical live-action cinema still, 35mm film grain, dramatic volumetric lighting",
+    "guardrails": "faithful character proportions, naturalistic wardrobe textures, grounded cinematic realism",
     "characters": {
       "god emperor doom": {
         "triggers": [

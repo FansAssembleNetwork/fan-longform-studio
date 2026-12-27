@@ -426,29 +426,58 @@ def normalize_chapter_beats(chapter):
 
 
 def _fetch_live_grounding_notes(title: str, franchise: str) -> str:
-    """Zero-cost Google News RSS lookup so Gemini anchors recent releases in verified facts & real dates."""
+    # Zero-cost Wikipedia + Google News RSS grounding so Gemini anchors every episode in real verified facts & dates
     import urllib.parse
     import xml.etree.ElementTree as ET
     today_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
     notes = [f"TODAY'S DATE (UTC): {today_str}."]
+
+    core_subject = re.split(r"\b(?:Ending|Explained|Hidden|Book Lore|Complete Lore|Lore|Canon|Breakdown|Deep Dive|vs\.?|&)\b", title, maxsplit=1, flags=re.IGNORECASE)[0]
+    core_subject = core_subject.strip(" :-|\u2014\u2013")
     try:
-        q_clean = re.sub(r"[:|&\u2014\u2013-]+", " ", f"{title} {franchise}").strip()
-        q_words = " ".join(q_clean.split()[:9])
-        rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q_words)}&hl=en-US&gl=US&ceid=US:en"
-        r = requests.get(rss_url, headers=HTTP_HEADERS, timeout=10)
-        if r.status_code == 200 and r.text:
-            root = ET.fromstring(r.text)
-            headlines = []
-            for item in root.findall(".//item")[:6]:
-                ht = (item.findtext("title") or "").strip()
-                hp = (item.findtext("pubDate") or "").strip()[:16]
-                if ht:
-                    headlines.append(f"- [{hp}] {ht}")
-            if headlines:
-                notes.append("RECENT VERIFIED HEADLINES (ground dates/facts here; never contradict or invent fake scenes):")
-                notes.extend(headlines)
+        if core_subject:
+            ws = requests.get(
+                "https://en.wikipedia.org/w/api.php",
+                headers=HTTP_HEADERS,
+                params={"action": "opensearch", "search": core_subject, "limit": 2, "format": "json"},
+                timeout=8,
+            )
+            if ws.status_code == 200:
+                hits = ws.json()[1] if len(ws.json()) > 1 else []
+                for h_title in hits[:1]:
+                    sum_r = requests.get(
+                        f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(h_title.replace(' ', '_'))}",
+                        headers=HTTP_HEADERS,
+                        timeout=8,
+                    )
+                    if sum_r.status_code == 200:
+                        ext = (sum_r.json().get("extract") or "").strip()
+                        if ext:
+                            notes.append(f"VERIFIED WIKIPEDIA CONTEXT ({h_title}): {ext[:900]}")
     except Exception as e:
-        print(f"  [GROUNDING WARN] Live RSS skipped: {e}", flush=True)
+        print(f"  [GROUNDING WARN] Wiki lookup skipped: {e}", flush=True)
+
+    queries = [f"{core_subject or title} {franchise}", f"{core_subject or title} ending OR post credits OR extended"]
+    seen_h, headlines = set(), []
+    for q_raw in queries:
+        try:
+            q_clean = re.sub(r"[:|&\u2014\u2013-]+", " ", q_raw).strip()
+            q_words = " ".join(q_clean.split()[:10])
+            rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q_words)}&hl=en-US&gl=US&ceid=US:en"
+            r = requests.get(rss_url, headers=HTTP_HEADERS, timeout=10)
+            if r.status_code == 200 and r.text:
+                root = ET.fromstring(r.text)
+                for item in root.findall(".//item")[:5]:
+                    ht = (item.findtext("title") or "").strip()
+                    hp = (item.findtext("pubDate") or "").strip()[:16]
+                    if ht and ht not in seen_h:
+                        seen_h.add(ht)
+                        headlines.append(f"- [{hp}] {ht}")
+        except Exception as e:
+            print(f"  [GROUNDING WARN] Live RSS skipped: {e}", flush=True)
+    if headlines:
+        notes.append("RECENT VERIFIED NEWS HEADLINES (ground dates, releases & canon facts here; NEVER invent fake scenes or fake runtimes):")
+        notes.extend(headlines[:8])
     return "\n".join(notes)
 
 
@@ -1204,21 +1233,21 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
     ukey, style_lock, guardrails, char_locks = enrich_flux_prompt_with_bible(clean_scene, str(out_jpg))
     no_text_tail = "single unified full-bleed 16:9 widescreen cinema frame, one continuous camera perspective, pure wordless visual frame, blank unlabelled surfaces"
 
+    _pure_vis = [re.sub(r"^[^(]+\((.*)\)$", r"\1", c).strip() for c in char_locks] if char_locks else []
     orig_parts = [style_lock, clean_scene.strip().rstrip(".")]
-    if char_locks:
-        orig_parts.append("Accurate character appearances: " + "; ".join(char_locks))
-    if guardrails:
-        orig_parts.append(guardrails)
+    if _pure_vis:
+        orig_parts.append("Subject visual design: " + "; ".join(_pure_vis))
+        if guardrails:
+            orig_parts.append(guardrails)
     orig_parts.append(no_text_tail)
     clean_orig = ". ".join(orig_parts)
 
     safe_scene = _sanitize_flagged_prompt(clean_scene).strip().rstrip(".")
     safe_parts = [style_lock, safe_scene]
-    if char_locks:
-        _pure_vis = [re.sub(r"^[^(]+\((.*)\)$", r"\1", c).strip() for c in char_locks]
-        safe_parts.append("Character costume details: " + "; ".join(_pure_vis))
-    if guardrails:
-        safe_parts.append(guardrails)
+    if _pure_vis:
+        safe_parts.append("Subject visual design: " + "; ".join(_pure_vis))
+        if guardrails:
+            safe_parts.append(guardrails)
     safe_parts.append(no_text_tail)
     clean_safe = ". ".join(safe_parts)
 
@@ -1234,6 +1263,17 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
             if not b64:
                 return False
             img_bytes = base64.b64decode(b64)
+        try:
+            from io import BytesIO
+            _im = Image.open(BytesIO(img_bytes)).convert("L").resize((128, 72))
+            _px = _im.load()
+            _seam_diff = sum(abs(_px[63, y] - _px[64, y]) for y in range(72)) / 72.0
+            _ctrl_diff = sum(abs(_px[48, y] - _px[49, y]) + abs(_px[78, y] - _px[79, y]) for y in range(72)) / 144.0
+            if _seam_diff > max(42.0, _ctrl_diff * 3.8):
+                print(f"  [FLUX SPLIT REJECT] 2-panel seam detected (seam={_seam_diff:.1f}, ctrl={_ctrl_diff:.1f}); retrying...", flush=True)
+                return False
+        except Exception:
+            pass
         out_jpg.parent.mkdir(parents=True, exist_ok=True)
         out_jpg.write_bytes(img_bytes)
         return True
@@ -2213,6 +2253,7 @@ def main():
     parser.add_argument("--episode-id", default="")
     parser.add_argument("--privacy", default="unlisted", choices=["unlisted", "public", "private"])
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--regen", action="store_true", help="Ignore cached episode.json and regenerate fresh script")
     parser.add_argument("--init-sheet-only", action="store_true")
     parser.add_argument("--publish-at-et", default=os.getenv("PUBLISH_AT_ET", "").strip())
     args = parser.parse_args()
@@ -2271,9 +2312,11 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
 
     prebuilt = Path("episodes") / ep_id / "episode.json"
-    if prebuilt.exists():
+    if prebuilt.exists() and not (args.regen or os.getenv("FORCE_REGEN", "").strip().lower() in ("1", "true", "yes")):
         print(f"[STAGE 1] Using prebuilt script: {prebuilt}", flush=True)
         ep_data = json.loads(prebuilt.read_text(encoding="utf-8"))
+        for _ci, _ch in enumerate(ep_data.get("chapters") or []):
+            _ch["title"] = _sanitize_chapter_title(_ch.get("title", ""), _ci)
     else:
         print(f"[STAGE 1] Auto-scripting beat-synced {SERIES_NAME} episode via Gemini...", flush=True)
         ep_data = generate_episode_script(target)
