@@ -431,58 +431,92 @@ def normalize_chapter_beats(chapter):
 
 
 def _fetch_live_grounding_notes(title: str, franchise: str) -> str:
-    # Zero-cost Wikipedia + Google News RSS grounding so Gemini anchors every episode in real verified facts & dates
+    """Zero-cost Wikipedia full Plot + Google News RSS grounding so Gemini writes real canon breakdowns, not box-office fluff."""
     import urllib.parse
     import xml.etree.ElementTree as ET
     from datetime import datetime as _dt, timezone as _tz
+
     today_str = _dt.now(_tz.utc).strftime("%B %d, %Y")
     notes = [f"TODAY'S DATE (UTC): {today_str}."]
 
-    core_subject = re.split(r"\b(?:Ending|Explained|Hidden|Book Lore|Complete Lore|Lore|Canon|Breakdown|Deep Dive|vs\.?|&)\b", title, maxsplit=1, flags=re.IGNORECASE)[0]
-    core_subject = core_subject.strip(" :-|\u2014\u2013")
+    core_subject = re.split(
+        r"\b(?:Ending|Explained|Hidden|Book Lore|Complete Lore|Lore|Canon|Breakdown|Deep Dive|vs\.?|&)\b",
+        title,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0].strip(" :-|—–")
+
+    # 1. Fetch FULL Wikipedia plain-text extract (Intro + Plot + Release/Extended) via MediaWiki Action API
     try:
         if core_subject:
             ws = requests.get(
                 "https://en.wikipedia.org/w/api.php",
                 headers=HTTP_HEADERS,
-                params={"action": "opensearch", "search": core_subject, "limit": 2, "format": "json"},
-                timeout=8,
+                params={"action": "opensearch", "search": core_subject, "limit": 3, "format": "json"},
+                timeout=10,
             )
-            if ws.status_code == 200:
-                hits = ws.json()[1] if len(ws.json()) > 1 else []
-                for h_title in hits[:1]:
-                    sum_r = requests.get(
-                        f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(h_title.replace(' ', '_'))}",
-                        headers=HTTP_HEADERS,
-                        timeout=8,
-                    )
-                    if sum_r.status_code == 200:
-                        ext = (sum_r.json().get("extract") or "").strip()
-                        if ext:
-                            notes.append(f"VERIFIED WIKIPEDIA CONTEXT ({h_title}): {ext[:900]}")
+            hits = ws.json()[1] if (ws.status_code == 200 and len(ws.json()) > 1) else []
+            for h_title in hits[:1]:
+                ex_r = requests.get(
+                    "https://en.wikipedia.org/w/api.php",
+                    headers=HTTP_HEADERS,
+                    params={
+                        "action": "query",
+                        "prop": "extracts",
+                        "explaintext": 1,
+                        "redirects": 1,
+                        "titles": h_title,
+                        "format": "json",
+                    },
+                    timeout=12,
+                )
+                if ex_r.status_code == 200:
+                    pages = (ex_r.json().get("query") or {}).get("pages") or {}
+                    full_txt = next((p.get("extract", "") for p in pages.values() if p.get("extract")), "")
+                    if full_txt:
+                        intro = full_txt.split("== ", 1)[0].strip()[:800]
+                        plot_m = re.search(
+                            r"==\s*(?:Plot|Premise|Synopsis|Story|Summary)\s*==\s*(.*?)(?:\n==\s*[^=]|\Z)",
+                            full_txt,
+                            flags=re.IGNORECASE | re.DOTALL,
+                        )
+                        if intro:
+                            notes.append(f"VERIFIED WIKIPEDIA INTRO ({h_title}): {intro}")
+                        if plot_m and plot_m.group(1).strip():
+                            notes.append(f"VERIFIED WIKIPEDIA PLOT ({h_title}): {plot_m.group(1).strip()[:3200]}")
+                        rel_m = re.search(
+                            r"==\s*(?:Release|Home media|Extended|Post-credits|Future)\s*==\s*(.*?)(?:\n==\s*[^=]|\Z)",
+                            full_txt,
+                            flags=re.IGNORECASE | re.DOTALL,
+                        )
+                        if rel_m and rel_m.group(1).strip():
+                            notes.append(f"VERIFIED RELEASE / EXTENDED CONTEXT: {rel_m.group(1).strip()[:900]}")
     except Exception as e:
-        print(f"  [GROUNDING WARN] Wiki lookup skipped: {e}", flush=True)
+        print(f"  [GROUNDING WARN] Wiki full-plot lookup skipped: {e}", flush=True)
 
-    queries = [f"{core_subject or title} {franchise}", f"{core_subject or title} ending OR post credits OR extended"]
+    # 2. Fetch live Google News RSS targeting plot/ending/post-credits/lore (excluding box office & reviews)
+    queries = [
+        f'{core_subject or title} ending OR "post credits" OR "extended" -box-office -review',
+        f'{core_subject or title} {franchise} canon OR lore OR cameo -box-office -review',
+    ]
     seen_h, headlines = set(), []
     for q_raw in queries:
         try:
-            q_clean = re.sub(r"[:|&\u2014\u2013-]+", " ", q_raw).strip()
-            q_words = " ".join(q_clean.split()[:10])
-            rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q_words)}&hl=en-US&gl=US&ceid=US:en"
+            q_clean = re.sub(r"[:|&—–]+", " ", q_raw).strip()
+            rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q_clean)}&hl=en-US&gl=US&ceid=US:en"
             r = requests.get(rss_url, headers=HTTP_HEADERS, timeout=10)
             if r.status_code == 200 and r.text:
                 root = ET.fromstring(r.text)
                 for item in root.findall(".//item")[:5]:
                     ht = (item.findtext("title") or "").strip()
                     hp = (item.findtext("pubDate") or "").strip()[:16]
-                    if ht and ht not in seen_h:
+                    if ht and ht not in seen_h and not re.search(r"\b(box office|million|billion|rotten tomatoes|ranked|ranking|review)\b", ht, flags=re.IGNORECASE):
                         seen_h.add(ht)
                         headlines.append(f"- [{hp}] {ht}")
         except Exception as e:
             print(f"  [GROUNDING WARN] Live RSS skipped: {e}", flush=True)
     if headlines:
-        notes.append("RECENT VERIFIED NEWS HEADLINES (ground dates, releases & canon facts here; NEVER invent fake scenes or fake runtimes):")
+        notes.append("RECENT LORE & ENDING HEADLINES (use only for real scene/date verification; NEVER quote outlet names or box office):")
         notes.extend(headlines[:8])
     return "\n".join(notes)
 
@@ -535,6 +569,8 @@ RULES (STRICT):
    - Chapters 0-3 (70%): Deep, searchable comic/book/film canon lore answering what fans are actively searching for.
    - Chapter 4 (30%): A sharp theory payoff + topic-specific comment-bait question + tight subscribe CTA to '{SERIES_NAME}' on {CHANNEL_NAME} (say 'daily deep dives', NEVER 'every single week').
    - STRICT FACTUAL ACCURACY & REAL-DATE TENSE: Check TODAY'S DATE above! Refer to upcoming dates in future tense and past releases in present/past tense. NEVER fabricate fake dollar amounts, fake extra runtimes (e.g. '72 minutes of post-credits'), fake interactive features, fake post-credits scenes, or fake comic issue plots. Cite ONLY real verified movie/comic facts and explicitly frame unconfirmed ideas as theories.
+   - ZERO TRADE-NEWS OR BOX-OFFICE FILLER (CRITICAL): NEVER mention box office totals ($500M, records, tickets), Rotten Tomatoes, Screen Rant, Comic Book Resources, IGN, Variety, director/screenwriter praise, or celebrity interviews/reviews. Stay 100% inside the story, actual on-screen scenes, verified post-credits details, and deep comic/book canon.
+   - MANDATORY 40%+ REAL VISUAL MIX & ZERO AI CELEBRITIES: Tag AT LEAST 16-20 beats (roughly 40%-45% of all beats, including Beat 2 and every beat referencing real unmasked actors or famous comic issues) with `"mode": "comic"` using clean searchable `comic_query` strings (exact film title or exact comic title + `#issue`). NEVER write AI prompts depicting real unmasked actors (e.g., Zendaya, Andrew Garfield, Mark Ruffalo, Florence Pugh) or movie/TV screens—use real stills for actors and pure masked/environmental cinema frames for AI beats.
    - CLEAN DOCUMENTARY CHAPTER TITLES: Every chapter `title` MUST be an atmospheric in-universe heading (3-6 words, e.g. 'The Sanctum Warning'). NEVER put 'Cold Hook', 'Call to Action', 'CTA', 'Outro', or 'Subscribe' in any chapter title.
 2. HIGH-RETENTION OPENING HOOK + FAST VISUAL PACING (42-48 TOTAL BEATS):
    - Chapter 0 (Cold Hook, 8-9 SHORT punchy beats, 14-20 words per beat so visuals cut every 4-5 seconds!):
@@ -1196,7 +1232,7 @@ def enrich_flux_prompt_with_bible(raw_prompt: str, out_jpg="") -> tuple:
             grp = cdata.get("group") or ck
             for trig in cdata.get("triggers", []):
                 items.append((trig, ck, grp, cdata["visual"]))
-        items.sort(key=lambda x: len(x[0]), reverse=True)
+        items.sort(key=lambda x: (1 if x[1] != "peter parker" else 0, len(x[0])), reverse=True)
         for trig, ck, grp, vis in items:
             if ck in used_chars or grp in used_groups or len(matched_visuals) >= 2:
                 continue
@@ -1249,7 +1285,7 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}"}
     clean_scene = sanitize_flux_visual_prompt(prompt)
     clean_scene = re.sub(
-        r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing|tablet|monitor|screen|display|terminal|laptop|computer|smartphone|phone|hud|interface|dossier|clipboard|document|blueprint|readout|console|dashboard|radar|chart)\b",
+        r"\b(title\s*card|end\s*card|movie\s*poster|comic\s*cover|youtube\s*screen|subscribe\s*button|comment\s*section|newspaper|headline|billboard|neon\s*sign|street\s*sign|banner|lettering|typography|watermark|credits|logo|text|words|letters|writing|tablet|monitor|screen|display|terminal|laptop|computer|smartphone|phone|hud|interface|dossier|clipboard|document|blueprint|readout|console|dashboard|radar|chart|hologram\w*|holographic|projection|projector|cinema\s*screen|movie\s*screen|tv\s*screen|poster\w*|magazine\w*|tabloid\w*|placard\w*|marquee|numbers?|digits?|infographic|timeline\s*graphic)\b",
         "dramatic atmospheric energy glow",
         clean_scene,
         flags=re.IGNORECASE,
@@ -2450,9 +2486,9 @@ def main():
 
             jpg_p = scenes_dir / f"{b_tag}.jpg"
             src_kind = "cached"
-            if not bool(target.get("use_comics", True)) and isinstance(beat.get("visual"), dict) and beat["visual"].get("mode") == "ai":
+            if isinstance(beat.get("visual"), dict) and beat["visual"].get("mode") == "ai":
                     # Connect ~1/3 of non-comic beats (including Beat 1) to real franchise stills matching the spoken narration
-                    if (ch_idx == 0 and b_i == 1) or (b_i in (1, 4)):
+                    if (ch_idx == 0 and b_i in (1, 4)) or (ch_idx > 0 and b_i in (1, 4, 7)):
                         narr_txt = beat.get("narration", "")
                         # Extract Proper-Noun character/place entities (e.g., "Paul Atreides", "Arrakis", "Chani", "Bene Gesserit")
                         ents = re.findall(r"\b[A-Z][a-z]+(?:\s+(?:II|III|IV|of\s+[A-Z][a-z]+|[A-Z][a-z]+)){0,2}\b", narr_txt)
@@ -2461,7 +2497,7 @@ def main():
                         if picked:
                             beat["visual"] = {
                                 "mode": "comic",
-                                "comic_query": f"{picked} {uni_prof['display']} movie still",
+                                "comic_query": f"{picked}" if bool(target.get("use_comics", True)) else f"{picked} {uni_prof['display']}",
                                 "wiki_page": picked,
                                 "label": f"{uni_prof['display'].upper()} • {picked.upper()}",
                                 "fallback_prompt": beat["visual"].get("prompt", ""),

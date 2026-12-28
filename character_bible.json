@@ -204,19 +204,16 @@
       },
       "spider-man mcu": {
         "triggers": [
-          "peter parker",
           "spider-man",
           "spiderman",
-          "iron spider",
-          "peter",
           "spidey",
           "web-slinger",
-          "friendly neighborhood",
-          "brand new day",
-          "black suit",
-          "symbiote spider-man"
+          "iron spider",
+          "symbiote spider-man",
+          "friendly neighborhood spider-man"
         ],
-        "visual": "lean young man in form-fitting bright crimson-and-royal-blue webbed suit with expressive black-rimmed white lenses and crisp black chest spider"
+        "visual": "fully masked athletic hero wearing a complete crimson-and-royal-blue webbed fabric mask covering the entire head with opaque white angular eye lenses, matching webbed suit, and black chest spider emblem",
+        "group": "spiderman_mcu"
       },
       "winter soldier": {
         "triggers": [
@@ -656,6 +653,13 @@
           "illyana rasputin"
         ],
         "visual": "fierce platinum-blonde mutant sorceress with bangs in dark black-and-yellow tactical suit with gleaming silver armored left arm wielding a colossal glowing golden Soulsword"
+      },
+      "peter parker": {
+        "group": "spiderman_mcu",
+        "triggers": [
+          "peter parker"
+        ],
+        "visual": "lean young brown-haired man in casual worn jacket and hoodie in ordinary New York civilian streetwear, bare natural face in moody cinematic lighting"
       }
     }
   },
