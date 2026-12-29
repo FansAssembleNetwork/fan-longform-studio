@@ -39,6 +39,7 @@ CF_FLUX2_MODEL = os.getenv("CF_FLUX2_MODEL", "@cf/black-forest-labs/flux-2-klein
 CF_FLUX1_MODEL = os.getenv("CF_FLUX1_MODEL", "@cf/black-forest-labs/flux-1-schnell").strip()
 
 COMICVINE_API_KEY = os.getenv("COMICVINE_API_KEY", "").strip()
+TMDB_API_KEY = os.getenv("TMDB_API_KEY", "").strip()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODELS = [
     m.strip()
@@ -1390,7 +1391,8 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
 
 def _fetch_from_tmdb_still(query, used_urls):
     # Fetch high-res 16:9 movie/TV backdrop from TMDB when TMDB_API_KEY is configured
-    if not TMDB_API_KEY or not query:
+    tmdb_key = (globals().get("TMDB_API_KEY") or os.getenv("TMDB_API_KEY", "")).strip()
+    if not tmdb_key or not query:
         return None, ""
     try:
         q_clean = re.sub(r"\b(movie still|comic|comics|panel|cover|marvel|dc|mcu|dcu|explained|ending)\b", "", query, flags=re.IGNORECASE)
