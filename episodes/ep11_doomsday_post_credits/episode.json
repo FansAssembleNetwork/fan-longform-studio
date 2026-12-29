@@ -1,0 +1,408 @@
+{
+  "id": "ep11_doomsday_post_credits",
+  "title": "Avengers: Doomsday Ending & Post-Credits Deep Dive: Every Clue to Secret Wars",
+  "thumbnail_text": "DOOM'S FATAL FLAW",
+  "thumbnail_prompt": "Doctor Doom in his silver mask and emerald cloak standing on the fractured surface of a ruined world with dark moody negative space on the left",
+  "description": "Uncover every hidden clue tucked inside the explosive conclusion and post-credits sequences of Avengers: Doomsday. Analyze Doctor Doom's master plan, the stolen World Heart, and the direct path toward Secret Wars. Join our deep-dive analysis into the ultimate multiversal collapse.",
+  "pinned_comment": "Do you think Doctor Doom genuinely believes he is saving the multiverse, or is he simply building his own empire on the ashes of Earth?",
+  "tags": [
+    "Avengers Doomsday",
+    "Secret Wars",
+    "Doctor Doom",
+    "Marvel Cinematic Universe",
+    "FAN Vault",
+    "Post Credits Scene",
+    "Multiverse Saga",
+    "Marvel Studios"
+  ],
+  "hashtags": [
+    "#AvengersDoomsday",
+    "#SecretWars",
+    "#DoctorDoom",
+    "#FANVault"
+  ],
+  "chapters": [
+    {
+      "id": "ch00_hook",
+      "title": "The Collapsing Multiverse",
+      "beats": [
+        {
+          "narration": "The multiverse did not merely shatter; it was deliberately dismantled piece by piece.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Secret Wars 2015 #1",
+            "wiki_page": "Secret Wars (2015)",
+            "label": "MARVEL COMICS • SECRET WARS (2015)",
+            "fallback_prompt": "Detailed comic style shot of multiversal realities colliding and fracturing in deep space"
+          }
+        },
+        {
+          "narration": "With the World Heart ripped from Yggdrasil, reality itself collapsed inward.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic IMAX shot of a glowing cosmic tree fading into dark ethereal tendrils across a starry abyss"
+          }
+        },
+        {
+          "narration": "Victor von Doom claimed ultimate leverage over every remaining timeline.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask and emerald cloak holding a pulsing core of raw energy in a dark stone fortress"
+          }
+        },
+        {
+          "narration": "Steve Rogers and Thor uncovered the brutal truth at the end of time.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Steve Rogers in his worn tactical uniform standing beside Thor holding Stormbreaker in a ruined cosmic landscape"
+          }
+        },
+        {
+          "narration": "Earth 10005 burned as Sentinel units obliterated the final mutant strongholds.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Giant robotic Sentinels descending through fiery orange skies above a desolate mutant wasteland"
+          }
+        },
+        {
+          "narration": "Scott Lang sacrificed everything to destroy the plasma cannon on Earth 828.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Massive futuristic plasma cannon exploding in a blinding flash of white energy against a starry background"
+          }
+        },
+        {
+          "narration": "Now, the post-credits sequences reveal a terrifying glimpse of Battleworld.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A fractured planetary patchwork floating in dark space with glowing borders dividing different environments"
+          }
+        },
+        {
+          "narration": "Every single clue points directly toward the inevitable war of Secret Wars.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Countless alternate reality heroes and villains assembling across jagged planetary debris in deep space"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch01_latverian_ambition",
+      "title": "The Latverian Ambition",
+      "beats": [
+        {
+          "narration": "Long before the final incursions began, Reed Richards sought out his estranged friend Victor von Doom on Earth 828.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Fantastic Four #5",
+            "wiki_page": "Fantastic Four",
+            "label": "MARVEL COMICS • FANTASTIC FOUR",
+            "fallback_prompt": "Reed Richards in his blue scientific uniform talking with Victor von Doom in a high tech laboratory"
+          }
+        },
+        {
+          "narration": "Together, they engineered plasma cannons designed to stabilize colliding realities and prevent total destruction.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Two towering metallic energy cannons pointing toward the upper atmosphere of a blue planet"
+          }
+        },
+        {
+          "narration": "However, the arrival of Steve Rogers and Peggy Carter from Earth 616 introduced a fatal catalyst.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Steve Rogers and Peggy Carter standing together in a quiet rustic home with rolling green hills outside"
+          }
+        },
+        {
+          "narration": "The Time Variance Authority monitoring systems malfunctioned, plunging the fragile alliance into chaos.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Golden multiversal Loom machinery sparking with dangerous electrical pulses inside a crumbling chamber"
+          }
+        },
+        {
+          "narration": "Tragedy struck when an unforeseen accident claimed the lives of Doom's wife and son.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A desolate stone courtyard shrouded in gray smoke and glowing embers under a gloomy twilight sky"
+          }
+        },
+        {
+          "narration": "Grief transformed into absolute vengeance as Doom abandoned all efforts at peaceful diplomacy.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask staring intently through a rain streaked gothic stone window"
+          }
+        },
+        {
+          "narration": "He redirected his immense magical and scientific intellect toward rewriting reality itself.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Books of Doom #1",
+            "wiki_page": "Books of Doom",
+            "label": "MARVEL COMICS • BOOKS OF DOOM",
+            "fallback_prompt": "Doctor Doom casting complex glowing runes over ancient parchment maps in a dimly lit library"
+          }
+        },
+        {
+          "narration": "Descending upon the World Tree, Doom severed the World Heart from Yggdrasil.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A massive glowing celestial root system being severed by crackling purple energy tendrils"
+          }
+        },
+        {
+          "narration": "With the anchor of the multiverse removed, all remaining universes began their final collapse.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Multiple glowing planetary spheres slowly drifting toward each other in a dark expanding void"
+          }
+        },
+        {
+          "narration": "The Avengers, the X-Men, and the Fantastic Four were suddenly thrust into an unwinnable war.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Secret Wars 2015 #2",
+            "wiki_page": "Secret Wars (2015)",
+            "label": "MARVEL COMICS • SECRET WARS (2015)",
+            "fallback_prompt": "Avengers and X-Men standing united on a fractured battlefield under a stormy purple sky"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch02_world_heart_collapse",
+      "title": "The World Heart Collapse",
+      "beats": [
+        {
+          "narration": "The battle across Earth 10005 showcased the absolute ruthless efficiency of Doctor Doom.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Doctor Doom in his silver mask unleashing crackling green energy bolts against a ruined mutant fortress"
+          }
+        },
+        {
+          "narration": "Mutant-hunting Sentinels deployed by Doom swept through the landscape, overwhelming the remaining heroes.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Towering robotic Sentinel machines marching through thick billowing smoke and burning debris"
+          }
+        },
+        {
+          "narration": "Scott Summers made the ultimate sacrifice, holding off the onslaught so his allies could escape.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Astonishing X-Men #1",
+            "wiki_page": "Astonishing X-Men",
+            "label": "MARVEL COMICS • ASTONISHING X-MEN",
+            "fallback_prompt": "Cyclops in his blue and yellow tactical visor firing a powerful ruby quartz optic blast"
+          }
+        },
+        {
+          "narration": "Meanwhile, Thor sought divine intervention, praying to his late father Odin for greater strength.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Thor kneeling in golden celestial light with storm clouds swirling above an ancient stone temple"
+          }
+        },
+        {
+          "narration": "Granted the legendary Odinforce, Thor surged with immense cosmic power capable of cracking armor.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Thor in his silver-winged helmet radiating blinding golden lightning from his glowing hammer"
+          }
+        },
+        {
+          "narration": "Despite this newfound strength, Doom successfully abducted Peggy Carter and her son James.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Dark shadowy armored figures escorting captives through heavy gothic stone archways"
+          }
+        },
+        {
+          "narration": "Using the hostages as ultimate leverage, Doom fortified his stronghold against the remaining Avengers.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "An imposing monolithic fortress carved from black stone towering over jagged mountain peaks"
+          }
+        },
+        {
+          "narration": "The heroes split into two desperate factions to delay the final incursion and storm the citadel.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Two groups of heroes moving stealthily through alternate paths toward a glowing citadel in the distance"
+          }
+        },
+        {
+          "narration": "Every defensive line engineered by the heroes shattered under the sheer weight of Doom's sorcery.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Magical green barriers defelling waves of energy blasts from united superhero forces"
+          }
+        },
+        {
+          "narration": "The stage was officially set for the total annihilation of the multiverse.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Wide panoramic shot of multiple planetary bodies colliding into a brilliant sphere of white light"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch03_post_credits_revelation",
+      "title": "Post Credits Battleworld Blueprint",
+      "beats": [
+        {
+          "narration": "As the screen cuts to black, the first post credits sequence transports us directly to the nascent Battleworld.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Secret Wars 2015 #3",
+            "wiki_page": "Secret Wars (2015)",
+            "label": "MARVEL COMICS • SECRET WARS (2015)",
+            "fallback_prompt": "A sprawling patchwork landscape of different cities and wilderness zones separated by glowing energy barriers"
+          }
+        },
+        {
+          "narration": "Stitched together from the surviving remnants of destroyed universes, this patchwork realm defies all laws of physics.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A surreal horizon where a medieval castle sits directly beside a futuristic neon cyberpunk skyline"
+          }
+        },
+        {
+          "narration": "In the background, unmistakable prehistoric roars echo across the mist-shrouded jungle territories.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Dense prehistoric jungle canopy with towering ferns under a purple sky and distant volcanic peaks"
+          }
+        },
+        {
+          "narration": "Dinosaurs roaming the untamed sectors confirm that entire ecosystem fragments from disparate timelines were preserved.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Secret Wars Battleworld #1",
+            "wiki_page": "Secret Wars (2015)",
+            "label": "MARVEL COMICS • SECRET WARS BATTLEWORLD",
+            "fallback_prompt": "Massive horned dinosaur roaming through a dense prehistoric jungle in comic book art style"
+          }
+        },
+        {
+          "narration": "A towering statue of Doctor Doom overlooks the sprawling domain as the undisputed god and ruler.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A colossal stone monument of Doctor Doom wearing his iconic mask overlooking a sprawling gothic city"
+          }
+        },
+        {
+          "narration": "The second post credits sequence shifts focus to a desolate wasteland patrolled by familiar armored figures.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Red Hulk standing tall amid smoking volcanic craters in a dark desolate landscape"
+          }
+        },
+        {
+          "narration": "Thaddeus Ross, empowered and unyielding, surveys the broken borders separating the sovereign zones.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Hulk #1",
+            "wiki_page": "Thunderbolts (Marvel Comics)",
+            "label": "MARVEL COMICS • HULK",
+            "fallback_prompt": "Red Hulk standing fiercely among jagged volcanic rocks with glowing red energy in his eyes"
+          }
+        },
+        {
+          "narration": "He uncovers ancient data fragments left behind by the TVA, hinting at a hidden resistance.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A glowing holographic tablet displaying complex multiversal schematics in a dark cave"
+          }
+        },
+        {
+          "narration": "These clues establish that Battleworld is not a permanent paradise, but a pressurized ticking time bomb.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cracks of glowing orange energy spreading across the floating crust of a patchwork planet in deep space"
+          }
+        },
+        {
+          "narration": "The survivors must now navigate Doom's rigid caste system before the entire realm implodes.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Armored guards patrolling the perimeter of a massive glowing obsidian wall under a stormy sky"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch04_secret_wars_doorway",
+      "title": "The Secret Wars Doorway",
+      "beats": [
+        {
+          "narration": "Connecting every thread, our core theory suggests Doom's reality-rewriting ritual requires more than just the World Heart.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Secret Wars 2015 #4",
+            "wiki_page": "Secret Wars (2015)",
+            "label": "MARVEL COMICS • SECRET WARS (2015)",
+            "fallback_prompt": "Doctor Doom channeling green magical energy through a complex geometric array in a stone chamber"
+          }
+        },
+        {
+          "narration": "He needs specific multiversal anchors—like Steve Rogers and Peggy Carter's son—to stabilize his stolen domain.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A glowing chamber inside a dark citadel with mysterious energy beams focusing on a central pedestal"
+          }
+        },
+        {
+          "narration": "If the resistance manages to shatter the World Heart monument, Battleworld will instantly fracture into war.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Massive stone monuments cracking and splitting apart as blinding white light erupts from underneath"
+          }
+        },
+        {
+          "narration": "This directly sets up Avengers: Secret Wars as a massive multi-faction collision across uncharted sovereign territories.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Armies of heroes and villains charging toward each other across a vast bridge in deep space"
+          }
+        },
+        {
+          "narration": "Will the surviving Avengers overthrow God Emperor Doom, or is the multiverse doomed to repeat its cycle?",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Secret Wars 2015 #9",
+            "wiki_page": "Secret Wars (2015)",
+            "label": "MARVEL COMICS • SECRET WARS (2015)",
+            "fallback_prompt": "Two powerful figures locked in epic combat with glowing fists colliding in front of a shattered universe"
+          }
+        },
+        {
+          "narration": "Drop your ultimate theory in the comments below and let us debate who will strike the final blow.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A lone hero standing on a high cliff overlooking a vast swirling nebula in deep space"
+          }
+        },
+        {
+          "narration": "For daily deep dives into every corner of the multiversal archive, hit subscribe right here.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A glowing cosmic portal opening up in a dark starry void surrounded by ancient stone ruins"
+          }
+        },
+        {
+          "narration": "You are watching F.A.N. Vault on Fans Assemble Network, where every clue leads to the ultimate battle.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "A majestic cinematic view of a futuristic floating city illuminated by glowing energy shields in space"
+          }
+        }
+      ]
+    }
+  ]
+}
