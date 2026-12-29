@@ -77,8 +77,7 @@
       },
       "sam wilson": {
         "triggers": [
-          "sam wilson",
-          "falcon"
+          "sam wilson"
         ],
         "visual": "athletic Black hero with short hair and goatee in white, navy-blue, and crimson flight suit with articulated silver-red mechanical wings and circular vibranium shield"
       },
@@ -307,7 +306,6 @@
       },
       "blade": {
         "triggers": [
-          "blade",
           "eric brooks"
         ],
         "visual": "imposing Black vampire hunter with flat-top haircut, black wrap-around sunglasses, black tactical leather armor under long black leather trench coat, engraved silver katana"
@@ -343,14 +341,12 @@
       "jean grey": {
         "triggers": [
           "jean grey",
-          "dark phoenix",
-          "phoenix"
+          "dark phoenix"
         ],
         "visual": "woman with flowing fiery red hair in dark-green-and-gold or crimson X-Men suit, eyes blazing gold, wreathed in colossal translucent cosmic phoenix flames"
       },
       "storm": {
         "triggers": [
-          "storm",
           "ororo munroe"
         ],
         "visual": "regal Black mutant goddess with flowing pure-white hair, glowing pupil-less white eyes, sleek black-and-silver armored suit with wrist-attached black cape, summoning white lightning"
@@ -364,8 +360,7 @@
       },
       "beast": {
         "triggers": [
-          "hank mccoy",
-          "beast"
+          "hank mccoy"
         ],
         "visual": "broad-shouldered muscular scholar covered in thick cobalt-blue fur with wild blue mane, round reading glasses, navy-and-yellow X-Men tactical vest"
       },
@@ -1811,8 +1806,7 @@
       },
       "shadow": {
         "triggers": [
-          "shadow the hedgehog",
-          "shadow"
+          "shadow the hedgehog"
         ],
         "visual": "brooding jet-black anthropomorphic hedgehog with jagged crimson-red stripes along upturned quills, glowing red eyes, gold inhibitor rings on wrists and ankles, rocket hover-skates emitting orange-gold chaos energy"
       },

@@ -113,6 +113,14 @@ def enforce_fan_vault_branding(text: str) -> str:
     return out
 
 
+
+_ACTIVE_BGM_NAME = ""
+
+def _active_music_credit_line():
+    if "clash_defiant" in str(_ACTIVE_BGM_NAME or "").lower():
+        return "\nMusic: Clash Defiant by Kevin MacLeod (incompetech.com) \u2014 Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+    return ""
+
 def sanitize_tts_text(text):
     """Fix acronyms & Marvel comic proper nouns so Chirp 3: HD pronounces them cleanly."""
     t = re.sub(r"\b(Earth|Universe|Dimension)-(\d+)\b", r"\1 \2", text)
@@ -133,6 +141,36 @@ def sanitize_tts_text(text):
         (r"\bFAN\s+Vault\b", "F A N Vault"),
         (r"\bDestin\s+Daniel\s+Cretton\b", "Destin Daniel Cretten"),
         (r"\bOscorp\b", "Oz-corp"),
+    ])
+    pronunciations.extend([
+        # Dune
+        (r"\bArrakis\b", "Ah-rack-iss"),
+        (r"\bScytale\b", "Sky-tale"),
+        (r"\bTleilaxu\b", "Tlay-lack-soo"),
+        (r"\bBene\s+Tleilax\b", "Ben-ay Tlay-lacks"),
+        (r"\bBene\s+Gesserit\b", "Ben-ay Jess-er-it"),
+        (r"\bKwisatz\s+Haderach\b", "Kwee-sats Had-er-ack"),
+        (r"\bChani\b", "Chah-nee"),
+        (r"\bGhanima\b", "Gah-nee-mah"),
+        (r"\bAlia\b", "Ah-lee-ah"),
+        (r"\bAtreides\b", "Ah-tray-deez"),
+        (r"\bHarkonnen\b", "Har-koh-nen"),
+        (r"\bCorrino\b", "Coh-ree-no"),
+        (r"\bMuad['\u2019]Dib\b", "Mwah-deeb"),
+        (r"\bShai-Hulud\b", "Shy Hoo-lood"),
+        (r"\bSietch\b", "Seetch"),
+        (r"\bGhola\b", "Go-lah"),
+        # Marvel / Star Wars / Fantasy / Sci-Fi
+        (r"\bLatveria\b", "Lat-veer-ee-ah"),
+        (r"\bSokovia\b", "So-ko-vee-ah"),
+        (r"\bKamar-Taj\b", "Kah-mar Tahj"),
+        (r"\bChthon\b", "Kuh-thon"),
+        (r"\bCoruscant\b", "Kor-uh-sahnt"),
+        (r"\bAhsoka\b", "Ah-so-kah"),
+        (r"\bTargaryen\b", "Tar-gair-ee-en"),
+        (r"\bValyria\b", "Vah-leer-ee-ah"),
+        (r"\bNa['\u2019]vi\b", "Nah-vee"),
+        (r"\bEywa\b", "Ay-wah"),
     ])
     for pat, rep in pronunciations:
         t = re.sub(pat, rep, t, flags=re.IGNORECASE)
@@ -1032,7 +1070,7 @@ def _fetch_from_fandom_wiki(wiki_base, query, wiki_page, used_urls):
                 continue
             for pg in (r_p.json().get("query", {}).get("pages") or {}).values():
                 img_url = (pg.get("original") or {}).get("source") or (pg.get("thumbnail") or {}).get("source") or ""
-                _wiki_bad = ("toy", "figure", "mattel", "hasbro", "funko", "lego", "statue", "merch", "blister", "packaging", "cosplay", "logo", "wordmark")
+                _wiki_bad = ("toy", "figure", "mattel", "hasbro", "funko", "lego", "statue", "merch", "blister", "packaging", "cosplay", "logo", "wordmark", "sketch", "drawing", "book_cover", "encyclopedia", "miniseries", "1984", "lynch", "map", "diagram", "crest", "sigil", "emblem", "flag")
                 if not img_url or img_url.lower().endswith((".svg", ".gif")) or img_url in used_urls or any(b in f"{title} {img_url}".lower() for b in _wiki_bad):
                     continue
                 img = _download_valid_image(img_url)
@@ -1249,7 +1287,8 @@ def enrich_flux_prompt_with_bible(raw_prompt: str, out_jpg="") -> tuple:
 
     if udata:
         _scan_pool(udata.get("characters", {}))
-    if not matched_visuals:
+    elif not matched_visuals:
+        # Only scan fallback universes when the episode universe itself is unmapped
         for k in _UNIVERSE_SCAN_ORDER:
             if k != ukey and k in bible:
                 _scan_pool(bible[k].get("characters", {}))
@@ -1389,55 +1428,80 @@ def generate_flux_frame(prompt, out_jpg, width=1024, height=576, steps=4):
 
 
 
-def _fetch_from_tmdb_still(query, used_urls):
-    # Fetch high-res 16:9 movie/TV backdrop from TMDB when TMDB_API_KEY is configured
+def _fetch_from_tmdb_still(query, used_urls, fallback_title=""):
+    # Fetch clean high-res 16:9 movie/TV backdrop from TMDB across any franchise (with episode-title fallback)
     tmdb_key = (globals().get("TMDB_API_KEY") or os.getenv("TMDB_API_KEY", "")).strip()
-    if not tmdb_key or not query:
+    if not tmdb_key or (not query and not fallback_title):
         return None, ""
     try:
-        q_clean = re.sub(r"\b(movie still|comic|comics|panel|cover|marvel|dc|mcu|dcu|explained|ending)\b", "", query, flags=re.IGNORECASE)
-        q_clean = re.sub(r"\s{2,}", " ", q_clean).strip()
-        if len(q_clean) < 3:
-            return None, ""
-        r = requests.get(
-            "https://api.themoviedb.org/3/search/multi",
-            headers=HTTP_HEADERS,
-            params={"api_key": TMDB_API_KEY, "query": q_clean, "include_adult": "false", "language": "en-US"},
-            timeout=12,
-        )
-        if r.status_code != 200:
-            return None, ""
-        for item in (r.json().get("results") or [])[:4]:
-            mtype = item.get("media_type")
-            mid = item.get("id")
-            mname = item.get("title") or item.get("name") or q_clean
-            if mtype not in ("movie", "tv") or not mid:
+        candidates = []
+        for raw_q in (query, fallback_title):
+            if not raw_q:
                 continue
-            ri = requests.get(
-                f"https://api.themoviedb.org/3/{mtype}/{mid}/images",
+            q_clean = re.sub(
+                r"\b(movie still|film still|comic|comics|panel|cover|marvel|dc|mcu|dcu|universe|explained|ending|hidden|details|lore|canon|breakdown|complete)\b",
+                "",
+                str(raw_q),
+                flags=re.IGNORECASE,
+            )
+            q_clean = re.sub(r"\s{2,}", " ", q_clean).strip(" :-|\u2014\u2013")
+            if len(q_clean) >= 3 and q_clean not in candidates:
+                candidates.append(q_clean)
+            base_q = re.split(
+                r"[:|\u2014\u2013]|\bPart\s+(?:One|Two|Three|Four|\d+)\b",
+                q_clean,
+                maxsplit=1,
+                flags=re.IGNORECASE,
+            )[0].strip()
+            if len(base_q) >= 3 and base_q not in candidates:
+                candidates.append(base_q)
+
+        for cand_q in candidates[:4]:
+            r = requests.get(
+                "https://api.themoviedb.org/3/search/multi",
                 headers=HTTP_HEADERS,
-                params={"api_key": TMDB_API_KEY},
+                params={"api_key": tmdb_key, "query": cand_q, "include_adult": "false", "language": "en-US"},
                 timeout=12,
             )
-            if ri.status_code != 200:
+            if r.status_code != 200:
                 continue
-            bds = [b for b in (ri.json().get("backdrops") or []) if not b.get("iso_639_1") and int(b.get("width") or 0) >= 1200]
-            for bd in bds[:6]:
-                fp = bd.get("file_path")
-                if not fp:
+            results = sorted(
+                [x for x in (r.json().get("results") or []) if x.get("media_type") in ("movie", "tv") and x.get("id")],
+                key=lambda x: float(x.get("popularity") or 0),
+                reverse=True,
+            )
+            for item in results[:3]:
+                mtype = item.get("media_type")
+                mid = item.get("id")
+                mname = item.get("title") or item.get("name") or cand_q
+                ri = requests.get(
+                    f"https://api.themoviedb.org/3/{mtype}/{mid}/images",
+                    headers=HTTP_HEADERS,
+                    params={"api_key": tmdb_key},
+                    timeout=12,
+                )
+                if ri.status_code != 200:
                     continue
-                img_url = f"https://image.tmdb.org/t/p/w1280{fp}"
-                if img_url in used_urls:
-                    continue
-                img = _download_valid_image(img_url)
-                if img is not None:
-                    used_urls.add(img_url)
-                    return img, f"TMDB • {mname}"
+                bds = [
+                    b for b in (ri.json().get("backdrops") or [])
+                    if not b.get("iso_639_1") and int(b.get("width") or 0) >= 1200
+                ]
+                for bd in bds[:12]:
+                    fp = bd.get("file_path")
+                    if not fp:
+                        continue
+                    img_url = f"https://image.tmdb.org/t/p/w1280{fp}"
+                    if img_url in used_urls:
+                        continue
+                    img = _download_valid_image(img_url)
+                    if img is not None:
+                        used_urls.add(img_url)
+                        return img, f"TMDB \u2022 {mname}"
     except Exception as e:
-        print(f"  [TMDB WARN] {query}: {e}", flush=True)
+        print(f"  [TMDB WARN] {query or fallback_title}: {e}", flush=True)
     return None, ""
 
-def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_comics_dir, width=1024, height=576, steps=4):
+def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_comics_dir, width=1024, height=576, steps=4, prefer_tmdb=False, fallback_media_title=""):
     if isinstance(scene_spec, str):
         used = generate_flux_frame(scene_spec, out_jpg, width=width, height=height, steps=steps)
         return f"ai:{used.split('/')[-1]}"
@@ -1452,14 +1516,22 @@ def build_scene_visual(scene_spec, out_jpg, wiki_base, used_comic_urls, local_co
             return f"comic_local:{local_name}"
 
         q, wp = scene_spec.get("comic_query", ""), scene_spec.get("wiki_page", "")
-        img, credit = _fetch_from_comicvine(q, used_comic_urls)
-        source_tag = "comicvine"
-        if img is None:
-            img, credit = _fetch_from_fandom_wiki(wiki_base, q, wp, used_comic_urls)
-            source_tag = "fandom_wiki"
-        if img is None:
-            img, credit = _fetch_from_tmdb_still(q or wp, used_comic_urls)
+        img, credit, source_tag = None, "", ""
+        if prefer_tmdb:
+            img, credit = _fetch_from_tmdb_still(q or wp, used_comic_urls, fallback_title=fallback_media_title)
             source_tag = "tmdb"
+            if img is None:
+                img, credit = _fetch_from_fandom_wiki(wiki_base, q, wp, used_comic_urls)
+                source_tag = "fandom_wiki"
+        else:
+            img, credit = _fetch_from_comicvine(q, used_comic_urls)
+            source_tag = "comicvine"
+            if img is None:
+                img, credit = _fetch_from_fandom_wiki(wiki_base, q, wp, used_comic_urls)
+                source_tag = "fandom_wiki"
+            if img is None:
+                img, credit = _fetch_from_tmdb_still(q or wp, used_comic_urls, fallback_title=fallback_media_title)
+                source_tag = "tmdb"
 
         if img is not None:
             compose_comic_showcase_frame(img, label or credit, out_jpg)
@@ -2495,6 +2567,7 @@ def main():
                         # Extract Proper-Noun character/place entities (e.g., "Paul Atreides", "Arrakis", "Chani", "Bene Gesserit")
                         ents = re.findall(r"\b[A-Z][a-z]+(?:\s+(?:II|III|IV|of\s+[A-Z][a-z]+|[A-Z][a-z]+)){0,2}\b", narr_txt)
                         stop = {"The", "This", "That", "When", "While", "Without", "Because", "During", "Following", "Welcome", "Drop", "Make", "Our", "Yet", "His", "Her", "Their", "These", "Into", "From", "Part", "Three", "Twenty", "Year", "Golden", "Path", "Holy", "War", "Vault", "Network", "Fans", "Assemble", "Denis", "Villeneuve", "Frank", "Herbert", "IMAX"}
+                        stop = set(stop) | {"By", "In", "On", "At", "To", "Of", "As", "Up", "Or", "So", "If", "For", "From", "Into", "Onto", "Over", "Under", "With", "Without", "Within", "Through", "Across", "Behind", "Beyond", "During", "Despite", "Before", "After", "Between", "Among", "Around", "Against", "About", "Above", "Below", "Because", "Although", "However", "Meanwhile", "Instead", "Finally", "Suddenly", "Ultimately", "Today", "Tonight", "Now", "Then", "Once", "Still", "Even", "Just", "Only", "Yet", "But", "And", "The", "This", "That", "These", "Those", "Every", "Each", "Both", "Some", "Many", "Most", "More", "All", "Any", "Neither", "Either", "When", "Where", "While", "What", "Which", "Who", "Why", "How", "Here", "There", "His", "Her", "Its", "Our", "Your", "Their", "They", "He", "She", "We", "You", "Let"}
                         picked = next((e for e in ents if e not in stop and not any(w in stop for w in e.split()) and len(e) >= 4), "")
                         if picked:
                             beat["visual"] = {
@@ -2505,7 +2578,7 @@ def main():
                                 "fallback_prompt": beat["visual"].get("prompt", ""),
                             }
             if not (jpg_p.exists() and jpg_p.stat().st_size > 15000):
-                src_kind = build_scene_visual(beat["visual"], jpg_p, wiki_base, used_comic_urls, local_comics_dir, width=ai_w, height=ai_h, steps=ai_steps)
+                src_kind = build_scene_visual(beat["visual"], jpg_p, wiki_base, used_comic_urls, local_comics_dir, width=ai_w, height=ai_h, steps=ai_steps, prefer_tmdb=(not bool(target.get("use_comics", True))), fallback_media_title=target.get("title", ""))
                 print(f"  [BEAT {b_tag}] {b_dur:.1f}s -> {src_kind}", flush=True)
                 time.sleep(0.5)
             is_comic_frame = src_kind.startswith("comic")
@@ -2542,6 +2615,7 @@ def main():
     run_cmd(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(a_list), "-c", "copy", str(master_voice)], "concat a")
 
     bgm_path, bgm_vol = resolve_universe_bgm(uni_slug, uni_prof, Path("assets/bgm"), timeline_sec, work_dir)
+    globals()["_ACTIVE_BGM_NAME"] = Path(bgm_path).name if bgm_path else ""
     final_mp4 = out_dir / f"{ep_id}_1080p.mp4"
     finalize_master_with_subs_and_ctas(
         master_v, master_voice, bgm_path, bgm_vol, ass_path, cta_pngs, timeline_sec, final_mp4
@@ -2555,7 +2629,7 @@ def main():
         f"Subscribe to {CHANNEL_NAME} for daily '{SERIES_NAME}' deep dives (12:28 PM ET) "
         f"and daily 60-second multiverse breakdowns.\n"
         f"Comic artwork is used for commentary, lore education, and analysis under Fair Use, "
-        f"alongside original AI concept illustrations.\nMusic: Clash Defiant by Kevin MacLeod (incompetech.com) — Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).\n\n"
+        f"alongside original AI concept illustrations.{_active_music_credit_line()}\n\n"
         f"{' '.join(ep_data.get('hashtags', []))}"
     )
     full_desc = enforce_fan_vault_branding(full_desc)
