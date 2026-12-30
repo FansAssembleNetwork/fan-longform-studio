@@ -1,0 +1,477 @@
+{
+  "id": "ep12_supernova_hollow_earth",
+  "title": "Godzilla x Kong: Supernova: Hollow Earth Titans & SpaceGodzilla Lore Explained",
+  "thumbnail_text": "HOLLOW EARTH LIE",
+  "thumbnail_prompt": "Cinematic wide 16:9 composition featuring SpaceGodzilla rising on the right with jagged crystalline shoulder spires glowing crimson against an abyssal cavern, while vast moody atmospheric smoke billows across the left side.",
+  "description": "Uncover the terrifying cosmic truth behind the upcoming MonsterVerse spectacle Godzilla x Kong: Supernova ahead of its March 2027 arrival. We break down the teaser trailer clues, Monarch's classified subterranean logs, and the ancient origin of SpaceGodzilla's crystalline corruption. Explore how an extraterrestrial parasite threatens to shatter Godzilla and Kong's fragile alliance forever.",
+  "pinned_comment": "Will Kong succumb to the crystalline parasite, or can Godzilla purge the infection before SpaceGodzilla terraforms the Hollow Earth?",
+  "tags": [
+    "Godzilla x Kong Supernova",
+    "SpaceGodzilla",
+    "MonsterVerse",
+    "Hollow Earth",
+    "Godzilla",
+    "Kong",
+    "Monarch",
+    "Titan Lore"
+  ],
+  "hashtags": [
+    "#GodzillaXKong",
+    "#SpaceGodzilla",
+    "#MonsterVerse",
+    "#HollowEarth"
+  ],
+  "chapters": [
+    {
+      "id": "ch00_hook",
+      "title": "The Primordial Signal",
+      "beats": [
+        {
+          "narration": "Deep within the subterranean trench, Kong stumbles upon a violently glowing crystalline monolith pulsing with unnatural celestial radiation.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "IMAX cinematic wide shot of Kong standing inside a dark subterranean trench, illuminated by a towering jagged crystal monolith pulsing with vivid violet energy."
+          }
+        },
+        {
+          "narration": "Monarch monitors detect an unprecedented seismic frequency erupting across the Hollow Earth, echoing a catastrophic extraterrestrial signature.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla Dominion #1 Monarch monitoring station",
+            "wiki_page": "Godzilla: Dominion",
+            "label": "LEGENDARY COMICS • GODZILLA: DOMINION",
+            "fallback_prompt": "Cinematic wide shot inside an underground Monarch listening outpost with holographic radar monitors tracking deep subterranean tectonic disturbances."
+          }
+        },
+        {
+          "narration": "In the high atmosphere, Godzilla senses the subterranean breach, his dorsal plates flashing brilliant cerulean energy in defiance.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic wide shot of Godzilla standing on an ocean cliffside at dusk, his jagged dorsal plates charging with vibrant cerulean thermonuclear energy."
+          }
+        },
+        {
+          "narration": "Ancient Iwi carvings documented beneath Skull Island long warned that life below was never fully native to our world.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Kingdom Kong #1 Iwi temple wall carvings",
+            "wiki_page": "Kingdom Kong",
+            "label": "LEGENDARY COMICS • KINGDOM KONG",
+            "fallback_prompt": "Cinematic close shot of an ancient stone temple wall covered in primitive murals depicting gigantic ape Titans worshipping celestial comets."
+          }
+        },
+        {
+          "narration": "A crystalline parasitic growth spreads rapidly across subterranean flora, converting organic matter into jagged amethyst shards.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic detailed macro shot of subterranean prehistoric jungle plants encrusted in sharp, glowing purple crystalline clusters spreading along the mossy ground."
+          }
+        },
+        {
+          "narration": "Monarch archives confirm only one other Titan bypassed Earth's biological laws: the three-headed extraterrestrial terror, King Ghidorah.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla: King of the Monsters Ghidorah Antarctic ice wall",
+            "wiki_page": "Godzilla: King of the Monsters (film)",
+            "label": "WARNER BROS. • GODZILLA: KING OF THE MONSTERS",
+            "fallback_prompt": "Cinematic wide shot of an Antarctic ice cavern preserving a massive frozen three-headed dragon silhouette within dark blue glacier ice."
+          }
+        },
+        {
+          "narration": "Kong gazes in horror as his prosthetic mechanical arm sparks against mutating, razor-sharp cosmic crystalline spores.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic over-the-shoulder shot of Kong looking down at his metal armored gauntlet arm, emitting yellow sparks as purple crystal shards fuse to the steel."
+          }
+        },
+        {
+          "narration": "The newly revealed teaser heralds an imminent cosmic collision when Supernova arrives in theaters this March twenty-twenty-seven.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla x Kong The New Empire hollow earth throne room",
+            "wiki_page": "Godzilla x Kong: The New Empire",
+            "label": "WARNER BROS. • GODZILLA X KONG: THE NEW EMPIRE",
+            "fallback_prompt": "Cinematic grand wide shot of the Hollow Earth throne room cavern featuring massive colossal stone pillars illuminated by blue subterranean radiation."
+          }
+        },
+        {
+          "narration": "High above the stratosphere, a colossal crystalline silhouette descends through burning atmospheric entry, targeting the planet below.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "IMAX wide shot of SpaceGodzilla descending through Earth upper stratosphere, surrounded by burning orbital reentry plasma and razor-sharp crystal formations."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch01_hollow_earth_origins",
+      "title": "Foundations of the Subterranean Core",
+      "beats": [
+        {
+          "narration": "When Kong established dominance over the Subterranean realm after defeating the Skar King, Monarch assumed the planetary core had finally stabilized into an era of peaceful coexistence.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic sweeping wide shot of Kong resting atop a massive rocky plateau in the verdant Hollow Earth, surrounded by lush prehistoric flora under inverted gravity."
+          }
+        },
+        {
+          "narration": "Monarch expeditionary teams stationed at Outpost One began logging severe gravitational anomalies concentrated beneath the lowest cavernous trenches, far beneath the known territory of the Great Apes.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla vs Kong Monarch outpost hollow earth HEAV vehicle",
+            "wiki_page": "Godzilla vs. Kong",
+            "label": "WARNER BROS. • GODZILLA VS. KONG",
+            "fallback_prompt": "Cinematic wide shot of specialized Monarch exploration craft flying over glowing blue subterranean canyons filled with inverted gravity mountains."
+          }
+        },
+        {
+          "narration": "Historical records preserved inside the ancient Titan temples reveal that the subterranean ecosystem does not simply generate radioactive power; it acts as a celestial focal point drawing cosmic radiation.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla Dominion #1 underwater temple Godzilla resting",
+            "wiki_page": "Godzilla: Dominion",
+            "label": "LEGENDARY COMICS • GODZILLA: DOMINION",
+            "fallback_prompt": "Cinematic wide shot of an underwater primordial temple with massive stone statues dedicated to Godzilla submerged under dark cerulean water."
+          }
+        },
+        {
+          "narration": "During the ancient Titan War, the Great Apes carved their dorsal-plate battle axes from Godzilla's ancestors to harvest the blue subterranean energy pulsing through the planetary mantle.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic low-angle shot of Kong lifting the glowing blue dorsal fin battle-axe high above his head within a misty cavern filled with ancient Titan skulls."
+          }
+        },
+        {
+          "narration": "Graphic novels detailing Monarch's early expeditions confirmed that radioactive deposits beneath the crust contain isotopic signatures absent from surface geology, baffling geophysicists for decades.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla Aftershock #1 Titan impact site Monarch scientists",
+            "wiki_page": "Godzilla: Aftershock",
+            "label": "LEGENDARY COMICS • GODZILLA: AFTERSHOCK",
+            "fallback_prompt": "Cinematic medium shot of Monarch scientists in hazmat suits examining a glowing radioactive meteor impact crater in a rocky wasteland."
+          }
+        },
+        {
+          "narration": "Deep seismic sensors now reveal that the throne cavern where Kong discovered his heritage sits directly above a crystallized tectonic fault line that pre-dates organic terrestrial life.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic interior shot of a subterranean cavern fracture emitting intense crimson and violet light from deep within a shattered stone trench."
+          }
+        },
+        {
+          "narration": "The frost Titan Shimo demonstrated that primordial Titans could manipulate terrestrial climates, but the incoming threat wields an energy structure that actively rewires biological chemistry.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla x Kong The New Empire Shimo ice breath battle",
+            "wiki_page": "Godzilla x Kong: The New Empire",
+            "label": "WARNER BROS. • GODZILLA X KONG: THE NEW EMPIRE",
+            "fallback_prompt": "Cinematic dramatic wide shot of the quadrapedal frost Titan Shimo unleashing a blast of freezing crystalline ice breath across a ruined cavern."
+          }
+        },
+        {
+          "narration": "Monarch field operatives discovered ancient petroglyphs depicting a blackened sky raining crystalline spears upon early civilizations, long before human oral histories began.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Kingdom Kong #1 ancient cave paintings Hollow Earth monsters",
+            "wiki_page": "Kingdom Kong",
+            "label": "LEGENDARY COMICS • KINGDOM KONG",
+            "fallback_prompt": "Cinematic close-up of dark cave wall petroglyphs showing primitive stick figures fleeing beneath falling jagged crystalline meteors."
+          }
+        },
+        {
+          "narration": "As Kong investigates the fracturing core, he discovers that the planet's gravitational axis is being systematically inverted by an invasive subterranean crystalline growth.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic wide shot of Kong standing on inverted floating rock islands inside the Hollow Earth, surrounded by floating boulders and purple energy tendrils."
+          }
+        },
+        {
+          "narration": "The delicate balance maintaining the subterranean realm is crumbling, forcing Monarch scientists to confront the reality that Earth was colonized by cosmic forces eons ago.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla vs Kong hollow earth entry vortex HEAV",
+            "wiki_page": "Godzilla vs. Kong",
+            "label": "WARNER BROS. • GODZILLA VS. KONG",
+            "fallback_prompt": "Cinematic wide shot of an exploration craft descending through a twisting gravitational vortex lined with glowing blue cosmic clouds."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch02_extraterrestrial_precedent",
+      "title": "The Cosmic Parasite Paradigm",
+      "beats": [
+        {
+          "narration": "The MonsterVerse established early on that Earth is not isolated; King Ghidorah fell from the stars, bringing a bio-electrical storm system designed to terraform the planet.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla King of the Monsters King Ghidorah storm volcano",
+            "wiki_page": "Godzilla: King of the Monsters (film)",
+            "label": "WARNER BROS. • GODZILLA: KING OF THE MONSTERS",
+            "fallback_prompt": "Cinematic dramatic wide shot of King Ghidorah standing atop a smoking volcano surrounded by yellow electrical lightning storm clouds."
+          }
+        },
+        {
+          "narration": "Unlike Ghidorah, whose biology relied on golden electrical conduction, SpaceGodzilla represents a hybrid corruption merging Godzilla's atomic DNA with extraterrestrial crystalline organisms.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic concept art shot of SpaceGodzilla towering in darkness, featuring glowing red eyes, jagged shoulder crystals, and thick black reptilian armor."
+          }
+        },
+        {
+          "narration": "In Toho canon, SpaceGodzilla was spawned when Godzilla's cellular material drifted through a black hole and absorbed stellar radiation from an exploding supernova.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla vs SpaceGodzilla 1994 space origin black hole",
+            "wiki_page": "Godzilla vs. SpaceGodzilla",
+            "label": "TOHO • GODZILLA VS. SPACEGODZILLA (1994)",
+            "fallback_prompt": "Cinematic retro sci-fi shot of organic cellular particles mutating inside the vortex of a swirling cosmic nebula and gravitational singularity."
+          }
+        },
+        {
+          "narration": "The MonsterVerse grounds this cosmic concept within the ancient stellar collisions that seeded Earth's planetary crust with super-dense crystalline matter billions of years ago.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic astronomical shot of a massive stellar supernova exploding in deep space, blasting crystalline debris and glowing mineral clouds toward young Earth."
+          }
+        },
+        {
+          "narration": "Official comic expansions confirmed that subterranean energy veins possess resonant frequencies capable of broadcasting signals into deep interstellar space whenever an alpha Titan discharges power.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla Dominion #1 Godzilla atomic breath sky beam",
+            "wiki_page": "Godzilla: Dominion",
+            "label": "LEGENDARY COMICS • GODZILLA: DOMINION",
+            "fallback_prompt": "Cinematic low-angle wide shot of Godzilla firing a vertical blue atomic breath blast straight up into the starry night sky."
+          }
+        },
+        {
+          "narration": "When Godzilla evolved into his pink thermonuclear state to defeat the Skar King, that massive energy discharge acted as an interstellar beacon across the cosmos.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla x Kong The New Empire evolved godzilla pink dorsal plates",
+            "wiki_page": "Godzilla x Kong: The New Empire",
+            "label": "WARNER BROS. • GODZILLA X KONG: THE NEW EMPIRE",
+            "fallback_prompt": "Cinematic medium shot of Godzilla running forward, his dorsal plates glowing intensely with vibrant magenta and pink thermonuclear plasma."
+          }
+        },
+        {
+          "narration": "SpaceGodzilla uses crystalline structures not just as defensive armor, but as energy conductors that absorb ambient radiation and drain the life force of rival Titans.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "IMAX wide shot of SpaceGodzilla surrounded by floating purple crystals that channel raw electromagnetic energy directly into his massive shoulder spires."
+          }
+        },
+        {
+          "narration": "Decades of comic lore demonstrate that crystalline weapons can pierce even the thickest Titan hide, bypassing natural armored scales that withstand nuclear blasts.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla Cataclysm #3 crystalline monsters attacking Godzilla",
+            "wiki_page": "Godzilla: Cataclysm",
+            "label": "IDW PUBLISHING • GODZILLA: CATACLYSM",
+            "fallback_prompt": "Dramatic comic-style frame of Godzilla reeling back as sharp purple crystalline formations erupt from the shattered asphalt ground."
+          }
+        },
+        {
+          "narration": "Monarch analysts realize that the subterranean anomalies are not earthquakes, but an engineered terrestrial terraforming process initiated by an encroaching alien intelligence.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic wide shot of a Monarch subterranean facility interior, with alarmed technicians looking at three-dimensional red topological readouts of expanding crystal networks."
+          }
+        },
+        {
+          "narration": "The terrifying realization dawns: the Hollow Earth is not a sanctuary for Titans, but an incubation chamber built around an ancient extraterrestrial parasite.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla vs Kong Monarch hollow earth temple discovery",
+            "wiki_page": "Godzilla vs. Kong",
+            "label": "WARNER BROS. • GODZILLA VS. KONG",
+            "fallback_prompt": "Cinematic wide shot of human explorers in high-tech uniforms standing before a colossal subterranean gate covered in ancient geometric carvings."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch03_parasitic_corruption",
+      "title": "The Crystalline Infection",
+      "beats": [
+        {
+          "narration": "The newly released teaser trailer reveals Kong exhibiting signs of a severe biological infection, with purple crystalline tendrils weaving through his muscular right arm.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic tight medium shot of Kong roaring in agony as jagged purple crystalline veins spread aggressively across his bicep and mechanical gauntlet."
+          }
+        },
+        {
+          "narration": "Monarch medical drones attempt to scan the corrupted tissue, discovering that the crystalline parasite feeds on the bio-radiation that fuels Kong's Titan physiology.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Kingdom Kong #1 Monarch medical drone scanning Kong",
+            "wiki_page": "Kingdom Kong",
+            "label": "LEGENDARY COMICS • KINGDOM KONG",
+            "fallback_prompt": "Cinematic shot of high-tech surveillance drones hovering near Kong's massive chest, projecting green diagnostic scanning grids onto his fur."
+          }
+        },
+        {
+          "narration": "Unlike the natural symbiotic relationships between Mothra and ancient Titans, this crystalline corruption acts as a hive-mind conduit, overriding Kong's instincts.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla King of the Monsters Mothra glowing wings waterfall",
+            "wiki_page": "Godzilla: King of the Monsters (film)",
+            "label": "WARNER BROS. • GODZILLA: KING OF THE MONSTERS",
+            "fallback_prompt": "Cinematic ethereal shot of Titanus Mothra emerging behind a cascading subterranean waterfall, her wings glowing with soft golden celestial light."
+          }
+        },
+        {
+          "narration": "As the corruption takes hold, Kong's eyes glow with an unnatural amethyst sheen, turning the protector of the subterranean world against his own allies.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic extreme close-up on Kong's face, showing his dark brown fur stained with crystalline dust and his pupils glowing with vivid purple light."
+          }
+        },
+        {
+          "narration": "On the surface, Godzilla detects the corrupted alpha frequency from across the Pacific Ocean, recognizing the biological fingerprint of his species' darkest enemy.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla 2014 ocean surface patrol battleships",
+            "wiki_page": "Godzilla (2014 film)",
+            "label": "WARNER BROS. • GODZILLA (2014)",
+            "fallback_prompt": "Cinematic low-angle ocean shot of Godzilla's massive spiky black dorsal ridges slicing through choppy grey waves flanked by naval warships."
+          }
+        },
+        {
+          "narration": "Godzilla dives into the Mariana Trench, utilizing ancient underwater subterranean tunnels to descend rapidly toward the core before the infection fully consumes Kong.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "IMAX underwater shot of Godzilla swimming at immense speed into a vast illuminated oceanic abyssal trench glowing with faint thermal vents."
+          }
+        },
+        {
+          "narration": "Monarch field teams lead by veteran researchers attempt to synthesize a counter-agent using dormant Shimo frost samples to halt the crystallization process.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla x Kong The New Empire Monarch laboratory outpost",
+            "wiki_page": "Godzilla x Kong: The New Empire",
+            "label": "WARNER BROS. • GODZILLA X KONG: THE NEW EMPIRE",
+            "fallback_prompt": "Cinematic shot inside a high-tech Monarch mobile laboratory, with scientists analyzing glowing blue cryogenic frost vials inside containment units."
+          }
+        },
+        {
+          "narration": "When Godzilla arrives in the throne cavern, he is confronted not by an alien monarch, but by a berserk, crystal-infused Kong wielding lethal cosmic power.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic grand standoff shot inside a subterranean cavern, with an enraged infected Kong confronting Godzilla across a chasm filled with purple steam."
+          }
+        },
+        {
+          "narration": "Their brutal clash shatters the tectonic foundations of the Hollow Earth, creating the precise gravitational shockwave needed for SpaceGodzilla to breach Earth's atmosphere.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla vs Kong aircraft carrier battle punch",
+            "wiki_page": "Godzilla vs. Kong",
+            "label": "WARNER BROS. • GODZILLA VS. KONG",
+            "fallback_prompt": "Cinematic explosive medium shot of Godzilla taking a heavy blow to the jaw, surrounded by shattered metal, fiery debris, and ocean spray."
+          }
+        },
+        {
+          "narration": "Every blow exchanged between the Titans releases kinetic energy that charges the crystalline spires, preparing the planet for its new master.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic action frame of Kong's crystal-encrusted fist slamming against Godzilla's armored shoulder, erupting in bright violet shockwaves and flying rock debris."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch04_supernova_convergence",
+      "title": "The Supernova Convergence",
+      "beats": [
+        {
+          "narration": "The ultimate theory heading into March twenty-twenty-seven suggests that Supernova is not just a title, but an ancient cosmic event that created SpaceGodzilla eons ago.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "IMAX cinematic cosmic shot of a massive stellar supernova shockwave colliding with an ancient spaceborne reptilian Titan encased in crystalline armor."
+          }
+        },
+        {
+          "narration": "Rather than a simple monster duel, SpaceGodzilla's presence represents the natural evolution of atomic energy into a self-replicating cosmic organism.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla Rulers of Earth #25 SpaceGodzilla cosmic battle",
+            "wiki_page": "Godzilla: Rulers of Earth",
+            "label": "IDW PUBLISHING • GODZILLA: RULERS OF EARTH",
+            "fallback_prompt": "Dramatic dynamic comic battle panel showing SpaceGodzilla firing a corona beam while levitating sharp crystal spires above an alien terrain."
+          }
+        },
+        {
+          "narration": "To purge Kong of the parasite, Godzilla must unleash a superheated nuclear pulse that incinerates the crystalline matrix without killing his subterranean ally.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla King of the Monsters burning godzilla nuclear pulse",
+            "wiki_page": "Godzilla: King of the Monsters (film)",
+            "label": "WARNER BROS. • GODZILLA: KING OF THE MONSTERS",
+            "fallback_prompt": "Cinematic wide shot of Burning Godzilla emitting an omnidirectional shockwave of blinding red thermonuclear fire that melts surrounding skyscrapers."
+          }
+        },
+        {
+          "narration": "Monarch's subterranean defenses will be pushed beyond their limits as SpaceGodzilla deploys a fortress of crystalline monoliths across the entire Hollow Earth.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic apocalyptic wide shot of the Hollow Earth transformed into a jagged wasteland of towering, sharp amethyst crystal spires piercing the clouds."
+          }
+        },
+        {
+          "narration": "Kong will be forced to push his physical endurance to the absolute limit, wielding both his battle-axe and modified gauntlet to shatter the celestial spires.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla x Kong The New Empire Kong beast glove punch",
+            "wiki_page": "Godzilla x Kong: The New Empire",
+            "label": "WARNER BROS. • GODZILLA X KONG: THE NEW EMPIRE",
+            "fallback_prompt": "Cinematic low-angle action shot of Kong leaping through the air, winding up a punch with his heavy yellow mechanical exosuit gauntlet."
+          }
+        },
+        {
+          "narration": "Only by combining Kong's primal subterranean brute strength with Godzilla's evolved cosmic atomic breath can the Titans neutralize SpaceGodzilla's impenetrable gravitational shields.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic climax wide shot of Godzilla firing a magenta atomic beam alongside Kong swinging his glowing axe against a shimmering cosmic energy barrier."
+          }
+        },
+        {
+          "narration": "The MonsterVerse is expanding beyond terrestrial history, proving that the ancient Titans were part of an interstellar war that spans multiple star systems.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla Dominion #1 Titan star constellation sky",
+            "wiki_page": "Godzilla: Dominion",
+            "label": "LEGENDARY COMICS • GODZILLA: DOMINION",
+            "fallback_prompt": "Cinematic wide shot of a starry night sky with cosmic nebulae shaped like ancient roaring Titans looking down on the Earth."
+          }
+        },
+        {
+          "narration": "Can Kong sever the crystalline corruption before his mind is lost, or will Godzilla be forced to destroy the Great Ape to save the biosphere?",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic emotional medium shot of Kong on one knee in the dirt, grasping his head as violet energy crackles across his eyes and brow."
+          }
+        },
+        {
+          "narration": "Tell us in the comments if SpaceGodzilla is the ultimate MonsterVerse threat, or if an even darker cosmic entity orchestrated this planetary invasion.",
+          "visual": {
+            "mode": "comic",
+            "comic_query": "Godzilla vs SpaceGodzilla 1994 SpaceGodzilla roaring poster",
+            "wiki_page": "Godzilla vs. SpaceGodzilla",
+            "label": "TOHO • GODZILLA VS. SPACEGODZILLA (1994)",
+            "fallback_prompt": "Cinematic dramatic close-up of SpaceGodzilla roaring into the sky, his massive sharp white shoulder tusks glowing with celestial power."
+          }
+        },
+        {
+          "narration": "Subscribe to F.A.N. Vault on Fans Assemble Network for daily deep dives into Titan lore, secret Monarch files, and the future of cinema's greatest universe.",
+          "visual": {
+            "mode": "ai",
+            "prompt": "Cinematic epic silhouette shot of Godzilla and Kong standing shoulder-to-shoulder on a misty ridge overlooking a vast, glowing subterranean horizon under starry skies."
+          }
+        }
+      ]
+    }
+  ]
+}
