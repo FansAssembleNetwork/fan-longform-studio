@@ -1240,7 +1240,7 @@ def _detect_bible_universe(context_text: str):
     return None
 
 
-def _compute_next_publish_at_utc(hhmm_et: str, min_lead_minutes: int = 3) -> str:
+def _compute_next_publish_at_utc(hhmm_et: str, min_lead_minutes: int = 3, late_grace_minutes: int = 90) -> str:
     from datetime import datetime, timedelta, timezone
     from zoneinfo import ZoneInfo
 
@@ -1248,8 +1248,12 @@ def _compute_next_publish_at_utc(hhmm_et: str, min_lead_minutes: int = 3) -> str
     ny = ZoneInfo("America/New_York")
     now_et = datetime.now(timezone.utc).astimezone(ny)
     cand = now_et.replace(hour=hh, minute=mm, second=0, microsecond=0)
-    if cand < now_et + timedelta(minutes=min_lead_minutes):
-        cand += timedelta(days=1)
+    if cand >= now_et + timedelta(minutes=min_lead_minutes):
+        return cand.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # If finishing right at or up to 90 min past today's slot, publish immediately instead of skipping to tomorrow
+    if now_et <= cand + timedelta(minutes=late_grace_minutes):
+        return ""
+    cand += timedelta(days=1)
     return cand.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -2401,9 +2405,12 @@ def upload_to_youtube(mp4_path, thumb_jpg, title, description, tags, privacy="un
     }
     if privacy == "public" and _PUBLISH_AT_ET and _PUBLISH_AT_ET.lower() not in ("now", "none", "immediate", "off"):
         publish_at_utc = _compute_next_publish_at_utc(_PUBLISH_AT_ET)
-        body["status"]["privacyStatus"] = "private"
-        body["status"]["publishAt"] = publish_at_utc
-        print(f"  [YOUTUBE SCHEDULE] Holding as private until {publish_at_utc} ({_PUBLISH_AT_ET} America/New_York)", flush=True)
+        if publish_at_utc:
+            body["status"]["privacyStatus"] = "private"
+            body["status"]["publishAt"] = publish_at_utc
+            print(f"  [YOUTUBE SCHEDULE] Holding as private until {publish_at_utc} ({_PUBLISH_AT_ET} America/New_York)", flush=True)
+        else:
+            print(f"  [YOUTUBE SCHEDULE] Within late grace window of {_PUBLISH_AT_ET} ET — publishing immediately as public!", flush=True)
     media = MediaFileUpload(str(mp4_path), mimetype="video/mp4", resumable=True, chunksize=8 * 1024 * 1024)
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
     resp = None
